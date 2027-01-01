@@ -35,6 +35,7 @@ Then open `http://localhost:8000` in your browser.
 
 ## Data Sources & Credits
 
+- **Offline Vector Basemap (`data/up-basemap.geojson`)** — Static, keyless neon dark-mode basemap rendered beneath satellite imagery so the Upper Peninsula, Lower Peninsula tip, Great Lakes shorelines, and Michigan county lines remain visible offline and while tiles load. Public domain geometry from **U.S. Census Bureau Cartographic Boundary Files (2023, 1:500,000 counties)** and **Natural Earth (1:10m lakes and admin-1 boundaries)**.
 - **Esri** — World Imagery & World Hillshade base map tiles (`server.arcgisonline.com`).
 - **NOAA SWPC (Space Weather Prediction Center)** — Planetary K-index (`noaa-planetary-k-index.json`) and OVATION Aurora Forecast (`ovation_aurora_latest.json`).
 - **Open-Meteo** — Free keyless weather forecasts and current conditions (`api.open-meteo.com`).
@@ -43,3 +44,23 @@ Then open `http://localhost:8000` in your browser.
 - **USGS (U.S. Geological Survey)** — Instantaneous streamflow & gage height data (`waterservices.usgs.gov`).
 - **GLOS (Great Lakes Observing System / Seagull)** — Lake Superior buoy & coastal observations (`seagull-api.glos.org`).
 - **Leaflet 1.9.4** — Open-source JavaScript library for interactive maps (`vendor/leaflet/`, self-hosted).
+
+## Natural Features Data (Static Build-Time Pipeline)
+
+UP Live Map includes pre-built, simplified static GeoJSON layers under `data/nature/` covering waterfalls, river courses, trails, inland lakes, parks & reserves, scenic points & drives, beaches, and lighthouses across Michigan's 15 Upper Peninsula counties.
+
+- **No runtime API calls**: the browser loads only local relative files under `data/nature/` (lazily by layer and zoom). Overpass and ArcGIS are never called from the browser.
+- **Data credits & license**:
+  - **OpenStreetMap** — `&copy; OpenStreetMap contributors`, licensed under **ODbL 1.0** ([openstreetmap.org/copyright](https://www.openstreetmap.org/copyright)).
+  - **Michigan DNR Open Data** — State Parks, DNR Trails (hiking & biking), Recreation Search Points, and Developed Boating Access Sites.
+  - See [data/nature/LICENSE.md](data/nature/LICENSE.md) and [data/nature/manifest.json](data/nature/manifest.json) for full source dates, counts, and file sizes.
+
+### Regenerate Nature Data
+
+Build-only dependency: `shapely` (`pip install shapely`).
+
+```bash
+python3 scripts/build-nature-data.py --refresh
+```
+
+Raw downloads are cached in `../.nature_cache/` (outside the published site), and outputs are written atomically into `data/nature/`.

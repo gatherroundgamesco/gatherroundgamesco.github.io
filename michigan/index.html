@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' upmap:; script-src 'self' upmap:; style-src 'self' upmap: 'unsafe-inline'; img-src 'self' upmap: data: blob: https://server.arcgisonline.com https://tilecache.rainviewer.com https://api.rainviewer.com; connect-src 'self' upmap: https://api.open-meteo.com https://api.rainviewer.com https://tilecache.rainviewer.com https://api.weather.gov https://waterservices.usgs.gov https://seagull-api.glos.org https://services.swpc.noaa.gov https://server.arcgisonline.com; font-src 'self' upmap: data:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#070b14" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -31,6 +32,7 @@
           </div>
         </div>
         <div class="top-hud-actions">
+          <button id="explore-toggle-btn" class="whole-up-btn explore-btn" type="button" aria-expanded="false" aria-controls="explore-panel">Explore</button>
           <button id="fit-up-btn" class="whole-up-btn" type="button" aria-label="Fit whole Upper Peninsula on map">Whole U.P.</button>
           <span id="last-sync-pill" class="sync-pill" aria-live="polite">Syncing…</span>
           <button id="refresh-btn" class="icon-btn" type="button" aria-label="Refresh live data">
@@ -93,6 +95,36 @@
         </div>
       </div>
     </div>
+
+    <!-- Collapsible Explore Panel (8 Static Nature Layers + Legend) -->
+    <section id="explore-panel" class="explore-panel hidden" role="region" aria-label="Explore U.P. natural features">
+      <div class="explore-head">
+        <span class="explore-title">Explore U.P. Nature</span>
+        <div class="explore-head-actions">
+          <button id="explore-all-off-btn" class="mini-btn" type="button">All off</button>
+          <button id="explore-close-btn" class="mini-btn" type="button" aria-label="Close Explore panel">Done</button>
+        </div>
+      </div>
+      <div class="explore-grid" id="explore-toggles">
+        <button class="explore-chip" type="button" data-nature="waterfalls" aria-pressed="true"><span class="chip-dot dot-wf"></span>Waterfalls</button>
+        <button class="explore-chip" type="button" data-nature="rivers" aria-pressed="true"><span class="chip-dot dot-rv"></span>River courses</button>
+        <button class="explore-chip" type="button" data-nature="trails" aria-pressed="true"><span class="chip-dot dot-tr"></span>Trails</button>
+        <button class="explore-chip" type="button" data-nature="lakes" aria-pressed="true"><span class="chip-dot dot-lk"></span>Lakes</button>
+        <button class="explore-chip" type="button" data-nature="scenic" aria-pressed="true"><span class="chip-dot dot-sc"></span>Scenic</button>
+        <button class="explore-chip" type="button" data-nature="parks" aria-pressed="false"><span class="chip-dot dot-pk"></span>Parks</button>
+        <button class="explore-chip" type="button" data-nature="beaches" aria-pressed="false"><span class="chip-dot dot-bch"></span>Beaches</button>
+        <button class="explore-chip" type="button" data-nature="lighthouses" aria-pressed="false"><span class="chip-dot dot-lh"></span>Lighthouses</button>
+      </div>
+      <div id="explore-errors" class="explore-errors hidden"></div>
+      <div class="explore-legend">
+        <span class="legend-item"><span class="leg-star">★</span>Must-see</span>
+        <span class="legend-item"><span class="leg-line leg-river"></span>River</span>
+        <span class="legend-item"><span class="leg-line leg-trail"></span>Trail</span>
+        <span class="legend-item"><span class="leg-line leg-drive"></span>Drive</span>
+        <span class="legend-item"><span class="leg-swatch leg-lake"></span>Lake</span>
+        <span class="legend-item"><span class="leg-swatch leg-park"></span>Park</span>
+      </div>
+    </section>
 
     <!-- Bottom Sheet (Mobile/Portrait) / Side Panel (iPad Landscape & Desktop) -->
     <aside id="sheet" class="sheet" data-snap="peek" aria-label="Live conditions and places panel">
@@ -160,6 +192,7 @@
           </section>
 
           <section id="panel-places" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-places" hidden>
+            <input id="place-search-input" class="place-search-input" type="search" placeholder="Search places, waterfalls, lakes, trails…" aria-label="Search places and natural features" />
             <div class="place-filters" role="group" aria-label="Filter places by category">
               <button class="filter-chip active" type="button" data-cat="all">All</button>
               <button class="filter-chip" type="button" data-cat="Waterfall">Waterfalls</button>
@@ -167,9 +200,13 @@
               <button class="filter-chip" type="button" data-cat="Overlook">Overlooks</button>
               <button class="filter-chip" type="button" data-cat="Beach">Beaches</button>
               <button class="filter-chip" type="button" data-cat="Trail">Trails</button>
+              <button class="filter-chip" type="button" data-cat="Lake">Lakes</button>
+              <button class="filter-chip" type="button" data-cat="River">Rivers</button>
+              <button class="filter-chip" type="button" data-cat="Park">Parks</button>
               <button class="filter-chip" type="button" data-cat="History">Mining &amp; History</button>
             </div>
             <div id="places-list" class="panel-stack"></div>
+            <button id="places-load-more" class="ghost-btn hidden" type="button" style="width:100%;margin-top:8px;">Show more</button>
           </section>
         </div>
 
@@ -188,7 +225,7 @@
         <footer class="sheet-footer">
           <div class="data-status-list" id="data-status-list" aria-label="Feed freshness status"></div>
           <p class="credits-line">
-            Tiles: Esri · Data: NOAA SWPC, Open-Meteo, RainViewer, NWS, USGS, GLOS Seagull · Map: Leaflet 1.9.4
+            Tiles: Esri · Data: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">&copy; OpenStreetMap contributors</a>, Michigan DNR, NOAA SWPC, Open-Meteo, RainViewer, NWS, USGS, GLOS Seagull · Map: Leaflet 1.9.4
           </p>
         </footer>
       </div>
@@ -201,6 +238,7 @@
   <script src="js/places.js"></script>
   <script src="js/daylight.js"></script>
   <script src="js/store.js"></script>
+  <script src="js/nature.js"></script>
   <script src="js/layers/aurora.js"></script>
   <script src="js/layers/weather.js"></script>
   <script src="js/layers/radar.js"></script>

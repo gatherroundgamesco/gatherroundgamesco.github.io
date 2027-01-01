@@ -1,0 +1,48 @@
+{
+  "generatedAt": "2027-01-01T03:56:53+00:00",
+  "osmMirrorsUsed": [
+    "https://maps.mail.ru/osm/tools/overpass/api/interpreter"
+  ],
+  "dnrStatus": {
+    "boating_access_up": 317,
+    "rec_links_up": 220,
+    "state_parks_added": 21,
+    "trails_added": 147
+  },
+  "counts": {
+    "waterfalls": 105,
+    "rivers": 402,
+    "trails": 1366,
+    "lakes": 2151,
+    "parks": 589,
+    "scenicPoints": 288,
+    "scenicDrives": 9,
+    "beaches": 164,
+    "lighthouses": 41
+  },
+  "files": {
+    "waterfalls.geojson": 29518,
+    "lighthouses.geojson": 13849,
+    "beaches.geojson": 46469,
+    "scenic-points.geojson": 90551,
+    "scenic-drives.geojson": 34877,
+    "rivers-overview.geojson": 50939,
+    "rivers-west.geojson": 103105,
+    "rivers-central.geojson": 80941,
+    "rivers-east.geojson": 55126,
+    "trails-overview.geojson": 88086,
+    "trails-west.geojson": 225434,
+    "trails-central.geojson": 360500,
+    "trails-east.geojson": 126207,
+    "lakes-overview.geojson": 182949,
+    "lakes-west.geojson": 346692,
+    "lakes-central.geojson": 471074,
+    "lakes-east.geojson": 279206,
+    "parks-overview.geojson": 492608,
+    "parks-west.geojson": 74709,
+    "parks-central.geojson": 137070,
+    "parks-east.geojson": 67464,
+    "search-index.json": 491844
+  },
+  "totalBytes": 3849218
+}

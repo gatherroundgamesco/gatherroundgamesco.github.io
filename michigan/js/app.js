@@ -46,12 +46,82 @@
     return isLeftSidePanel() || isShortLandscape();
   }
 
+  const GREAT_LAKES_NAMES = new Set([
+    'Lake Superior',
+    'Lake Michigan',
+    'Lake Huron',
+    'Lake Erie',
+    'Lake Saint Clair'
+  ]);
+
+  let hudMetricsRaf = null;
+
   function updateHudMetrics() {
     const hud = document.querySelector('.top-hud');
     if (!hud) return;
-    const rect = hud.getBoundingClientRect();
-    document.documentElement.style.setProperty('--hud-bottom', `${Math.ceil(rect.bottom)}px`);
+    const hudRect = hud.getBoundingClientRect();
+    if (hudRect.height <= 0) return;
+
+    const hudBottom = Math.ceil(hudRect.bottom);
+    const rootStyle = document.documentElement.style;
+    rootStyle.setProperty('--hud-bottom', `${hudBottom}px`);
+
+    let controlsBottom = hudBottom;
+    const radar = document.getElementById('radar-bar');
+    if (radar && !radar.classList.contains('hidden')) {
+      const radarRect = radar.getBoundingClientRect();
+      if (radarRect.height > 0 && radarRect.width > 0) {
+        controlsBottom = Math.max(controlsBottom, Math.ceil(radarRect.bottom));
+      }
+    }
+
+    const zoomGap = isShortLandscape() ? 6 : 8;
+    rootStyle.setProperty('--zoom-top', `${controlsBottom + zoomGap}px`);
   }
+
+  function scheduleHudMetricsUpdate() {
+    updateHudMetrics();
+    if (hudMetricsRaf !== null) cancelAnimationFrame(hudMetricsRaf);
+    hudMetricsRaf = requestAnimationFrame(() => {
+      hudMetricsRaf = null;
+      updateHudMetrics();
+      scheduleWeatherRelayout();
+    });
+  }
+
+  function initHudObservers() {
+    const hud = document.querySelector('.top-hud');
+    const radar = document.getElementById('radar-bar');
+
+    if (typeof ResizeObserver === 'function') {
+      const ro = new ResizeObserver(() => scheduleHudMetricsUpdate());
+      if (hud) ro.observe(hud);
+      if (radar) ro.observe(radar);
+    }
+
+    if (radar && typeof MutationObserver === 'function') {
+      const mo = new MutationObserver(() => scheduleHudMetricsUpdate());
+      mo.observe(radar, { attributes: true, attributeFilter: ['class', 'style'] });
+    }
+
+    window.addEventListener('load', scheduleHudMetricsUpdate);
+    window.addEventListener('orientationchange', () => {
+      scheduleHudMetricsUpdate();
+      setTimeout(scheduleHudMetricsUpdate, 160);
+    });
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', scheduleHudMetricsUpdate);
+    }
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(scheduleHudMetricsUpdate).catch(() => {});
+    }
+
+    scheduleHudMetricsUpdate();
+    setTimeout(scheduleHudMetricsUpdate, 120);
+    setTimeout(scheduleHudMetricsUpdate, 350);
+  }
+
+  window.UP_UPDATE_HUD_METRICS = scheduleHudMetricsUpdate;
 
   /**
    * Computes unobstructed map padding including header, radar bar (when visible),
@@ -142,6 +212,87 @@
   /* =========================================================
      Map & Base Layers
      ========================================================= */
+  function attachTransparentTileHandlers(tileLayer) {
+    tileLayer.on('tileerror', (e) => {
+      if (e && e.tile) {
+        e.tile.style.display = 'none';
+        e.tile.style.opacity = '0';
+        e.tile.style.visibility = 'hidden';
+      }
+    });
+    tileLayer.on('tileload', (e) => {
+      if (e && e.tile) {
+        e.tile.style.display = '';
+        e.tile.style.opacity = '';
+        e.tile.style.visibility = '';
+      }
+    });
+    return tileLayer;
+  }
+
+  async function loadOfflineBasemap() {
+    if (!map) return;
+    try {
+      const res = await fetch('data/up-basemap.geojson');
+      if (!res.ok) return;
+      const geojson = await res.json();
+      if (!geojson || !Array.isArray(geojson.features)) return;
+
+      const canada = [];
+      const neighbor = [];
+      const lp = [];
+      const up = [];
+      const greatLakes = [];
+      const inlandLakes = [];
+      const counties = [];
+
+      geojson.features.forEach((f) => {
+        const props = (f && f.properties) || {};
+        const kind = props.kind;
+        const region = props.region;
+        if (kind === 'land') {
+          if (region === 'up') up.push(f);
+          else if (region === 'lp') lp.push(f);
+          else if (region === 'canada') canada.push(f);
+          else neighbor.push(f);
+        } else if (kind === 'lake') {
+          if (GREAT_LAKES_NAMES.has(props.name)) greatLakes.push(f);
+          else inlandLakes.push(f);
+        } else if (kind === 'county') {
+          counties.push(f);
+        }
+      });
+
+      const renderer = L.svg({ pane: 'basemapPane', padding: 0.5 });
+      const baseOpts = { pane: 'basemapPane', renderer, interactive: false };
+      const fc = (list) => ({ type: 'FeatureCollection', features: list });
+
+      if (canada.length) L.geoJSON(fc(canada), { ...baseOpts, style: { fillColor: '#0e1e2e', fillOpacity: 1, stroke: false } }).addTo(map);
+      if (greatLakes.length) L.geoJSON(fc(greatLakes), { ...baseOpts, style: { fillColor: '#081529', fillOpacity: 1, stroke: false } }).addTo(map);
+      if (lp.length) L.geoJSON(fc(lp), { ...baseOpts, style: { fill: false, color: '#2dd4bf', weight: 1.8, opacity: 0.48, lineJoin: 'round', lineCap: 'round' } }).addTo(map);
+      if (up.length) {
+        L.geoJSON(fc(up), { ...baseOpts, style: { fill: false, color: '#2dd4bf', weight: 5.5, opacity: 0.24, lineJoin: 'round', lineCap: 'round' } }).addTo(map);
+        L.geoJSON(fc(up), { ...baseOpts, style: { fill: false, color: '#2dd4bf', weight: 2.6, opacity: 0.92, lineJoin: 'round', lineCap: 'round' } }).addTo(map);
+      }
+      if (neighbor.length) L.geoJSON(fc(neighbor), { ...baseOpts, style: { fillColor: '#102434', fillOpacity: 1, color: '#102434', weight: 0.7, opacity: 1 } }).addTo(map);
+      if (lp.length) L.geoJSON(fc(lp), { ...baseOpts, style: { fillColor: '#142d3e', fillOpacity: 1, color: '#142d3e', weight: 0.7, opacity: 1 } }).addTo(map);
+      if (up.length) L.geoJSON(fc(up), { ...baseOpts, style: { fillColor: '#1a3f50', fillOpacity: 1, color: '#1a3f50', weight: 0.8, opacity: 1 } }).addTo(map);
+      if (inlandLakes.length) L.geoJSON(fc(inlandLakes), { ...baseOpts, style: { fillColor: '#081529', fillOpacity: 0.96, color: '#2dd4bf', weight: 0.9, opacity: 0.38 } }).addTo(map);
+      if (greatLakes.length) L.geoJSON(fc(greatLakes), { ...baseOpts, style: { fill: false, color: '#2dd4bf', weight: 1.4, opacity: 0.62, lineJoin: 'round', lineCap: 'round' } }).addTo(map);
+      if (counties.length) {
+        L.geoJSON(fc(counties), {
+          ...baseOpts,
+          style: (feature) => {
+            const isUP = feature && feature.properties && feature.properties.region === 'up';
+            return { fill: false, color: isUP ? '#2dd4bf' : '#5eead4', weight: isUP ? 0.75 : 0.55, opacity: isUP ? 0.24 : 0.14 };
+          }
+        }).addTo(map);
+      }
+    } catch {
+      // Progressive enhancement
+    }
+  }
+
   function initMap() {
     map = L.map('map', {
       center: CFG.center,
@@ -151,6 +302,11 @@
       zoomControl: false,
       attributionControl: true
     });
+
+    const basemapPane = map.createPane('basemapPane');
+    basemapPane.style.zIndex = '150';
+    basemapPane.style.pointerEvents = 'none';
+    basemapPane.classList.add('leaflet-basemap-pane');
 
     const imageryPane = map.createPane('imageryPane');
     imageryPane.style.zIndex = '180';
@@ -167,22 +323,34 @@
 
     L.control.zoom({ position: 'topright' }).addTo(map);
 
-    L.tileLayer(CFG.tiles.imagery, {
-      pane: 'imageryPane',
-      maxZoom: 18,
-      attribution: CFG.tiles.attribution
-    }).addTo(map);
+    loadOfflineBasemap();
 
-    L.tileLayer(CFG.tiles.hillshade, {
-      pane: 'hillshadePane',
-      maxZoom: 16,
-      opacity: 0.30,
-      attribution: ''
-    }).addTo(map);
+    attachTransparentTileHandlers(
+      L.tileLayer(CFG.tiles.imagery, {
+        pane: 'imageryPane',
+        maxZoom: 18,
+        errorTileUrl: '',
+        attribution: CFG.tiles.attribution
+      })
+    ).addTo(map);
+
+    attachTransparentTileHandlers(
+      L.tileLayer(CFG.tiles.hillshade, {
+        pane: 'hillshadePane',
+        maxZoom: 16,
+        opacity: 0.30,
+        errorTileUrl: '',
+        attribution: ''
+      })
+    ).addTo(map);
 
     labelsGroup = L.layerGroup([
-      L.tileLayer(CFG.tiles.roads, { pane: 'labelsPane', maxZoom: 18, opacity: 0.50, attribution: '' }),
-      L.tileLayer(CFG.tiles.labels, { pane: 'labelsPane', maxZoom: 18, opacity: 0.88, attribution: '' })
+      attachTransparentTileHandlers(
+        L.tileLayer(CFG.tiles.roads, { pane: 'labelsPane', maxZoom: 18, opacity: 0.50, errorTileUrl: '', attribution: '' })
+      ),
+      attachTransparentTileHandlers(
+        L.tileLayer(CFG.tiles.labels, { pane: 'labelsPane', maxZoom: 18, opacity: 0.88, errorTileUrl: '', attribution: '' })
+      )
     ]);
     if (layerState.labels) labelsGroup.addTo(map);
 
@@ -476,7 +644,7 @@
     }
 
     window.addEventListener('resize', () => {
-      updateHudMetrics();
+      scheduleHudMetricsUpdate();
       setSheetSnap(currentSnap);
       if (map) map.invalidateSize({ animate: false });
       renderPeekStatus();
@@ -513,7 +681,7 @@
         }
 
         syncChipUI();
-        updateHudMetrics();
+        scheduleHudMetricsUpdate();
         renderStatusFooter();
         scheduleWeatherRelayout();
       });
@@ -939,32 +1107,115 @@
     `;
   }
 
-  function renderPlacesList() {
-    const container = document.getElementById('places-list');
-    const filtered =
-      activePlaceFilter === 'all'
-        ? PLACES
-        : PLACES.filter((p) => p.category === activePlaceFilter);
+  let placesSearchQuery = '';
+  let placesPageLimit = 50;
+  let placesSearchSeq = 0;
 
-    container.innerHTML = filtered
-      .map(
-        (p) => `
-        <button class="list-row" type="button" data-place-id="${esc(p.id)}">
-          <div class="row-main">
-            <span class="row-title">${esc(p.name)}</span>
-            <span class="row-sub">${esc(p.category)} · ${esc(p.bestFor)} · ${esc(p.bestSeason)}</span>
-          </div>
-          <div class="row-right">
-            <span style="font-size:0.74rem;color:#2dd4bf;">${esc(p.driveFromIshpeming)}</span>
-          </div>
-        </button>
-      `
-      )
-      .join('');
+  async function renderPlacesList() {
+    const seq = ++placesSearchSeq;
+    const container = document.getElementById('places-list');
+    const loadMoreBtn = document.getElementById('places-load-more');
+    if (!container) return;
+    const q = placesSearchQuery.trim().toLowerCase();
+
+    const curatedMatches = PLACES.filter((p) => {
+      if (activePlaceFilter !== 'all' && p.category !== activePlaceFilter) return false;
+      if (q && !p.name.toLowerCase().includes(q) && !p.category.toLowerCase().includes(q)) return false;
+      return true;
+    }).map((p) => ({ kind: 'curated', item: p }));
+
+    let natureMatches = [];
+    if (window.UP_NATURE && window.UP_NATURE.searchAll) {
+      const typeMap = {
+        all: 'all',
+        Waterfall: 'waterfall',
+        Lighthouse: 'lighthouse',
+        Overlook: 'scenic',
+        Beach: 'beach',
+        Trail: 'trail',
+        Lake: 'lake',
+        River: 'river',
+        Park: 'park'
+      };
+      const natType = typeMap[activePlaceFilter];
+      if (natType) {
+        const raw = await window.UP_NATURE.searchAll(q, natType);
+        if (seq !== placesSearchSeq) return; // stale async search
+        natureMatches = raw.map((n) => ({ kind: 'nature', item: n }));
+      }
+    }
+
+    const combined = [...curatedMatches, ...natureMatches];
+    const slice = combined.slice(0, placesPageLimit);
+
+    container.innerHTML = slice.length
+      ? slice
+          .map((entry) => {
+            if (entry.kind === 'curated') {
+              const p = entry.item;
+              return `
+                <button class="list-row" type="button" data-place-id="${esc(p.id)}">
+                  <div class="row-main">
+                    <span class="row-title">${esc(p.name)}</span>
+                    <span class="row-sub">${esc(p.category)} · ${esc(p.bestFor)} · ${esc(p.bestSeason)}</span>
+                  </div>
+                  <div class="row-right">
+                    <span style="font-size:0.74rem;color:#2dd4bf;">${esc(p.driveFromIshpeming)}</span>
+                  </div>
+                </button>
+              `;
+            }
+            const n = entry.item;
+            const typeLabel =
+              n.type === 'drive'
+                ? 'Scenic Drive'
+                : n.type === 'river'
+                ? 'River'
+                : String(n.type || '').charAt(0).toUpperCase() + String(n.type || '').slice(1);
+            const meta = [typeLabel, n.meta].filter(Boolean).join(' · ');
+            return `
+              <button class="list-row" type="button" data-nat-id="${esc(n.id)}">
+                <div class="row-main">
+                  <span class="row-title">${esc(n.name)}</span>
+                  <span class="row-sub">${esc(meta)}</span>
+                </div>
+                <div class="row-right">
+                  <span style="font-size:0.7rem;color:#a78bfa;">Map</span>
+                </div>
+              </button>
+            `;
+          })
+          .join('')
+      : '<div class="status-banner info">No matching places found.</div>';
 
     container.querySelectorAll('[data-place-id]').forEach((btn) => {
       btn.addEventListener('click', () => selectPlace(btn.dataset.placeId, true));
     });
+
+    container.querySelectorAll('[data-nat-id]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const hit = natureMatches.find((e) => e.item.id === btn.dataset.natId);
+        if (!hit) return;
+        const n = hit.item;
+        if (!isSidePanelMode()) setSheetSnap('peek');
+        flyTo(n.lat, n.lon, n.type === 'drive' ? 8 : n.type === 'lake' || n.type === 'park' ? 11 : 12, isSidePanelMode() ? currentSnap : 'peek');
+        setTimeout(() => {
+          if (window.UP_NATURE && window.UP_NATURE.openSearchResult) {
+            window.UP_NATURE.openSearchResult(n);
+          }
+        }, 380);
+      });
+    });
+
+    if (loadMoreBtn) {
+      const remaining = combined.length - slice.length;
+      if (remaining > 0) {
+        loadMoreBtn.textContent = `Show more (${remaining} more)`;
+        loadMoreBtn.classList.remove('hidden');
+      } else {
+        loadMoreBtn.classList.add('hidden');
+      }
+    }
   }
 
   function selectPlace(placeId, shouldFly) {
@@ -1188,7 +1439,92 @@
       }
     });
 
-    updateHudMetrics();
+    function renderExploreErrors() {
+      const box = document.getElementById('explore-errors');
+      if (!box || !window.UP_NATURE) return;
+      const errs = window.UP_NATURE.getErrors();
+      if (!errs.length) {
+        box.classList.add('hidden');
+        box.textContent = '';
+      } else {
+        box.classList.remove('hidden');
+        box.textContent = `Some local nature files failed to load (${errs.map((e) => e[0]).join(', ')}).`;
+      }
+    }
+
+    function syncExploreChips() {
+      if (!window.UP_NATURE) return;
+      const ns = window.UP_NATURE.getState();
+      document.querySelectorAll('.explore-chip[data-nature]').forEach((btn) => {
+        btn.setAttribute('aria-pressed', String(!!ns[btn.dataset.nature]));
+      });
+    }
+
+    if (window.UP_NATURE) {
+      window.UP_NATURE.init(map, {
+        onSelectCurated: (curatedId) => selectPlace(curatedId, true),
+        onRenderComplete: () => {
+          scheduleWeatherRelayout(0);
+          renderPlacesList();
+        },
+        onStatusChange: () => {
+          syncExploreChips();
+          renderExploreErrors();
+          renderPlacesList();
+        }
+      });
+      syncExploreChips();
+    }
+
+    const exploreBtn = document.getElementById('explore-toggle-btn');
+    const explorePanel = document.getElementById('explore-panel');
+    const exploreClose = document.getElementById('explore-close-btn');
+    const exploreAllOff = document.getElementById('explore-all-off-btn');
+    if (exploreBtn && explorePanel) {
+      exploreBtn.addEventListener('click', () => {
+        const open = explorePanel.classList.toggle('hidden') === false;
+        exploreBtn.setAttribute('aria-expanded', String(open));
+      });
+    }
+    if (exploreClose && explorePanel && exploreBtn) {
+      exploreClose.addEventListener('click', () => {
+        explorePanel.classList.add('hidden');
+        exploreBtn.setAttribute('aria-expanded', 'false');
+      });
+    }
+    if (exploreAllOff && window.UP_NATURE) {
+      exploreAllOff.addEventListener('click', () => {
+        window.UP_NATURE.setAll(false);
+        syncExploreChips();
+      });
+    }
+    document.querySelectorAll('.explore-chip[data-nature]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (!window.UP_NATURE) return;
+        const name = btn.dataset.nature;
+        const next = !window.UP_NATURE.getState()[name];
+        window.UP_NATURE.toggleLayer(name, next);
+        syncExploreChips();
+      });
+    });
+
+    const searchInput = document.getElementById('place-search-input');
+    if (searchInput) {
+      searchInput.addEventListener('input', (e) => {
+        placesSearchQuery = e.target.value;
+        placesPageLimit = 50;
+        renderPlacesList();
+      });
+    }
+    const loadMoreBtn = document.getElementById('places-load-more');
+    if (loadMoreBtn) {
+      loadMoreBtn.addEventListener('click', () => {
+        placesPageLimit += 50;
+        renderPlacesList();
+      });
+    }
+
+    initHudObservers();
     renderAll();
     refreshAll(true);
     startVisiblePolling();

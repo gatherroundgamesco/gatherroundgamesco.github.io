@@ -74,7 +74,12 @@ window.UP_LAYERS.radar = (function () {
     const playIcon = document.getElementById('radar-play-icon');
 
     if (!bar) return;
+    const wasHidden = bar.classList.contains('hidden');
     bar.classList.toggle('hidden', !state.visible);
+    const isNowHidden = bar.classList.contains('hidden');
+    if (wasHidden !== isNowHidden && typeof window.UP_UPDATE_HUD_METRICS === 'function') {
+      window.UP_UPDATE_HUD_METRICS();
+    }
 
     if (scrubber) {
       scrubber.max = Math.max(0, frames.length - 1);
