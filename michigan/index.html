@@ -1,100 +1,214 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="robots" content="noindex">
-  <meta name="theme-color" content="#04070f">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <title>Michigan Live Map</title>
-  <link rel="icon" href="data:,">
-  <meta name="description" content="Live dark satellite map of Michigan: aurora odds, weather, radar, alerts, rivers, Great Lakes buoys and daylight.">
-  <link rel="stylesheet" href="leaflet/leaflet.css?v=1.9.4">
-  <link rel="stylesheet" href="styles.css?v=3">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#070b14" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="description" content="UP Live Map — a night-mode mission-control map of Michigan's Upper Peninsula with live aurora, weather, radar, NWS alerts, USGS rivers, Lake Superior buoys, and solar daylight." />
+  <title>UP Live Map — Michigan's Upper Peninsula</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23070b14'/%3E%3Ccircle cx='16' cy='16' r='8' fill='none' stroke='%232dd4bf' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23a78bfa'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css" />
+  <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
-  <div id="map" role="application" aria-label="Satellite map of Michigan. Use Tab to move between places and Enter to open one."></div>
-  <div id="aurora-veil" class="aurora-veil" aria-hidden="true"></div>
+  <div id="app" class="app-shell">
+    <!-- Full-screen Leaflet Map -->
+    <div id="map" class="map-viewport" role="application" aria-label="Interactive satellite map of Michigan's Upper Peninsula"></div>
 
-  <header class="top">
-    <div class="brand"><span class="brand-dot" aria-hidden="true"></span><h1>Michigan <span>Live</span></h1></div>
-    <button type="button" id="refresh" class="btn btn-icon" aria-label="Refresh live data">&#x21bb;</button>
-  </header>
+    <!-- Subtle mission-control grid & scanline overlay (non-interactive) -->
+    <div class="hud-overlay" aria-hidden="true"></div>
 
-  <p id="basemap-msg" class="basemap-msg" role="status" hidden>Satellite imagery unavailable right now. Live layers still work.</p>
+    <!-- Floating Top HUD: Brand + Refresh + Scrollable Layer Toggle Chips -->
+    <header class="top-hud" role="banner">
+      <div class="top-hud-row">
+        <div class="brand-lockup">
+          <span class="brand-beacon" aria-hidden="true"></span>
+          <div class="brand-text">
+            <h1 class="brand-title">UP Live Map</h1>
+            <span class="brand-subtitle">Upper Peninsula · Live</span>
+          </div>
+        </div>
+        <div class="top-hud-actions">
+          <button id="fit-up-btn" class="whole-up-btn" type="button" aria-label="Fit whole Upper Peninsula on map">Whole U.P.</button>
+          <span id="last-sync-pill" class="sync-pill" aria-live="polite">Syncing…</span>
+          <button id="refresh-btn" class="icon-btn" type="button" aria-label="Refresh live data">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+              <polyline points="21 3 21 9 15 9" />
+            </svg>
+          </button>
+        </div>
+      </div>
 
-  <div id="radar-ctl" class="radar-ctl" hidden>
-    <button type="button" id="radar-play" class="btn" aria-label="Play radar loop">Play</button>
-    <span id="radar-time" class="radar-time">Radar</span>
+      <nav class="layer-chips" aria-label="Live map layers">
+        <button class="chip-btn" type="button" data-layer="aurora" aria-pressed="true">
+          <span class="chip-dot dot-aurora" aria-hidden="true"></span>
+          <span>Aurora</span>
+        </button>
+        <button class="chip-btn" type="button" data-layer="weather" aria-pressed="true">
+          <span class="chip-dot dot-weather" aria-hidden="true"></span>
+          <span>Weather</span>
+        </button>
+        <button class="chip-btn" type="button" data-layer="radar" aria-pressed="false">
+          <span class="chip-dot dot-radar" aria-hidden="true"></span>
+          <span>Radar</span>
+        </button>
+        <button class="chip-btn" type="button" data-layer="alerts" aria-pressed="true">
+          <span class="chip-dot dot-alerts" aria-hidden="true"></span>
+          <span>Alerts</span>
+        </button>
+        <button class="chip-btn" type="button" data-layer="rivers" aria-pressed="true">
+          <span class="chip-dot dot-rivers" aria-hidden="true"></span>
+          <span>Rivers</span>
+        </button>
+        <button class="chip-btn" type="button" data-layer="buoys" aria-pressed="false">
+          <span class="chip-dot dot-buoys" aria-hidden="true"></span>
+          <span>Buoys</span>
+        </button>
+        <button class="chip-btn" type="button" data-layer="daylight" aria-pressed="true">
+          <span class="chip-dot dot-daylight" aria-hidden="true"></span>
+          <span>Daylight</span>
+        </button>
+        <button class="chip-btn" type="button" data-layer="labels" aria-pressed="true">
+          <span class="chip-dot dot-labels" aria-hidden="true"></span>
+          <span>Labels</span>
+        </button>
+      </nav>
+    </header>
+
+    <!-- Radar Playback Bar (visible only when Radar layer is active) -->
+    <div id="radar-bar" class="radar-bar hidden" role="region" aria-label="Radar playback controls">
+      <button id="radar-play-btn" class="radar-play-btn" type="button" aria-label="Play radar animation" aria-pressed="false">
+        <svg id="radar-play-icon" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+          <polygon points="6 4 20 12 6 20 6 4" />
+        </svg>
+      </button>
+      <div class="radar-track-wrap">
+        <input id="radar-scrubber" class="radar-scrubber" type="range" min="0" max="0" value="0" aria-label="Radar time frame" />
+        <div class="radar-meta">
+          <span id="radar-time-label">Loading radar…</span>
+          <span id="radar-freshness" class="freshness-text"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Sheet (Mobile/Portrait) / Side Panel (iPad Landscape & Desktop) -->
+    <aside id="sheet" class="sheet" data-snap="peek" aria-label="Live conditions and places panel">
+      <button id="sheet-handle" class="sheet-handle" type="button" aria-label="Toggle panel height (peek, half, full)">
+        <span class="sheet-grabber" aria-hidden="true"></span>
+      </button>
+
+      <!-- Peek Line (always visible) -->
+      <div id="peek-bar" class="peek-bar">
+        <div id="peek-status" class="peek-status" aria-live="polite">Loading U.P. conditions…</div>
+        <button id="peek-expand-btn" class="peek-expand-btn" type="button" aria-label="Expand panel">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="18 15 12 9 6 15" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Scrollable Sheet Body -->
+      <div id="sheet-body" class="sheet-body">
+        <!-- Tonight in the U.P. Card (compact so tabs & content fit at half height) -->
+        <section id="tonight-card" class="tonight-card" aria-label="Tonight in the U.P. pick">
+          <div class="tonight-eyebrow">
+            <span class="tonight-label">Tonight in the U.P.</span>
+            <span id="tonight-badge" class="tonight-badge">Featured</span>
+          </div>
+          <div class="tonight-main">
+            <div class="tonight-copy">
+              <h2 id="tonight-title" class="tonight-title">Loading pick…</h2>
+              <p id="tonight-desc" class="tonight-desc">Checking aurora activity, active alerts, Lake Superior waves, and golden hour.</p>
+              <p id="tonight-tip" class="tonight-tip"></p>
+            </div>
+            <div class="tonight-actions">
+              <button id="tonight-fly-btn" class="primary-btn" type="button">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polygon points="3 11 22 2 13 21 11 13 3 11" />
+                </svg>
+                <span>Fly there</span>
+              </button>
+              <button id="tonight-details-btn" class="ghost-btn hidden" type="button">Details</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Primary View: Tabs -->
+        <div id="tabs-view" class="tabs-view">
+          <div class="tab-bar" role="tablist" aria-label="Live data sections">
+            <button class="tab-btn active" type="button" role="tab" id="tab-btn-sky" data-tab="sky" aria-selected="true" aria-controls="panel-sky">Sky</button>
+            <button class="tab-btn" type="button" role="tab" id="tab-btn-water" data-tab="water" aria-selected="false" aria-controls="panel-water">Water</button>
+            <button class="tab-btn" type="button" role="tab" id="tab-btn-alerts" data-tab="alerts" aria-selected="false" aria-controls="panel-alerts">
+              Alerts <span id="alerts-count-badge" class="tab-badge hidden">0</span>
+            </button>
+            <button class="tab-btn" type="button" role="tab" id="tab-btn-places" data-tab="places" aria-selected="false" aria-controls="panel-places">Places</button>
+          </div>
+
+          <section id="panel-sky" class="tab-panel active" role="tabpanel" aria-labelledby="tab-btn-sky">
+            <div id="sky-content" class="panel-stack"></div>
+          </section>
+
+          <section id="panel-water" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-water" hidden>
+            <div id="water-content" class="panel-stack"></div>
+          </section>
+
+          <section id="panel-alerts" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-alerts" hidden>
+            <div id="alerts-content" class="panel-stack"></div>
+          </section>
+
+          <section id="panel-places" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-places" hidden>
+            <div class="place-filters" role="group" aria-label="Filter places by category">
+              <button class="filter-chip active" type="button" data-cat="all">All</button>
+              <button class="filter-chip" type="button" data-cat="Waterfall">Waterfalls</button>
+              <button class="filter-chip" type="button" data-cat="Lighthouse">Lighthouses</button>
+              <button class="filter-chip" type="button" data-cat="Overlook">Overlooks</button>
+              <button class="filter-chip" type="button" data-cat="Beach">Beaches</button>
+              <button class="filter-chip" type="button" data-cat="Trail">Trails</button>
+              <button class="filter-chip" type="button" data-cat="History">Mining &amp; History</button>
+            </div>
+            <div id="places-list" class="panel-stack"></div>
+          </section>
+        </div>
+
+        <!-- Secondary View: Full Place Detail -->
+        <section id="place-detail-view" class="place-detail-view hidden" aria-label="Selected place details">
+          <button id="back-to-tabs-btn" class="back-btn" type="button">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="15 18 9 12 15 6" />
+            </svg>
+            <span>Back to overview</span>
+          </button>
+          <div id="place-detail-content"></div>
+        </section>
+
+        <!-- Layer Legend & Attribution Footer -->
+        <footer class="sheet-footer">
+          <div class="data-status-list" id="data-status-list" aria-label="Feed freshness status"></div>
+          <p class="credits-line">
+            Tiles: Esri · Data: NOAA SWPC, Open-Meteo, RainViewer, NWS, USGS, GLOS Seagull · Map: Leaflet 1.9.4
+          </p>
+        </footer>
+      </div>
+    </aside>
   </div>
 
-  <section id="sheet" class="sheet" data-snap="peek" aria-label="Live panel">
-    <button type="button" id="sheet-handle" class="sheet-handle" aria-label="Expand panel" aria-controls="sheet-body">
-      <span class="grip" aria-hidden="true"></span>
-      <span id="peek-line" class="peek-line" aria-live="polite">Loading live data…</span>
-    </button>
-
-    <div id="sheet-body" class="sheet-body">
-      <section id="detail" class="card detail" aria-live="polite" hidden>
-        <div class="row between">
-          <p id="detail-kicker" class="kicker">Place</p>
-          <button type="button" id="detail-close" class="btn btn-ghost btn-sm" aria-label="Close details">Close</button>
-        </div>
-        <h2 id="detail-name"></h2>
-        <p id="detail-line"></p>
-        <div id="detail-facts" class="facts"></div>
-        <a id="detail-link" class="btn btn-ghost" href="#" target="_blank" rel="noopener noreferrer" hidden>Visit site</a>
-      </section>
-
-      <article id="tonight" class="card tonight" aria-label="Tonight in Michigan">
-        <p class="kicker">Tonight in Michigan</p>
-        <h2 id="tonight-title">Finding tonight&rsquo;s highlight…</h2>
-        <p id="tonight-line" class="muted"></p>
-        <div class="row">
-          <button type="button" id="tonight-go" class="btn btn-accent">Fly there</button>
-          <a id="tonight-link" class="btn btn-ghost" href="#" target="_blank" rel="noopener noreferrer" hidden>Source</a>
-        </div>
-      </article>
-
-      <div class="tabs" role="tablist" aria-label="Layers">
-        <button type="button" role="tab" id="tab-sky" class="tab" aria-selected="true" aria-controls="pane-sky">Sky</button>
-        <button type="button" role="tab" id="tab-water" class="tab" aria-selected="false" aria-controls="pane-water">Water</button>
-        <button type="button" role="tab" id="tab-alerts" class="tab" aria-selected="false" aria-controls="pane-alerts">Alerts <span id="alert-count" class="count" hidden></span></button>
-      </div>
-
-      <div id="pane-sky" class="pane" role="tabpanel" aria-labelledby="tab-sky">
-        <div class="chips" data-group="sky"></div>
-        <div id="kp-card" class="card now" hidden></div>
-        <div id="sun-card" class="card now" hidden></div>
-        <ul id="wx-list" class="wx-list" aria-label="Weather now"></ul>
-      </div>
-      <div id="pane-water" class="pane" role="tabpanel" aria-labelledby="tab-water" hidden>
-        <div class="chips" data-group="water"></div>
-        <div id="water-summary" class="card now" hidden></div>
-        <ul id="water-list" class="list"></ul>
-      </div>
-      <div id="pane-alerts" class="pane" role="tabpanel" aria-labelledby="tab-alerts" hidden>
-        <div class="chips" data-group="alerts"></div>
-        <ul id="alert-list" class="list"></ul>
-      </div>
-
-
-      <section class="seasonal" aria-labelledby="season-title">
-        <h2 id="season-title" class="section-title">Seasonal ideas</h2>
-        <p class="muted small">Typical timing only. Check conditions before you go.</p>
-        <ul id="season-list" class="list"></ul>
-      </section>
-
-      <footer class="credits">
-        Imagery: Esri, Maxar, Earthstar Geographics · Aurora &amp; Kp: NOAA SWPC · Weather: Open-Meteo ·
-        Radar: RainViewer · Alerts: NWS · Rivers: USGS · Buoys: GLOS Seagull · Map: Leaflet (BSD-2-Clause, self-hosted)
-      </footer>
-    </div>
-  </section>
-
-  <script src="leaflet/leaflet.js?v=1.9.4"></script>
-  <script src="seasonal.js?v=3"></script>
-  <script src="app.js?v=5"></script>
+  <!-- Scripts (deferred in dependency order, no build step) -->
+  <script src="vendor/leaflet/leaflet.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/places.js"></script>
+  <script src="js/daylight.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/layers/aurora.js"></script>
+  <script src="js/layers/weather.js"></script>
+  <script src="js/layers/radar.js"></script>
+  <script src="js/layers/alerts.js"></script>
+  <script src="js/layers/rivers.js"></script>
+  <script src="js/layers/buoys.js"></script>
+  <script src="js/layers/daylightLayer.js"></script>
+  <script src="js/tonight.js"></script>
+  <script src="js/app.js"></script>
 </body>
 </html>

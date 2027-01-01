@@ -1,0 +1,1202 @@
+/* UP Live Map — Main Application Orchestrator */
+(function () {
+  const CFG = window.UP_CONFIG;
+  const PLACES = window.UP_PLACES;
+  const STORE = window.UP_STORE;
+  const DAY = window.UP_DAYLIGHT;
+  const LYR = window.UP_LAYERS;
+  const esc = STORE.escapeHtml;
+
+  const DEFAULT_LAYERS = {
+    aurora: true,
+    weather: true,
+    radar: false,
+    alerts: true,
+    rivers: true,
+    buoys: false,
+    daylight: true,
+    labels: true
+  };
+
+  let layerState = STORE.loadLayerState(DEFAULT_LAYERS);
+  let map = null;
+  let labelsGroup = null;
+  let placeGroup = null;
+  let selectedPlaceId = null;
+  let activePlaceFilter = 'all';
+  let currentTonight = null;
+  let currentSnap = 'peek';
+  let refreshTimer = null;
+  let isRefreshing = false;
+  let lastGlobalRefresh = 0;
+
+  function isReducedMotion() {
+    return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+
+  function isShortLandscape() {
+    return window.matchMedia('(max-height: 480px) and (orientation: landscape)').matches;
+  }
+
+  function isLeftSidePanel() {
+    return window.matchMedia('(min-width: 900px) and (orientation: landscape) and (min-height: 481px), (min-width: 1024px)').matches;
+  }
+
+  function isSidePanelMode() {
+    return isLeftSidePanel() || isShortLandscape();
+  }
+
+  function updateHudMetrics() {
+    const hud = document.querySelector('.top-hud');
+    if (!hud) return;
+    const rect = hud.getBoundingClientRect();
+    document.documentElement.style.setProperty('--hud-bottom', `${Math.ceil(rect.bottom)}px`);
+  }
+
+  /**
+   * Computes unobstructed map padding including header, radar bar (when visible),
+   * zoom controls, desktop left sidebar, landscape right sidebar, or mobile bottom sheet.
+   */
+  function getVisiblePadding(targetSnap) {
+    const hud = document.querySelector('.top-hud');
+    const radar = document.getElementById('radar-bar');
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    let top = 16;
+    let left = 16;
+    let right = 16;
+    let bottom = 24;
+
+    if (hud) top = Math.max(top, Math.ceil(hud.getBoundingClientRect().bottom) + 12);
+    if (radar && !radar.classList.contains('hidden')) {
+      const rr = radar.getBoundingClientRect();
+      if (rr.width > 0) top = Math.max(top, Math.ceil(rr.bottom) + 12);
+    }
+
+    if (isLeftSidePanel()) {
+      left = 408;
+      right = 60; // room for top-right zoom controls
+    } else if (isShortLandscape()) {
+      right = 346;
+      left = 14;
+      bottom = 24;
+    } else {
+      const snap = targetSnap || currentSnap;
+      const sheet = document.getElementById('sheet');
+      const sheetH = sheet ? sheet.getBoundingClientRect().height : vh * 0.85;
+      const visibleSheet =
+        snap === 'full' ? Math.round(vh * 0.72) : snap === 'half' ? Math.round(sheetH * 0.60) : 86;
+      const attr = document.querySelector('.leaflet-control-attribution');
+      const attrH = attr ? Math.ceil(attr.getBoundingClientRect().height) : 24;
+      bottom = visibleSheet + attrH + 22;
+      right = 52;
+    }
+
+    return { topLeft: [left, top], bottomRight: [right, bottom] };
+  }
+
+  function fitUpBounds(animate) {
+    if (!map) return;
+    updateHudMetrics();
+    const pad = getVisiblePadding('peek');
+    map.fitBounds(CFG.upBounds, {
+      paddingTopLeft: pad.topLeft,
+      paddingBottomRight: pad.bottomRight,
+      animate: !!(animate && !isReducedMotion())
+    });
+  }
+
+  /**
+   * Centers [lat, lon] inside the actually visible gap below header + radar bar
+   * and above the bottom sheet (or beside the side panel).
+   */
+  function flyTo(lat, lon, zoom, targetSnap) {
+    if (!map) return;
+    const z = zoom || map.getZoom();
+    const pad = getVisiblePadding(targetSnap);
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+
+    // Desired screen position = center of the unobstructed box
+    const targetX = pad.topLeft[0] + (vw - pad.topLeft[0] - pad.bottomRight[0]) / 2;
+    const targetY = pad.topLeft[1] + (vh - pad.topLeft[1] - pad.bottomRight[1]) / 2;
+    const offsetX = vw / 2 - targetX;
+    const offsetY = vh / 2 - targetY;
+
+    const pt = map.project([lat, lon], z);
+    const adjLatLng = map.unproject([pt.x + offsetX, pt.y + offsetY], z);
+
+    if (isReducedMotion()) {
+      map.setView(adjLatLng, z, { animate: false });
+    } else {
+      map.flyTo(adjLatLng, z, { duration: 0.95 });
+    }
+  }
+
+  function scheduleWeatherRelayout() {
+    if (LYR.weather && LYR.weather.relayout) {
+      LYR.weather.relayout();
+    }
+  }
+
+  /* =========================================================
+     Map & Base Layers
+     ========================================================= */
+  function initMap() {
+    map = L.map('map', {
+      center: CFG.center,
+      zoom: CFG.zoom,
+      minZoom: CFG.minZoom,
+      maxZoom: CFG.maxZoom,
+      zoomControl: false,
+      attributionControl: true
+    });
+
+    const imageryPane = map.createPane('imageryPane');
+    imageryPane.style.zIndex = '180';
+    imageryPane.classList.add('leaflet-imagery-pane');
+
+    const hillshadePane = map.createPane('hillshadePane');
+    hillshadePane.style.zIndex = '190';
+    hillshadePane.classList.add('leaflet-hillshade-pane');
+
+    const labelsPane = map.createPane('labelsPane');
+    labelsPane.style.zIndex = '340';
+    labelsPane.style.pointerEvents = 'none';
+    labelsPane.classList.add('leaflet-labels-pane');
+
+    L.control.zoom({ position: 'topright' }).addTo(map);
+
+    L.tileLayer(CFG.tiles.imagery, {
+      pane: 'imageryPane',
+      maxZoom: 18,
+      attribution: CFG.tiles.attribution
+    }).addTo(map);
+
+    L.tileLayer(CFG.tiles.hillshade, {
+      pane: 'hillshadePane',
+      maxZoom: 16,
+      opacity: 0.30,
+      attribution: ''
+    }).addTo(map);
+
+    labelsGroup = L.layerGroup([
+      L.tileLayer(CFG.tiles.roads, { pane: 'labelsPane', maxZoom: 18, opacity: 0.50, attribution: '' }),
+      L.tileLayer(CFG.tiles.labels, { pane: 'labelsPane', maxZoom: 18, opacity: 0.88, attribution: '' })
+    ]);
+    if (layerState.labels) labelsGroup.addTo(map);
+
+    placeGroup = L.layerGroup().addTo(map);
+
+    // Ensure EVERY popup (cluster, place, weather, river, buoy, alert) auto-pans clear of header/radar/sheet
+    map.on('popupopen', (e) => {
+      const popup = e.popup;
+      if (!popup) return;
+      const pad = getVisiblePadding();
+      popup.options.autoPanPaddingTopLeft = L.point(pad.topLeft[0], pad.topLeft[1]);
+      popup.options.autoPanPaddingBottomRight = L.point(pad.bottomRight[0], pad.bottomRight[1]);
+      setTimeout(() => {
+        if (popup && map.hasLayer(popup) && popup._adjustPan) {
+          popup._adjustPan();
+        }
+      }, 40);
+    });
+
+    updateHudMetrics();
+    fitUpBounds(false);
+
+    Object.keys(DEFAULT_LAYERS).forEach((name) => {
+      if (name === 'labels') return;
+      if (LYR[name] && typeof LYR[name].init === 'function') {
+        LYR[name].init(map);
+        LYR[name].setVisible(!!layerState[name]);
+      }
+    });
+
+    map.on('zoomend', () => {
+      renderPlaceMarkers();
+      scheduleWeatherRelayout();
+    });
+    renderPlaceMarkers();
+  }
+
+  function categoryGlyph(cat) {
+    switch (cat) {
+      case 'Waterfall': return '💧';
+      case 'Lighthouse': return '✦';
+      case 'Overlook': return '▲';
+      case 'Beach': return '≈';
+      case 'Trail': return '◆';
+      case 'History': return '⚒';
+      default: return '●';
+    }
+  }
+
+  /**
+   * Self-hosted clustering up to zoom 13 whenever markers overlap on screen.
+   * Includes a second merge pass so cluster badges never overlap one another.
+   */
+  function renderPlaceMarkers() {
+    if (!map || !placeGroup) return;
+    placeGroup.clearLayers();
+
+    const zoom = map.getZoom();
+    const shouldCluster = zoom <= 13;
+    const radiusPx = zoom <= 6 ? 46 : zoom <= 7 ? 40 : zoom <= 9 ? 34 : 30;
+
+    if (!shouldCluster) {
+      PLACES.forEach((p) => addSinglePlaceMarker(p));
+      scheduleWeatherRelayout();
+      return;
+    }
+
+    const clusters = [];
+    PLACES.forEach((p) => {
+      if (p.id === selectedPlaceId) {
+        addSinglePlaceMarker(p);
+        return;
+      }
+      const pt = map.latLngToLayerPoint([p.lat, p.lon]);
+      let placed = false;
+      for (let i = 0; i < clusters.length; i++) {
+        const c = clusters[i];
+        if (Math.hypot(pt.x - c.x, pt.y - c.y) <= radiusPx) {
+          c.places.push(p);
+          const n = c.places.length;
+          c.lat = c.places.reduce((s, item) => s + item.lat, 0) / n;
+          c.lon = c.places.reduce((s, item) => s + item.lon, 0) / n;
+          const npt = map.latLngToLayerPoint([c.lat, c.lon]);
+          c.x = npt.x;
+          c.y = npt.y;
+          placed = true;
+          break;
+        }
+      }
+      if (!placed) {
+        clusters.push({ lat: p.lat, lon: p.lon, x: pt.x, y: pt.y, places: [p] });
+      }
+    });
+
+    // Second pass: merge any clusters whose rendered badges still overlap
+    let merged = true;
+    while (merged) {
+      merged = false;
+      for (let i = 0; i < clusters.length; i++) {
+        for (let j = i + 1; j < clusters.length; j++) {
+          const a = clusters[i];
+          const b = clusters[j];
+          const minDist = (a.places.length > 1 || b.places.length > 1) ? 40 : 30;
+          if (Math.hypot(a.x - b.x, a.y - b.y) < minDist) {
+            a.places = a.places.concat(b.places);
+            const n = a.places.length;
+            a.lat = a.places.reduce((s, item) => s + item.lat, 0) / n;
+            a.lon = a.places.reduce((s, item) => s + item.lon, 0) / n;
+            const npt = map.latLngToLayerPoint([a.lat, a.lon]);
+            a.x = npt.x;
+            a.y = npt.y;
+            clusters.splice(j, 1);
+            merged = true;
+            break;
+          }
+        }
+        if (merged) break;
+      }
+    }
+
+    clusters.forEach((c) => {
+      if (c.places.length === 1) {
+        addSinglePlaceMarker(c.places[0]);
+      } else {
+        const count = c.places.length;
+        const size = count >= 6 ? 38 : 34;
+        const icon = L.divIcon({
+          className: 'cluster-icon-wrap',
+          html: `<div class="place-cluster" style="width:${size}px;height:${size}px;" title="${count} places">${count}</div>`,
+          iconSize: [size, size],
+          iconAnchor: [size / 2, size / 2]
+        });
+        const marker = L.marker([c.lat, c.lon], { icon, zIndexOffset: 280 });
+        marker.on('click', () => {
+          const bounds = L.latLngBounds(c.places.map((p) => [p.lat, p.lon]));
+          const span = bounds.getNorthEast().distanceTo(bounds.getSouthWest());
+          if (map.getZoom() < 11 && span > 900) {
+            const pad = getVisiblePadding();
+            map.fitBounds(bounds, {
+              paddingTopLeft: pad.topLeft,
+              paddingBottomRight: pad.bottomRight,
+              maxZoom: 12,
+              animate: !isReducedMotion()
+            });
+          } else {
+            openClusterPopup(c);
+          }
+        });
+        marker.addTo(placeGroup);
+      }
+    });
+
+    scheduleWeatherRelayout();
+  }
+
+  function openClusterPopup(cluster) {
+    const pad = getVisiblePadding();
+    const listHtml = cluster.places
+      .map((p) => `<button class="popup-btn" style="display:flex;width:100%;justify-content:flex-start;margin-top:5px;" data-cluster-place="${esc(p.id)}">${esc(p.name)}</button>`)
+      .join('');
+    const pop = L.popup({
+      maxWidth: 250,
+      autoPan: true,
+      autoPanPaddingTopLeft: L.point(pad.topLeft[0], pad.topLeft[1]),
+      autoPanPaddingBottomRight: L.point(pad.bottomRight[0], pad.bottomRight[1])
+    })
+      .setLatLng([cluster.lat, cluster.lon])
+      .setContent(`<div class="popup-title">${cluster.places.length} places here</div>${listHtml}`)
+      .openOn(map);
+    setTimeout(() => {
+      const el = pop.getElement();
+      if (!el) return;
+      el.querySelectorAll('[data-cluster-place]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          map.closePopup();
+          selectPlace(btn.dataset.clusterPlace, true);
+        });
+      });
+    }, 30);
+  }
+
+  function addSinglePlaceMarker(p) {
+    const catClass = 'cat-' + p.category.toLowerCase();
+    const selClass = p.id === selectedPlaceId ? 'selected' : '';
+    const icon = L.divIcon({
+      className: 'place-icon-wrap',
+      html: `<div class="place-marker ${catClass} ${selClass}" title="${esc(p.name)}" aria-label="${esc(p.name)}">${categoryGlyph(p.category)}</div>`,
+      iconSize: [28, 28],
+      iconAnchor: [14, 14]
+    });
+    const marker = L.marker([p.lat, p.lon], { icon, zIndexOffset: p.id === selectedPlaceId ? 800 : 180 });
+    marker.on('click', () => selectPlace(p.id, true));
+    marker.addTo(placeGroup);
+  }
+
+  /* =========================================================
+     Bottom Sheet Drag & 3-Height Snap (peek, half, full)
+     ========================================================= */
+  function getSnapOffsets() {
+    const sheet = document.getElementById('sheet');
+    const h = sheet.getBoundingClientRect().height || window.innerHeight * 0.85;
+    const safeBottom = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--safe-bottom')) || 0;
+    return {
+      full: 0,
+      half: Math.round(h * 0.40),
+      peek: Math.max(0, Math.round(h - 84 - safeBottom))
+    };
+  }
+
+  function setSheetSnap(snap) {
+    currentSnap = snap;
+    const sheet = document.getElementById('sheet');
+    if (!sheet) return;
+    sheet.dataset.snap = snap;
+    if (isSidePanelMode()) {
+      sheet.style.removeProperty('--sheet-y');
+      document.documentElement.style.setProperty('--sheet-visible-h', '0px');
+      scheduleWeatherRelayout();
+      return;
+    }
+    const offsets = getSnapOffsets();
+    const y = offsets[snap] != null ? offsets[snap] : offsets.peek;
+    sheet.style.setProperty('--sheet-y', `${y}px`);
+    const sheetH = sheet.getBoundingClientRect().height || window.innerHeight * 0.85;
+    const visibleH = Math.max(0, Math.round(sheetH - y));
+    document.documentElement.style.setProperty('--sheet-visible-h', `${visibleH}px`);
+    // Wait until the CSS transform transition completes before recalculating label positions
+    scheduleWeatherRelayout(420);
+  }
+
+  function initSheetDrag() {
+    const sheet = document.getElementById('sheet');
+    const handle = document.getElementById('sheet-handle');
+    const peekBtn = document.getElementById('peek-expand-btn');
+    if (!sheet || !handle) return;
+
+    sheet.addEventListener('transitionend', (e) => {
+      if (e.target === sheet && e.propertyName === 'transform') {
+        scheduleWeatherRelayout(0);
+      }
+    });
+
+    let startY = 0;
+    let startOffset = 0;
+    let dragging = false;
+    let moved = false;
+
+    handle.addEventListener('pointerdown', (e) => {
+      if (isSidePanelMode()) return;
+      dragging = true;
+      moved = false;
+      startY = e.clientY;
+      const offsets = getSnapOffsets();
+      startOffset = offsets[currentSnap] ?? offsets.peek;
+      sheet.classList.add('dragging');
+      handle.setPointerCapture(e.pointerId);
+    });
+
+    handle.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const dy = e.clientY - startY;
+      if (Math.abs(dy) > 4) moved = true;
+      const offsets = getSnapOffsets();
+      const clamped = Math.max(offsets.full, Math.min(offsets.peek + 24, startOffset + dy));
+      sheet.style.setProperty('--sheet-y', `${clamped}px`);
+    });
+
+    function endDrag(e) {
+      if (!dragging) return;
+      dragging = false;
+      sheet.classList.remove('dragging');
+      if (!moved) {
+        const next = currentSnap === 'peek' ? 'half' : currentSnap === 'half' ? 'full' : 'peek';
+        setSheetSnap(next);
+        return;
+      }
+      const offsets = getSnapOffsets();
+      const dy = e.clientY - startY;
+      const currentY = startOffset + dy;
+      const candidates = Object.entries(offsets).sort((a, b) => Math.abs(a[1] - currentY) - Math.abs(b[1] - currentY));
+      setSheetSnap(candidates[0][0]);
+    }
+
+    handle.addEventListener('pointerup', endDrag);
+    handle.addEventListener('pointercancel', endDrag);
+
+    if (peekBtn) {
+      peekBtn.addEventListener('click', () => {
+        setSheetSnap(currentSnap === 'peek' ? 'half' : currentSnap === 'half' ? 'full' : 'peek');
+      });
+    }
+
+    window.addEventListener('resize', () => {
+      updateHudMetrics();
+      setSheetSnap(currentSnap);
+      if (map) map.invalidateSize({ animate: false });
+      renderPeekStatus();
+      scheduleWeatherRelayout();
+    });
+    setSheetSnap('peek');
+  }
+
+  /* =========================================================
+     Layer Toggle Chips
+     ========================================================= */
+  function syncChipUI() {
+    document.querySelectorAll('.chip-btn[data-layer]').forEach((btn) => {
+      const name = btn.dataset.layer;
+      btn.setAttribute('aria-pressed', String(!!layerState[name]));
+      const st = LYR[name] && LYR[name].getState ? LYR[name].getState() : null;
+      const offline = st && (st.status === 'offline' || st.status === 'unavailable' || st.status === 'partial');
+      btn.classList.toggle('is-offline', !!layerState[name] && !!offline);
+    });
+  }
+
+  function initLayerChips() {
+    document.querySelectorAll('.chip-btn[data-layer]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const name = btn.dataset.layer;
+        layerState[name] = !layerState[name];
+        STORE.saveLayerState(layerState);
+
+        if (name === 'labels') {
+          if (layerState.labels && !map.hasLayer(labelsGroup)) labelsGroup.addTo(map);
+          if (!layerState.labels && map.hasLayer(labelsGroup)) map.removeLayer(labelsGroup);
+        } else if (LYR[name] && LYR[name].setVisible) {
+          LYR[name].setVisible(layerState[name]);
+        }
+
+        syncChipUI();
+        updateHudMetrics();
+        renderStatusFooter();
+        scheduleWeatherRelayout();
+      });
+    });
+    syncChipUI();
+  }
+
+  /* =========================================================
+     Tabs & Place Filtering
+     ========================================================= */
+  function switchTab(tabName) {
+    document.getElementById('sheet').classList.remove('detail-open');
+    document.getElementById('place-detail-view').classList.add('hidden');
+    document.getElementById('tabs-view').classList.remove('hidden');
+
+    document.querySelectorAll('.tab-btn').forEach((b) => {
+      const active = b.dataset.tab === tabName;
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-selected', String(active));
+    });
+    document.querySelectorAll('.tab-panel').forEach((p) => {
+      const active = p.id === 'panel-' + tabName;
+      p.classList.toggle('active', active);
+      p.hidden = !active;
+    });
+
+    // On mobile and short-wide landscape, scroll cleanly to #tabs-view relative to #sheet-body
+    // (offsetTop was relative to .sheet, which included the handle+peekBar and overscrolled ~93px)
+    if (!isLeftSidePanel()) {
+      const body = document.getElementById('sheet-body');
+      const tabsView = document.getElementById('tabs-view');
+      if (body && tabsView) {
+        const bodyTop = body.getBoundingClientRect().top;
+        const tabsTop = tabsView.getBoundingClientRect().top;
+        const padTop = parseFloat(getComputedStyle(body).paddingTop) || 12;
+        const target = Math.max(0, Math.round(body.scrollTop + (tabsTop - bodyTop) - padTop));
+        body.scrollTo({ top: target, behavior: isReducedMotion() ? 'auto' : 'smooth' });
+      }
+    }
+  }
+
+  function initTabs() {
+    document.querySelectorAll('.tab-btn').forEach((b) => {
+      b.addEventListener('click', () => switchTab(b.dataset.tab));
+    });
+
+    document.querySelectorAll('.filter-chip').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        activePlaceFilter = chip.dataset.cat;
+        document.querySelectorAll('.filter-chip').forEach((c) => c.classList.toggle('active', c === chip));
+        renderPlacesList();
+      });
+    });
+
+    document.getElementById('back-to-tabs-btn').addEventListener('click', () => {
+      selectedPlaceId = null;
+      document.getElementById('sheet').classList.remove('detail-open');
+      renderPlaceMarkers();
+      renderPeekStatus(); // Immediately restore overview sunrise/sunset summary
+      document.getElementById('place-detail-view').classList.add('hidden');
+      document.getElementById('tabs-view').classList.remove('hidden');
+      if (!isSidePanelMode()) setSheetSnap('half');
+    });
+  }
+
+  /* =========================================================
+     Renderers: Peek Line, Tonight Card, Tabs, Place Detail
+     ========================================================= */
+  function getSelectedRef() {
+    if (selectedPlaceId) {
+      const p = PLACES.find((x) => x.id === selectedPlaceId);
+      if (p) return { name: p.name, lat: p.lat, lon: p.lon, tz: p.tz || DAY.getTimeZoneForLon(p.lon) };
+    }
+    return { ...CFG.refPoint, tz: 'America/Detroit' };
+  }
+
+  function renderPeekStatus() {
+    const aurora = LYR.aurora.getState();
+    const alerts = LYR.alerts.getState();
+    const ref = getSelectedRef();
+    const sun = DAY.getSunTimes(ref.lat, ref.lon, new Date());
+    const narrow = window.innerWidth <= 420;
+
+    const kpText = aurora.kp != null ? `Kp ${aurora.kp.toFixed(1)}` : aurora.isDark ? 'Kp —' : 'Day';
+    const alertCount = alerts.alerts ? alerts.alerts.length : 0;
+
+    let alertText = '';
+    if (alerts.status === 'idle') {
+      alertText = narrow ? 'Alerts…' : 'Alerts loading';
+    } else if (alerts.status === 'unavailable') {
+      alertText = narrow ? 'Alerts N/A' : 'Alerts unavailable';
+    } else if (alerts.status === 'partial') {
+      const failed = (alerts.failedFeeds || []).join('/');
+      alertText = alertCount > 0 ? `${alertCount}+ alerts (${failed} N/A)` : `${failed} alerts N/A`;
+    } else if (alerts.status === 'offline') {
+      alertText = `${alertCount} saved ${alertCount === 1 ? 'alert' : 'alerts'}`;
+    } else {
+      alertText = `${alertCount} ${alertCount === 1 ? 'alert' : 'alerts'}`;
+    }
+
+    const sunPrefix = narrow ? (sun.isDark ? '↑' : '↓') : (sun.isDark ? 'sunrise' : 'sunset');
+    const sunText = `${sunPrefix} ${DAY.formatTime(sun.isDark ? sun.sunrise : sun.sunset, ref.tz)}`;
+
+    document.getElementById('peek-status').textContent = `${kpText} • ${alertText} • ${sunText}`;
+
+    const badge = document.getElementById('alerts-count-badge');
+    if ((alerts.status === 'ok' || alerts.status === 'partial') && alertCount > 0) {
+      badge.textContent = alerts.status === 'partial' ? `${alertCount}+` : String(alertCount);
+      badge.classList.remove('hidden');
+    } else if (alerts.status === 'offline' && alertCount > 0) {
+      badge.textContent = `${alertCount}*`;
+      badge.classList.remove('hidden');
+    } else {
+      badge.classList.add('hidden');
+    }
+  }
+
+  function renderTonightCard() {
+    const ref = getSelectedRef();
+    const sun = DAY.getSunTimes(ref.lat, ref.lon, new Date());
+    currentTonight = window.UP_TONIGHT.pick({
+      aurora: LYR.aurora.getState(),
+      alerts: LYR.alerts.getState(),
+      buoys: LYR.buoys.getState(),
+      daylight: sun,
+      places: PLACES
+    });
+
+    const badge = document.getElementById('tonight-badge');
+    badge.textContent = currentTonight.badge;
+    badge.className = 'tonight-badge ' + (currentTonight.badgeClass || '');
+    document.getElementById('tonight-title').textContent = currentTonight.title;
+    document.getElementById('tonight-desc').textContent = currentTonight.desc;
+    document.getElementById('tonight-tip').textContent = currentTonight.tip;
+
+    const detBtn = document.getElementById('tonight-details-btn');
+    detBtn.classList.toggle('hidden', !currentTonight.placeId);
+  }
+
+  function renderSkyTab() {
+    const container = document.getElementById('sky-content');
+    const aurora = LYR.aurora.getState();
+    const weather = LYR.weather.getState();
+    const ref = getSelectedRef();
+    const sun = DAY.getSunTimes(ref.lat, ref.lon, new Date());
+
+    const auroraStatusText =
+      aurora.status === 'daytime'
+        ? 'Daytime · fetches after dark'
+        : aurora.status === 'offline'
+        ? `Offline · saved (${STORE.formatAgo(aurora.updatedAt)})`
+        : aurora.status === 'unavailable'
+        ? 'Unavailable'
+        : STORE.formatAgo(aurora.updatedAt);
+
+    const auroraBanner =
+      aurora.status === 'daytime'
+        ? '<div class="status-banner info">Sun is above the horizon over the U.P. — Kp &amp; OVATION refresh automatically after dark.</div>'
+        : aurora.status === 'offline'
+        ? '<div class="status-banner">Offline · showing saved aurora data.</div>'
+        : aurora.status === 'unavailable'
+        ? '<div class="status-banner">Aurora feed unavailable right now.</div>'
+        : '';
+
+    const weatherFresh =
+      weather.status === 'offline'
+        ? 'Offline · saved'
+        : weather.status === 'unavailable'
+        ? 'Unavailable'
+        : STORE.formatAgo(weather.updatedAt);
+
+    const weatherRows = (weather.spots || [])
+      .map((s) => {
+        const tzAbbr = DAY.tzAbbr(s.tz);
+        const nextStr = (s.next3 || [])
+          .map((h) => `${h.label} ${Math.round(h.temp)}°`)
+          .join(' · ');
+        return `
+          <button class="list-row" type="button" data-fly-lat="${s.lat}" data-fly-lon="${s.lon}" data-fly-zoom="10">
+            <div class="row-main">
+              <span class="row-title">${esc(s.name)}</span>
+              <span class="row-sub">${esc(s.condition)} · Cloud ${s.cloud}% · Wind ${Math.round(s.wind)} mph</span>
+              ${nextStr ? `<span class="row-sub">Next (${tzAbbr}): ${esc(nextStr)}</span>` : ''}
+            </div>
+            <div class="row-right">
+              <span style="font-size:1.02rem;font-weight:700;color:#eef6ff;">${Math.round(s.temp)}°F</span>
+              <span style="font-size:0.7rem;color:#7689a3;">feels ${Math.round(s.feelsLike)}°</span>
+            </div>
+          </button>
+        `;
+      })
+      .join('');
+
+    container.innerHTML = `
+      <div class="data-card ${aurora.status === 'offline' || aurora.status === 'unavailable' ? 'dimmed' : ''}">
+        <div class="card-head">
+          <h3 class="card-title"><span class="chip-dot dot-aurora"></span>Aurora (NOAA SWPC)</h3>
+          <span class="freshness-text ${aurora.status === 'offline' ? 'is-offline' : ''}">${esc(auroraStatusText)}</span>
+        </div>
+        ${auroraBanner}
+        <div class="stat-grid">
+          <div class="stat-box">
+            <div class="stat-label">Kp Index</div>
+            <div class="stat-value">${aurora.kp != null ? aurora.kp.toFixed(1) : '—'}</div>
+            <div class="stat-sub">${aurora.kp >= 5 ? 'Storm watch' : aurora.kp >= 4 ? 'Active' : aurora.kp != null ? 'Quiet' : '—'}</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">U.P. Prob</div>
+            <div class="stat-value">${aurora.isDark ? Math.round(aurora.upMaxProb) + '%' : 'Dark only'}</div>
+            <div class="stat-sub">OVATION model</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Sky State</div>
+            <div class="stat-value" style="font-size:0.9rem;">${sun.isDark ? 'Night' : sun.isTwilight ? 'Twilight' : 'Day'}</div>
+            <div class="stat-sub">${sun.elevation.toFixed(1)}° sun</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="data-card">
+        <div class="card-head">
+          <h3 class="card-title"><span class="chip-dot dot-daylight"></span>Daylight · ${esc(ref.name)}</h3>
+          <span class="freshness-text">computed live</span>
+        </div>
+        <div class="stat-grid cols-2">
+          <div class="stat-box">
+            <div class="stat-label">Sunrise / Golden</div>
+            <div class="stat-value" style="font-size:0.9rem;">${DAY.formatTime(sun.sunrise, ref.tz)}</div>
+            <div class="stat-sub">Golden until ${DAY.formatTime(sun.goldenMorningEnd, ref.tz)}</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Sunset / Golden</div>
+            <div class="stat-value" style="font-size:0.9rem;">${DAY.formatTime(sun.sunset, ref.tz)}</div>
+            <div class="stat-sub">Golden from ${DAY.formatTime(sun.goldenEveningStart, ref.tz)}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="data-card ${weather.status === 'offline' || weather.status === 'unavailable' ? 'dimmed' : ''}">
+        <div class="card-head">
+          <h3 class="card-title"><span class="chip-dot dot-weather"></span>Weather (8 U.P. Spots)</h3>
+          <span class="freshness-text ${weather.status === 'offline' ? 'is-offline' : ''}">${esc(weatherFresh)}</span>
+        </div>
+        ${weatherRows || '<div class="status-banner">Weather feed unavailable right now.</div>'}
+      </div>
+    `;
+
+    bindFlyRows(container);
+  }
+
+  function renderWaterTab() {
+    const container = document.getElementById('water-content');
+    const rivers = LYR.rivers.getState();
+    const buoys = LYR.buoys.getState();
+
+    const riverFresh =
+      rivers.status === 'offline'
+        ? 'Offline · saved'
+        : rivers.status === 'unavailable'
+        ? 'Unavailable'
+        : STORE.formatAgo(rivers.updatedAt);
+
+    const riverRows = (rivers.stations || [])
+      .map((r) => {
+        const val = LYR.rivers.formatReading(r);
+        const chgText = LYR.rivers.formatChange(r);
+        const note = r.isFallback ? ' · gauge height' : '';
+        const pillHtml = r.trend === 'none'
+          ? ''
+          : `<span class="trend-pill trend-${r.trend}">${esc(r.trend)}</span>`;
+        return `
+          <button class="list-row river-row" type="button" data-fly-lat="${r.lat}" data-fly-lon="${r.lon}" data-fly-zoom="11">
+            <div class="row-main">
+              <span class="row-title">${esc(r.name)}</span>
+              <span class="row-sub">USGS ${esc(r.siteId)}${esc(note)} · ${esc(chgText)}</span>
+            </div>
+            <div class="row-right">
+              <span style="font-size:0.88rem;font-weight:700;">${esc(val)}</span>
+              ${pillHtml}
+            </div>
+          </button>
+        `;
+      })
+      .join('');
+
+    const buoyFresh = !layerState.buoys
+      ? 'Off (toggle chip)'
+      : buoys.status === 'loading'
+      ? 'Loading…'
+      : buoys.status === 'offline'
+      ? 'Offline · saved'
+      : buoys.status === 'unavailable'
+      ? 'Unavailable'
+      : STORE.formatAgo(buoys.updatedAt);
+
+    const buoyRows = (buoys.buoys || [])
+      .map((b) => {
+        const wave = b.fresh && b.waveFt != null ? `${b.waveFt.toFixed(1)} ft` : b.fresh ? 'No wave' : '';
+        const obsLabel = b.observedAt ? `Obs ${LYR.buoys.formatObsTime(b.observedAt)}` : 'No recent data';
+        const sub = [
+          b.fresh && b.windMph != null ? `Wind ${Math.round(b.windMph)} mph` : null,
+          b.fresh && b.waterTempF != null ? `Water ${Math.round(b.waterTempF)}°F` : null,
+          obsLabel,
+          `GLOS ${b.orgId}`
+        ]
+          .filter(Boolean)
+          .join(' · ');
+        // Show stale status ONLY ONCE (badge only, no duplicate text)
+        const rightHtml = b.fresh
+          ? `<span style="font-size:0.86rem;font-weight:700;color:#93c5fd;">${esc(wave)}</span>`
+          : `<span class="trend-pill trend-none">stale</span>`;
+        return `
+          <button class="list-row" type="button" data-fly-lat="${b.lat}" data-fly-lon="${b.lon}" data-fly-zoom="10" style="${b.fresh ? '' : 'opacity:0.65;'}">
+            <div class="row-main">
+              <span class="row-title">${esc(b.name)}</span>
+              <span class="row-sub">${esc(sub)}</span>
+            </div>
+            <div class="row-right">
+              ${rightHtml}
+            </div>
+          </button>
+        `;
+      })
+      .join('');
+
+    container.innerHTML = `
+      <div class="data-card ${rivers.status === 'offline' || rivers.status === 'unavailable' ? 'dimmed' : ''}">
+        <div class="card-head">
+          <h3 class="card-title"><span class="chip-dot dot-rivers"></span>U.P. Rivers (USGS)</h3>
+          <span class="freshness-text ${rivers.status === 'offline' ? 'is-offline' : ''}">${esc(riverFresh)}</span>
+        </div>
+        ${riverRows || '<div class="status-banner">River gauge data is currently unavailable or timed out. Tap Refresh to retry.</div>'}
+      </div>
+
+      <div class="data-card ${!layerState.buoys ? '' : buoys.status === 'offline' || buoys.status === 'unavailable' ? 'dimmed' : ''}">
+        <div class="card-head">
+          <h3 class="card-title"><span class="chip-dot dot-buoys"></span>Lake Superior Buoys (GLOS)</h3>
+          <span class="freshness-text ${buoys.status === 'offline' ? 'is-offline' : ''}">${esc(buoyFresh)}</span>
+        </div>
+        ${
+          !layerState.buoys
+            ? '<div class="status-banner info">Buoys layer is off by default. Tap the <strong>Buoys</strong> chip at the top to fetch GLOS Seagull observations.</div>'
+            : buoyRows || '<div class="status-banner">No recent buoy observations available right now.</div>'
+        }
+      </div>
+    `;
+
+    bindFlyRows(container);
+  }
+
+  function renderAlertsTab() {
+    const container = document.getElementById('alerts-content');
+    const alertsState = LYR.alerts.getState();
+
+    const freshText =
+      alertsState.status === 'idle'
+        ? 'Loading…'
+        : alertsState.status === 'partial'
+        ? `Partial (${(alertsState.failedFeeds || []).join('/')} unavailable)`
+        : alertsState.status === 'offline'
+        ? `Offline · saved (${STORE.formatAgo(alertsState.updatedAt)})`
+        : alertsState.status === 'unavailable'
+        ? 'Unavailable'
+        : STORE.formatAgo(alertsState.updatedAt);
+
+    const cards = (alertsState.alerts || [])
+      .map((a) => {
+        const sev = String(a.severity || 'unknown').toLowerCase();
+        const exp = a.expires
+          ? new Date(a.expires).toLocaleString('en-US', {
+              timeZone: 'America/Detroit',
+              month: 'short',
+              day: 'numeric',
+              hour: 'numeric',
+              minute: '2-digit'
+            }) + ' ET'
+          : '—';
+        return `
+          <article class="alert-card sev-${sev}">
+            <div class="card-head">
+              <h3 class="alert-headline">${esc(a.event)}</h3>
+              <span class="freshness-text">${esc(a.severity)}</span>
+            </div>
+            <div class="alert-meta">${esc(a.areaDesc)} · Until ${esc(exp)}</div>
+            <p class="alert-desc">${esc(a.headline || a.description)}</p>
+          </article>
+        `;
+      })
+      .join('');
+
+    let warningBanner = '';
+    if (alertsState.status === 'partial') {
+      warningBanner = `<div class="status-banner">Partial data: ${esc((alertsState.failedFeeds || []).join(' and '))} alerts could not be checked right now.</div>`;
+    } else if (alertsState.status === 'offline' && cards) {
+      warningBanner = '<div class="status-banner">Offline · showing saved alerts.</div>';
+    }
+
+    let emptyHtml = '';
+    if (!cards) {
+      if (alertsState.status === 'idle') {
+        emptyHtml = '<div class="status-banner info">Loading active NWS alerts for the U.P. and surrounding Great Lakes marine zones…</div>';
+      } else if (alertsState.status === 'unavailable') {
+        emptyHtml = '<div class="status-banner">NWS alert feed unavailable right now. Active advisories could not be checked.</div>';
+      } else if (alertsState.status === 'partial') {
+        emptyHtml = '<div class="status-banner">No alerts returned from the available feed; the other feed could not be checked.</div>';
+      } else if (alertsState.status === 'offline') {
+        const lastCheck = alertsState.updatedAt ? ` (${STORE.formatAgo(alertsState.updatedAt).replace('updated ', '')})` : '';
+        emptyHtml = `<div class="status-banner">Offline · no active alerts at the last successful check${esc(lastCheck)}.</div>`;
+      } else {
+        emptyHtml = '<div class="status-banner info">No active NWS weather or marine advisories for the Upper Peninsula right now.</div>';
+      }
+    }
+
+    container.innerHTML = `
+      <div class="data-card ${alertsState.status === 'offline' || alertsState.status === 'unavailable' || alertsState.status === 'partial' ? 'dimmed' : ''}">
+        <div class="card-head">
+          <h3 class="card-title"><span class="chip-dot dot-alerts"></span>NWS Active Alerts (U.P. &amp; Superior)</h3>
+          <span class="freshness-text ${alertsState.status === 'offline' || alertsState.status === 'partial' ? 'is-offline' : ''}">${esc(freshText)}</span>
+        </div>
+        ${warningBanner}
+        ${cards || emptyHtml}
+      </div>
+    `;
+  }
+
+  function renderPlacesList() {
+    const container = document.getElementById('places-list');
+    const filtered =
+      activePlaceFilter === 'all'
+        ? PLACES
+        : PLACES.filter((p) => p.category === activePlaceFilter);
+
+    container.innerHTML = filtered
+      .map(
+        (p) => `
+        <button class="list-row" type="button" data-place-id="${esc(p.id)}">
+          <div class="row-main">
+            <span class="row-title">${esc(p.name)}</span>
+            <span class="row-sub">${esc(p.category)} · ${esc(p.bestFor)} · ${esc(p.bestSeason)}</span>
+          </div>
+          <div class="row-right">
+            <span style="font-size:0.74rem;color:#2dd4bf;">${esc(p.driveFromIshpeming)}</span>
+          </div>
+        </button>
+      `
+      )
+      .join('');
+
+    container.querySelectorAll('[data-place-id]').forEach((btn) => {
+      btn.addEventListener('click', () => selectPlace(btn.dataset.placeId, true));
+    });
+  }
+
+  function selectPlace(placeId, shouldFly) {
+    const p = PLACES.find((x) => x.id === placeId);
+    if (!p) return;
+    selectedPlaceId = p.id;
+    renderPlaceMarkers();
+    renderPeekStatus();
+
+    const tz = p.tz || DAY.getTimeZoneForLon(p.lon);
+    const sun = DAY.getSunTimes(p.lat, p.lon, new Date());
+    const detailHtml = `
+      <div class="detail-header">
+        <span class="fact-chip cat-violet" style="align-self:flex-start;">${esc(p.category)}</span>
+        <h2 class="detail-title">${esc(p.name)}</h2>
+        <div class="detail-coords">${p.lat.toFixed(4)}° N, ${Math.abs(p.lon).toFixed(4)}° W</div>
+      </div>
+      <p class="detail-blurb">${esc(p.blurb)}</p>
+      <div class="fact-chips">
+        <span class="fact-chip">Season: ${esc(p.bestSeason)}</span>
+        <span class="fact-chip">Best for: ${esc(p.bestFor)}</span>
+        <span class="fact-chip">${esc(p.driveFromIshpeming)} from Ishpeming</span>
+      </div>
+      <div class="data-card" style="margin-top:8px;">
+        <div class="card-head">
+          <h3 class="card-title"><span class="chip-dot dot-daylight"></span>Daylight here today</h3>
+        </div>
+        <div class="stat-grid cols-2">
+          <div class="stat-box">
+            <div class="stat-label">Sunrise</div>
+            <div class="stat-value" style="font-size:0.9rem;">${DAY.formatTime(sun.sunrise, tz)}</div>
+            <div class="stat-sub">Dawn ${DAY.formatTime(sun.civilDawn, tz)}</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Sunset</div>
+            <div class="stat-value" style="font-size:0.9rem;">${DAY.formatTime(sun.sunset, tz)}</div>
+            <div class="stat-sub">Golden ${DAY.formatTime(sun.goldenEveningStart, tz)}</div>
+          </div>
+        </div>
+      </div>
+      <div class="detail-actions">
+        <button id="detail-fly-btn" class="primary-btn" type="button">Center on map</button>
+        <a class="official-link" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">${esc(p.linkLabel)} ↗</a>
+      </div>
+    `;
+
+    document.getElementById('place-detail-content').innerHTML = detailHtml;
+    document.getElementById('detail-fly-btn').addEventListener('click', () => {
+      if (!isSidePanelMode()) setSheetSnap('peek');
+      flyTo(p.lat, p.lon, 12, 'peek');
+    });
+
+    document.getElementById('sheet').classList.add('detail-open');
+    document.getElementById('tabs-view').classList.add('hidden');
+    document.getElementById('place-detail-view').classList.remove('hidden');
+
+    const sheetBody = document.getElementById('sheet-body');
+    if (sheetBody) sheetBody.scrollTop = 0;
+
+    const targetSnap = isSidePanelMode() ? currentSnap : 'half';
+    if (!isSidePanelMode()) setSheetSnap(targetSnap);
+    if (shouldFly) flyTo(p.lat, p.lon, 11, targetSnap);
+  }
+
+  function renderStatusFooter() {
+    const el = document.getElementById('data-status-list');
+    const names = ['aurora', 'weather', 'radar', 'alerts', 'rivers', 'buoys', 'daylight', 'labels'];
+    el.innerHTML = names
+      .map((name) => {
+        if (name === 'labels') {
+          return `<span class="status-chip ${layerState.labels ? 'ok' : 'off'}">labels: ${layerState.labels ? 'on' : 'off'}</span>`;
+        }
+        const st = LYR[name] && LYR[name].getState ? LYR[name].getState() : { status: 'idle' };
+        let cls = 'status-chip';
+        let label = name;
+        if (!layerState[name]) {
+          cls += ' off';
+          label += ': off';
+        } else if (st.status === 'offline' || st.status === 'unavailable' || st.status === 'partial') {
+          cls += ' offline';
+          label += `: ${st.status}`;
+        } else if (st.status === 'daytime') {
+          label += ': daytime';
+        } else if (st.updatedAt) {
+          cls += ' ok';
+          label += `: ${STORE.formatAgo(st.updatedAt).replace('updated ', '')}`;
+        } else {
+          label += ': syncing';
+        }
+        return `<span class="${cls}">${esc(label)}</span>`;
+      })
+      .join('');
+  }
+
+  function bindFlyRows(container) {
+    container.querySelectorAll('[data-fly-lat]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (!isSidePanelMode()) setSheetSnap('peek');
+        flyTo(Number(btn.dataset.flyLat), Number(btn.dataset.flyLon), Number(btn.dataset.flyZoom || 10), 'peek');
+      });
+    });
+  }
+
+  function renderAll() {
+    syncChipUI();
+    renderPeekStatus();
+    renderTonightCard();
+    renderSkyTab();
+    renderWaterTab();
+    renderAlertsTab();
+    renderPlacesList();
+    renderStatusFooter();
+    scheduleWeatherRelayout();
+  }
+
+  /* =========================================================
+     Refresh Scheduler — renders EACH layer as soon as it arrives
+     ========================================================= */
+  async function refreshAll(force) {
+    if (isRefreshing) return;
+    if (!force && document.visibilityState !== 'visible') return;
+    if (!force && Date.now() - lastGlobalRefresh < CFG.refreshIntervalMs) return;
+
+    isRefreshing = true;
+    const btn = document.getElementById('refresh-btn');
+    const pill = document.getElementById('last-sync-pill');
+    if (btn) btn.classList.add('spinning');
+    if (pill) pill.textContent = 'Syncing…';
+
+    const onLayerDone = (after) => () => {
+      after();
+      syncChipUI();
+      renderPeekStatus();
+      renderTonightCard();
+      renderStatusFooter();
+      scheduleWeatherRelayout();
+    };
+
+    const tasks = [
+      LYR.daylight.refresh().then(onLayerDone(renderSkyTab)),
+      LYR.aurora.refresh().then(onLayerDone(renderSkyTab)),
+      LYR.weather.refresh().then(onLayerDone(renderSkyTab)),
+      LYR.alerts.refresh().then(onLayerDone(renderAlertsTab)),
+      LYR.rivers.refresh().then(onLayerDone(renderWaterTab))
+    ];
+    if (layerState.radar) tasks.push(LYR.radar.refresh().then(onLayerDone(() => {})));
+    if (layerState.buoys) tasks.push(LYR.buoys.refresh().then(onLayerDone(renderWaterTab)));
+
+    await Promise.allSettled(tasks);
+
+    lastGlobalRefresh = Date.now();
+    isRefreshing = false;
+    if (btn) btn.classList.remove('spinning');
+    if (pill) pill.textContent = STORE.formatAgo(lastGlobalRefresh).replace('updated ', '');
+    renderAll();
+  }
+
+  function startVisiblePolling() {
+    stopVisiblePolling();
+    if (document.visibilityState !== 'visible') return;
+    refreshTimer = setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        refreshAll(false);
+      } else {
+        stopVisiblePolling();
+      }
+    }, CFG.refreshIntervalMs);
+  }
+
+  function stopVisiblePolling() {
+    if (refreshTimer) {
+      clearInterval(refreshTimer);
+      refreshTimer = null;
+    }
+  }
+
+  /* =========================================================
+     Bootstrap
+     ========================================================= */
+  function init() {
+    initMap();
+    if (LYR.buoys && LYR.buoys.setOnUpdate) {
+      LYR.buoys.setOnUpdate(() => {
+        syncChipUI();
+        renderWaterTab();
+        renderTonightCard();
+        renderStatusFooter();
+        scheduleWeatherRelayout(0);
+      });
+    }
+    initSheetDrag();
+    initLayerChips();
+    initTabs();
+
+    document.getElementById('refresh-btn').addEventListener('click', () => refreshAll(true));
+    document.getElementById('fit-up-btn').addEventListener('click', () => fitUpBounds(true));
+
+    document.getElementById('tonight-fly-btn').addEventListener('click', () => {
+      if (!currentTonight) return;
+      if (currentTonight.placeId) {
+        selectPlace(currentTonight.placeId, true);
+      } else {
+        if (!isSidePanelMode()) setSheetSnap('peek');
+        flyTo(currentTonight.lat, currentTonight.lon, currentTonight.zoom || 10, 'peek');
+      }
+    });
+
+    document.getElementById('tonight-details-btn').addEventListener('click', () => {
+      if (currentTonight && currentTonight.placeId) {
+        selectPlace(currentTonight.placeId, true);
+      }
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        startVisiblePolling();
+        refreshAll(false);
+      } else {
+        stopVisiblePolling();
+        LYR.radar.stopPlayback();
+      }
+    });
+
+    updateHudMetrics();
+    renderAll();
+    refreshAll(true);
+    startVisiblePolling();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
