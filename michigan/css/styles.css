@@ -164,6 +164,7 @@ input:focus-visible {
 
 .top-hud-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
@@ -223,6 +224,9 @@ input:focus-visible {
 
 .top-hud-actions {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  margin-left: auto;
   align-items: center;
   gap: 8px;
 }
@@ -1452,11 +1456,11 @@ button.list-row:active {
     flex-direction: row;
     align-items: center;
     gap: 8px;
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
   }
 
   .top-hud-row {
-    flex: 0 0 auto;
+    flex: 0 1 auto;
     gap: 6px;
   }
 
@@ -1750,7 +1754,7 @@ button.list-row:active {
     display: flex !important;
     flex: 1 1 auto !important;
     justify-content: flex-end !important;
-    flex-wrap: nowrap !important;
+    flex-wrap: wrap !important;
     overflow: visible !important;
     gap: 4px !important;
   }
@@ -2041,8 +2045,8 @@ button.list-row:active {
   }
 }
 
-/* Fit Explore + Whole U.P. + Refresh cleanly inside 375px small phone and 844x390 landscape */
-@media (max-width: 400px) {
+/* Compact the header while the brand, sync status and actions need extra room. */
+@media (max-width: 540px) {
   .top-hud-row {
     gap: 5px;
   }
@@ -2059,12 +2063,18 @@ button.list-row:active {
   .brand-subtitle {
     display: none;
   }
-  .whole-up-btn,
-  .explore-btn {
+  .top-hud-actions .whole-up-btn {
     min-height: 34px;
     padding: 0 8px;
     font-size: 0.68rem;
   }
+  .top-hud-actions .icon-btn {
+    width: 38px;
+    height: 38px;
+  }
+}
+
+@media (max-width: 400px) {
   .icon-btn {
     width: 38px;
     height: 38px;
