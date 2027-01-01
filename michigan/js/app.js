@@ -22,6 +22,7 @@
   let map = null;
   let labelsGroup = null;
   let placeGroup = null;
+  const placeMarkers = new Map();
   let selectedPlaceId = null;
   let activePlaceFilter = 'all';
   let currentTonight = null;
@@ -300,6 +301,8 @@
       minZoom: CFG.minZoom,
       maxZoom: CFG.maxZoom,
       zoomControl: false,
+      // Avoid per-frame opacity scans across the stacked tile layers on phones.
+      fadeAnimation: !window.matchMedia('(max-width: 480px), (max-height: 480px)').matches,
       attributionControl: true
     });
 
@@ -357,6 +360,9 @@
     placeGroup = L.layerGroup().addTo(map);
 
     // Ensure EVERY popup (cluster, place, weather, river, buoy, alert) auto-pans clear of header/radar/sheet
+    map.on('movestart zoomstart', () => document.body.classList.add('map-moving'));
+    map.on('moveend', () => document.body.classList.remove('map-moving'));
+
     map.on('popupopen', (e) => {
       const popup = e.popup;
       if (!popup) return;
@@ -381,23 +387,15 @@
       }
     });
 
-    map.on('zoomend', () => {
-      renderPlaceMarkers();
-      scheduleWeatherRelayout();
-    });
+    map.on('zoomend', renderPlaceMarkers);
     renderPlaceMarkers();
   }
 
   function categoryGlyph(cat) {
-    switch (cat) {
-      case 'Waterfall': return '💧';
-      case 'Lighthouse': return '✦';
-      case 'Overlook': return '▲';
-      case 'Beach': return '≈';
-      case 'Trail': return '◆';
-      case 'History': return '⚒';
-      default: return '●';
+    if (window.UP_ICONS && window.UP_ICONS.svg) {
+      return window.UP_ICONS.svg(cat, 15);
     }
+    return '•';
   }
 
   /**
@@ -406,22 +404,37 @@
    */
   function renderPlaceMarkers() {
     if (!map || !placeGroup) return;
-    placeGroup.clearLayers();
+    // Leaflet already repositions unchanged markers during zoom.
+    const stale = new Set(placeMarkers.keys());
+    function keep(key, create) {
+      stale.delete(key);
+      if (!placeMarkers.has(key)) placeMarkers.set(key, create().addTo(placeGroup));
+    }
+    function single(p) {
+      keep(p.id === selectedPlaceId ? 'selected:' + p.id : p.id, () => buildSinglePlaceMarker(p));
+    }
+    function finish() {
+      stale.forEach(key => {
+        placeGroup.removeLayer(placeMarkers.get(key));
+        placeMarkers.delete(key);
+      });
+      scheduleWeatherRelayout();
+    }
 
     const zoom = map.getZoom();
     const shouldCluster = zoom <= 13;
     const radiusPx = zoom <= 6 ? 46 : zoom <= 7 ? 40 : zoom <= 9 ? 34 : 30;
 
     if (!shouldCluster) {
-      PLACES.forEach((p) => addSinglePlaceMarker(p));
-      scheduleWeatherRelayout();
+      PLACES.forEach(single);
+      finish();
       return;
     }
 
     const clusters = [];
     PLACES.forEach((p) => {
       if (p.id === selectedPlaceId) {
-        addSinglePlaceMarker(p);
+        single(p);
         return;
       }
       const pt = map.latLngToLayerPoint([p.lat, p.lon]);
@@ -473,37 +486,40 @@
 
     clusters.forEach((c) => {
       if (c.places.length === 1) {
-        addSinglePlaceMarker(c.places[0]);
+        single(c.places[0]);
       } else {
-        const count = c.places.length;
-        const size = count >= 6 ? 38 : 34;
-        const icon = L.divIcon({
-          className: 'cluster-icon-wrap',
-          html: `<div class="place-cluster" style="width:${size}px;height:${size}px;" title="${count} places">${count}</div>`,
-          iconSize: [size, size],
-          iconAnchor: [size / 2, size / 2]
-        });
-        const marker = L.marker([c.lat, c.lon], { icon, zIndexOffset: 280 });
-        marker.on('click', () => {
-          const bounds = L.latLngBounds(c.places.map((p) => [p.lat, p.lon]));
-          const span = bounds.getNorthEast().distanceTo(bounds.getSouthWest());
-          if (map.getZoom() < 11 && span > 900) {
-            const pad = getVisiblePadding();
-            map.fitBounds(bounds, {
-              paddingTopLeft: pad.topLeft,
-              paddingBottomRight: pad.bottomRight,
-              maxZoom: 12,
-              animate: !isReducedMotion()
-            });
-          } else {
-            openClusterPopup(c);
-          }
-        });
-        marker.addTo(placeGroup);
+        keep('cluster:' + c.places.map(p => p.id).join(','), () => buildClusterMarker(c));
       }
     });
+    finish();
+  }
 
-    scheduleWeatherRelayout();
+  function buildClusterMarker(c) {
+    const count = c.places.length;
+    const size = count >= 6 ? 38 : 34;
+    const icon = L.divIcon({
+      className: 'cluster-icon-wrap',
+      html: `<div class="place-cluster" style="width:${size}px;height:${size}px;" title="${count} places">${count}</div>`,
+      iconSize: [size, size],
+      iconAnchor: [size / 2, size / 2]
+    });
+    const marker = L.marker([c.lat, c.lon], { icon, zIndexOffset: 280 });
+    marker.on('click', () => {
+      const bounds = L.latLngBounds(c.places.map((p) => [p.lat, p.lon]));
+      const span = bounds.getNorthEast().distanceTo(bounds.getSouthWest());
+      if (map.getZoom() < 11 && span > 900) {
+        const pad = getVisiblePadding();
+        map.fitBounds(bounds, {
+          paddingTopLeft: pad.topLeft,
+          paddingBottomRight: pad.bottomRight,
+          maxZoom: 12,
+          animate: !isReducedMotion()
+        });
+      } else {
+        openClusterPopup(c);
+      }
+    });
+    return marker;
   }
 
   function openClusterPopup(cluster) {
@@ -532,7 +548,7 @@
     }, 30);
   }
 
-  function addSinglePlaceMarker(p) {
+  function buildSinglePlaceMarker(p) {
     const catClass = 'cat-' + p.category.toLowerCase();
     const selClass = p.id === selectedPlaceId ? 'selected' : '';
     const icon = L.divIcon({
@@ -543,7 +559,7 @@
     });
     const marker = L.marker([p.lat, p.lon], { icon, zIndexOffset: p.id === selectedPlaceId ? 800 : 180 });
     marker.on('click', () => selectPlace(p.id, true));
-    marker.addTo(placeGroup);
+    return marker;
   }
 
   /* =========================================================
@@ -701,6 +717,7 @@
       const active = b.dataset.tab === tabName;
       b.classList.toggle('active', active);
       b.setAttribute('aria-selected', String(active));
+      b.tabIndex = active ? 0 : -1;
     });
     document.querySelectorAll('.tab-panel').forEach((p) => {
       const active = p.id === 'panel-' + tabName;
@@ -724,8 +741,23 @@
   }
 
   function initTabs() {
-    document.querySelectorAll('.tab-btn').forEach((b) => {
+    const tabs = Array.from(document.querySelectorAll('.tab-btn'));
+    tabs.forEach((b, i) => {
       b.addEventListener('click', () => switchTab(b.dataset.tab));
+      b.addEventListener('keydown', (event) => {
+        if (event.altKey || event.ctrlKey || event.metaKey) return;
+        let next;
+        switch (event.key) {
+          case 'ArrowLeft': next = (i + tabs.length - 1) % tabs.length; break;
+          case 'ArrowRight': next = (i + 1) % tabs.length; break;
+          case 'Home': next = 0; break;
+          case 'End': next = tabs.length - 1; break;
+          default: return;
+        }
+        event.preventDefault();
+        tabs[next].focus({ preventScroll: true });
+        switchTab(tabs[next].dataset.tab);
+      });
     });
 
     document.querySelectorAll('.filter-chip').forEach((chip) => {
@@ -1110,8 +1142,11 @@
   let placesSearchQuery = '';
   let placesPageLimit = 50;
   let placesSearchSeq = 0;
+  let searchIndexRequested = false;
+  let announcementTimer;
 
   async function renderPlacesList() {
+    clearTimeout(announcementTimer);
     const seq = ++placesSearchSeq;
     const container = document.getElementById('places-list');
     const loadMoreBtn = document.getElementById('places-load-more');
@@ -1125,7 +1160,7 @@
     }).map((p) => ({ kind: 'curated', item: p }));
 
     let natureMatches = [];
-    if (window.UP_NATURE && window.UP_NATURE.searchAll) {
+    if (window.UP_NATURE) {
       const typeMap = {
         all: 'all',
         Waterfall: 'waterfall',
@@ -1139,28 +1174,74 @@
       };
       const natType = typeMap[activePlaceFilter];
       if (natType) {
-        const raw = await window.UP_NATURE.searchAll(q, natType);
-        if (seq !== placesSearchSeq) return; // stale async search
-        natureMatches = raw.map((n) => ({ kind: 'nature', item: n }));
+        const shouldUseFullIndex =
+          searchIndexRequested || !!q || activePlaceFilter !== 'all' || (window.UP_NATURE.isSearchIndexLoaded && window.UP_NATURE.isSearchIndexLoaded());
+        if (shouldUseFullIndex && window.UP_NATURE.searchAll) {
+          searchIndexRequested = true;
+          const raw = await window.UP_NATURE.searchAll(q, natType);
+          if (seq !== placesSearchSeq) return; // stale async search
+          natureMatches = raw.map((n) => ({ kind: 'nature', item: n }));
+        } else if (window.UP_NATURE.searchLoadedOnly) {
+          natureMatches = window.UP_NATURE.searchLoadedOnly(q, natType).map((n) => ({ kind: 'nature', item: n }));
+        }
       }
     }
 
-    const combined = [...curatedMatches, ...natureMatches];
+    // Only include live cams in search results when user actively searches
+    let camMatches = [];
+    if (q && activePlaceFilter === 'all' && window.UP_MEDIA && window.UP_MEDIA.searchCams) {
+      camMatches = window.UP_MEDIA.searchCams(q).map((c) => ({ kind: 'cam', item: c }));
+    }
+
+    // Keep default order: curated places -> nature features (and cams only on search)
+    const combined = q
+      ? [...curatedMatches, ...camMatches, ...natureMatches]
+      : [...curatedMatches, ...natureMatches];
     const slice = combined.slice(0, placesPageLimit);
+    const partial = window.UP_NATURE?.searchIndexFailed() && activePlaceFilter !== 'History';
+    const retry = document.getElementById('retry-search');
+    retry.classList.toggle('hidden', !partial);
+    const status = document.getElementById('search-status');
+    status.classList.toggle('partial', !!partial);
+    if (searchIndexRequested || activePlaceFilter !== 'all') {
+      announcementTimer = setTimeout(() => {
+        const count = combined.length;
+        const query = q ? ' for “' + q + '”' : '';
+        const warning = partial ? ' Full search unavailable. Showing loaded places only.' : '';
+        status.textContent = count + (count === 1 ? ' result' : ' results') + query + '.' + warning;
+      }, 250);
+    }
 
     container.innerHTML = slice.length
       ? slice
           .map((entry) => {
             if (entry.kind === 'curated') {
               const p = entry.item;
+              const ico = window.UP_ICONS ? `<span class="search-row-icon type-${esc(p.category.toLowerCase())}">${window.UP_ICONS.svg(p.category, 13)}</span>` : '';
               return `
                 <button class="list-row" type="button" data-place-id="${esc(p.id)}">
                   <div class="row-main">
-                    <span class="row-title">${esc(p.name)}</span>
+                    <span class="row-title">${ico}${esc(p.name)}</span>
                     <span class="row-sub">${esc(p.category)} · ${esc(p.bestFor)} · ${esc(p.bestSeason)}</span>
                   </div>
                   <div class="row-right">
                     <span style="font-size:0.74rem;color:#2dd4bf;">${esc(p.driveFromIshpeming)}</span>
+                  </div>
+                </button>
+              `;
+            }
+            if (entry.kind === 'cam') {
+              const c = entry.item;
+              const ico = window.UP_ICONS ? `<span class="search-row-icon type-cam">${window.UP_ICONS.svg('cam', 13)}</span>` : '';
+              const meta = ['Live cam', c.owner, c.county].filter(Boolean).join(' · ');
+              return `
+                <button class="list-row" type="button" data-cam-id="${esc(c.id)}">
+                  <div class="row-main">
+                    <span class="row-title">${ico}${esc(c.name)}</span>
+                    <span class="row-sub">${esc(meta)}</span>
+                  </div>
+                  <div class="row-right">
+                    <span style="font-size:0.7rem;color:#f472b6;">Cam</span>
                   </div>
                 </button>
               `;
@@ -1172,11 +1253,13 @@
                 : n.type === 'river'
                 ? 'River'
                 : String(n.type || '').charAt(0).toUpperCase() + String(n.type || '').slice(1);
-            const meta = [typeLabel, n.meta].filter(Boolean).join(' · ');
+            const icoKey = n.subtype === 'peak' ? 'peak' : n.type;
+            const ico = window.UP_ICONS ? `<span class="search-row-icon type-${esc(icoKey)}">${window.UP_ICONS.svg(icoKey, 13)}</span>` : '';
+            const meta = [n.subtype === 'peak' ? 'Peak' : typeLabel, n.meta].filter(Boolean).join(' · ');
             return `
               <button class="list-row" type="button" data-nat-id="${esc(n.id)}">
                 <div class="row-main">
-                  <span class="row-title">${esc(n.name)}</span>
+                  <span class="row-title">${ico}${esc(n.name)}</span>
                   <span class="row-sub">${esc(meta)}</span>
                 </div>
                 <div class="row-right">
@@ -1190,6 +1273,21 @@
 
     container.querySelectorAll('[data-place-id]').forEach((btn) => {
       btn.addEventListener('click', () => selectPlace(btn.dataset.placeId, true));
+    });
+
+    container.querySelectorAll('[data-cam-id]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const hit = camMatches.find((e) => e.item.id === btn.dataset.camId);
+        if (!hit) return;
+        const c = hit.item;
+        if (!isSidePanelMode()) setSheetSnap('peek');
+        flyTo(c.lat, c.lon, 11, isSidePanelMode() ? currentSnap : 'peek');
+        setTimeout(() => {
+          if (window.UP_MEDIA && window.UP_MEDIA.openCam) {
+            window.UP_MEDIA.openCam(c.cam || c);
+          }
+        }, 380);
+      });
     });
 
     container.querySelectorAll('[data-nat-id]').forEach((btn) => {
@@ -1227,9 +1325,20 @@
 
     const tz = p.tz || DAY.getTimeZoneForLon(p.lon);
     const sun = DAY.getSunTimes(p.lat, p.lon, new Date());
+    const photoHtml = window.UP_MEDIA && window.UP_MEDIA.photoFigureHtml
+      ? window.UP_MEDIA.photoFigureHtml(p.id, 'detail-photo')
+      : '';
+    const nearbyCams = window.UP_MEDIA && window.UP_MEDIA.nearbyCamsHtml
+      ? window.UP_MEDIA.nearbyCamsHtml(p.lat, p.lon)
+      : '';
+    const catIcon = window.UP_ICONS
+      ? `<span class="popup-type-icon">${window.UP_ICONS.svg(p.category, 13)}</span>`
+      : '';
+
     const detailHtml = `
+      ${photoHtml}
       <div class="detail-header">
-        <span class="fact-chip cat-violet" style="align-self:flex-start;">${esc(p.category)}</span>
+        <span class="fact-chip cat-violet" style="align-self:flex-start;display:inline-flex;align-items:center;gap:4px;">${catIcon}${esc(p.category)}</span>
         <h2 class="detail-title">${esc(p.name)}</h2>
         <div class="detail-coords">${p.lat.toFixed(4)}° N, ${Math.abs(p.lon).toFixed(4)}° W</div>
       </div>
@@ -1239,6 +1348,7 @@
         <span class="fact-chip">Best for: ${esc(p.bestFor)}</span>
         <span class="fact-chip">${esc(p.driveFromIshpeming)} from Ishpeming</span>
       </div>
+      ${nearbyCams}
       <div class="data-card" style="margin-top:8px;">
         <div class="card-head">
           <h3 class="card-title"><span class="chip-dot dot-daylight"></span>Daylight here today</h3>
@@ -1262,7 +1372,11 @@
       </div>
     `;
 
-    document.getElementById('place-detail-content').innerHTML = detailHtml;
+    const detailEl = document.getElementById('place-detail-content');
+    detailEl.innerHTML = detailHtml;
+    if (window.UP_MEDIA && window.UP_MEDIA.bindPhotoFallbacks) {
+      window.UP_MEDIA.bindPhotoFallbacks(detailEl);
+    }
     document.getElementById('detail-fly-btn').addEventListener('click', () => {
       if (!isSidePanelMode()) setSheetSnap('peek');
       flyTo(p.lat, p.lon, 12, 'peek');
@@ -1326,7 +1440,6 @@
     renderSkyTab();
     renderWaterTab();
     renderAlertsTab();
-    renderPlacesList();
     renderStatusFooter();
     scheduleWeatherRelayout();
   }
@@ -1460,17 +1573,83 @@
       });
     }
 
+    function hydrateIcons() {
+      if (!window.UP_ICONS || !window.UP_ICONS.svg) return;
+      const classMap = {
+        'ic-wf': 'waterfall',
+        'ic-rv': 'river',
+        'ic-tr': 'trail',
+        'ic-lk': 'lake',
+        'ic-sc': 'scenic',
+        'ic-pk': 'park',
+        'ic-peak': 'peak',
+        'ic-bch': 'beach',
+        'ic-lh': 'lighthouse',
+        'ic-cam': 'cam',
+        'ic-drv': 'drive',
+        'ic-hist': 'history'
+      };
+      document.querySelectorAll('.exp-icon').forEach((el) => {
+        for (const [cls, key] of Object.entries(classMap)) {
+          if (el.classList.contains(cls)) {
+            el.innerHTML = window.UP_ICONS.svg(key, 13);
+            break;
+          }
+        }
+      });
+      const filterClassMap = {
+        Waterfall: 'ic-wf',
+        Lighthouse: 'ic-lh',
+        Overlook: 'ic-sc',
+        Beach: 'ic-bch',
+        Trail: 'ic-tr',
+        Lake: 'ic-lk',
+        River: 'ic-rv',
+        Park: 'ic-pk',
+        History: 'ic-hist'
+      };
+      document.querySelectorAll('.filter-chip[data-cat]').forEach((btn) => {
+        const cat = btn.dataset.cat;
+        if (!cat || cat === 'all' || btn.querySelector('.exp-icon')) return;
+        const cls = filterClassMap[cat] || '';
+        btn.insertAdjacentHTML('afterbegin', `<span class="exp-icon ${cls}">${window.UP_ICONS.svg(cat, 13)}</span>`);
+      });
+    }
+
+    if (window.UP_MEDIA && window.UP_MEDIA.init) {
+      window.UP_MEDIA.init(map, {
+        onDataReady: (kind) => {
+          if (kind === 'cams' && placesSearchQuery.trim()) renderPlacesList();
+          if (window.UP_NATURE) window.UP_NATURE.refreshPopup();
+          // If a curated place detail panel is already open, refresh it cleanly
+          if (selectedPlaceId) {
+            const detView = document.getElementById('place-detail-view');
+            if (detView && !detView.classList.contains('hidden')) {
+              const sb = document.getElementById('sheet-body');
+              const prevScroll = sb ? sb.scrollTop : 0;
+              selectPlace(selectedPlaceId, false);
+              if (sb) sb.scrollTop = prevScroll;
+            }
+          }
+        }
+      });
+    }
+    hydrateIcons();
+
     if (window.UP_NATURE) {
       window.UP_NATURE.init(map, {
         onSelectCurated: (curatedId) => selectPlace(curatedId, true),
-        onRenderComplete: () => {
-          scheduleWeatherRelayout(0);
-          renderPlacesList();
+        onRenderComplete: scheduleWeatherRelayout,
+        onFilesLoaded: () => {
+          if (window.UP_NATURE.searchIndexFailed() ||
+              (!searchIndexRequested && activePlaceFilter === 'all' &&
+               document.querySelectorAll('#places-list .list-row').length < placesPageLimit)) {
+            renderPlacesList();
+          }
         },
         onStatusChange: () => {
           syncExploreChips();
           renderExploreErrors();
-          renderPlacesList();
         }
       });
       syncExploreChips();
@@ -1492,9 +1671,10 @@
         exploreBtn.setAttribute('aria-expanded', 'false');
       });
     }
-    if (exploreAllOff && window.UP_NATURE) {
+    if (exploreAllOff) {
       exploreAllOff.addEventListener('click', () => {
-        window.UP_NATURE.setAll(false);
+        if (window.UP_NATURE) window.UP_NATURE.setAll(false);
+        if (window.UP_MEDIA && window.UP_MEDIA.setAllOff) window.UP_MEDIA.setAllOff();
         syncExploreChips();
       });
     }
@@ -1510,9 +1690,22 @@
 
     const searchInput = document.getElementById('place-search-input');
     if (searchInput) {
+      document.getElementById('retry-search').addEventListener('click', () => {
+        window.UP_NATURE.loadSearchIndex(true);
+        searchInput.focus();
+        renderPlacesList();
+      });
+      searchInput.addEventListener('focus', () => {
+        if (!searchIndexRequested) {
+          searchIndexRequested = true;
+          if (window.UP_NATURE) window.UP_NATURE.loadSearchIndex();
+          renderPlacesList();
+        }
+      });
       searchInput.addEventListener('input', (e) => {
         placesSearchQuery = e.target.value;
         placesPageLimit = 50;
+        searchIndexRequested = true;
         renderPlacesList();
       });
     }
@@ -1525,6 +1718,7 @@
     }
 
     initHudObservers();
+    renderPlacesList();
     renderAll();
     refreshAll(true);
     startVisiblePolling();

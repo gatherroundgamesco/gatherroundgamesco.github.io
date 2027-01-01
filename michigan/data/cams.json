@@ -1,0 +1,1541 @@
+{
+  "generatedAt": "2026-12-31T23:16:06-05:00",
+  "about": "Public webcams in and near Michigan's Upper Peninsula, checked on Dec 31, 2026 around 11:12 PM ET. All are link-only: open pageUrl in a new tab. Do not embed images or streams, and do not hotlink imageUrl; imageUrl is recorded only as the verification source.",
+  "embedPolicy": "link-only for every cam. Embedding permission was not confirmed for any owner, and the site CSP sets frame-src none.",
+  "counts": {
+    "total": 68,
+    "mdot": 39,
+    "other": 29,
+    "byCategory": {
+      "road": 39,
+      "bridge": 5,
+      "harbor": 4,
+      "ski": 6,
+      "town": 2,
+      "island": 8,
+      "overlook": 1,
+      "lake": 2,
+      "sky": 1
+    },
+    "dropped": 9
+  },
+  "cams": [
+    {
+      "id": "mdot-756",
+      "name": "Ashmun St @ 12th Ave",
+      "category": "road",
+      "lat": 46.48075,
+      "lon": -84.353594,
+      "coordSource": "MDOT Mi Drive camera list",
+      "owner": "Michigan Department of Transportation (MDOT Mi Drive)",
+      "pageUrl": "https://mdotjboss.state.mi.us/MiDrive/map?cameras=true&lat=46.48075&lon=-84.353594444&zoom=15&id=756",
+      "imageUrl": "https://micamerasimages.net/image-000705044-00-00.jpg?bucket=ftp",
+      "view": "northbound",
+      "county": "Chippewa County",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2026-12-31 11:12 PM ET",
+        "http": "200 image/jpeg 29194",
+        "imageSize": [
+          720,
+          480
+        ],
+        "imageLastModified": "2026-12-31 11:08 PM ET",
+        "visualCheck": "shows a road scene"
+      }
+    },
+    {
+      "id": "mdot-711",
+      "name": "I-75 @ South of Castle Rock Rd",
+      "category": "road",
+      "lat": 45.89735,
+      "lon": -84.74475,
+      "coordSource": "MDOT Mi Drive camera list",
+      "owner": "Michigan Department of Transportation (MDOT Mi Drive)",
+      "pageUrl": "https://mdotjboss.state.mi.us/MiDrive/map?cameras=true&lat=45.89735&lon=-84.74475&zoom=15&id=711",
+      "imageUrl": "https://micamerasimages.net/image-000705011-00-00.jpg?bucket=ftp",
+      "view": "northbound",
+      "county": "Mackinac County",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2026-12-31 11:12 PM ET",
+        "http": "200 image/jpeg 20057",
+        "imageSize": [
+          720,
+          480
+        ],
+        "imageLastModified": "2026-12-31 11:07 PM ET",
+        "visualCheck": "shows a road scene"
+      }
+    },
+    {
+      "id": "mdot-709",
+      "name": "I-75 @ South of M-48 overpass",
+      "category": "road",
+      "lat": 46.18625,
+      "lon": -84.56087,
+      "coordSource": "MDOT Mi Drive camera list",
+      "owner": "Michigan Department of Transportation (MDOT Mi Drive)",
+      "pageUrl": "https://mdotjboss.state.mi.us/MiDrive/map?cameras=true&lat=46.18625&lon=-84.56087&zoom=15&id=709",
+      "imageUrl": "https://micamerasimages.net/image-000705008-00-00.jpg?bucket=ftp",
+      "view": "northbound",
+      "county": "Chippewa County",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2026-12-31 11:12 PM ET",
+        "http": "200 image/jpeg 52249",
+        "imageSize": [
+          720,
+          480
+        ],
+        "imageLastModified": "2026-12-31 11:07 PM ET",
+        "visualCheck": "shows a road scene"
+      }
+    },
+    {
+      "id": "mdot-2067",
+      "name": "M-123 @ Luce/Chippewa County Line",
+      "category": "road",
+      "lat": 46.600422,
+      "lon": -85.223892,
+      "coordSource": "MDOT Mi Drive camera list",
+      "owner": "Michigan Department of Transportation (MDOT Mi Drive)",
+      "pageUrl": "https://mdotjboss.state.mi.us/MiDrive/map?cameras=true&lat=46.6004223&lon=-85.2238924&zoom=15&id=2067",
+      "imageUrl": "https://micamerasimages.net/image-000705073-00-00.jpg?bucket=ftp",
+      "view": "northbound",
+      "county": "Chippewa County",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2026-12-31 11:12 PM ET",
+        "http": "200 image/jpeg 48146",
+        "imageSize": [
+          640,
+          480
+        ],
+        "imageLastModified": "2026-12-31 11:02 PM ET",
+        "visualCheck": "shows a road scene"
+      }
+    },
+    {
+      "id": "mdot-2065",
+      "name": "M-134 @ M-129",
+      "category": "road",
+      "lat": 45.999565,
+      "lon": -84.363456,
+      "coordSource": "MDOT Mi Drive camera list",
+      "owner": "Michigan Department of Transportation (MDOT Mi Drive)",
+      "pageUrl": "https://mdotjboss.state.mi.us/MiDrive/map?cameras=true&lat=45.999565&lon=-84.3634561&zoom=15&id=2065",
+      "imageUrl": "https://micamerasimages.net/image-000705072-00-01.jpg?bucket=ftp",
+      "view": "westbound",
+      "county": "Mackinac County",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2026-12-31 11:12 PM ET",
+        "http": "200 image/jpeg 40598",
+        "imageSize": [
+          800,
+          450
+        ],
+        "imageLastModified": "2026-12-31 11:01 PM ET",
+        "visualCheck": "shows a road scene"
+      }
+    },
+    {
+      "id": "mdot-712",
+      "name": "M-26 @ Poyhonen Rd",
+      "category": "road",
+      "lat": 46.88494,
+      "lon": -88.8637,
+      "coordSource": "MDOT Mi Drive camera list",
+      "owner": "Michigan Department of Transportation (MDOT Mi Drive)",
+      "pageUrl": "https://mdotjboss.state.mi.us/MiDrive/map?cameras=true&lat=46.88494&lon=-88.8637&zoom=15&id=712",
+      "imageUrl": "https://micamerasimages.net/image-000705007-00-00.jpg?bucket=ftp",
+      "view": "intersection",
+      "county": "Houghton County",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2026-12-31 11:12 PM ET",
+        "http": "200 image/jpeg 25804",
+        "imageSize": [
+          720,
+          480
+        ],
+        "imageLastModified": "2026-12-31 11:08 PM ET",
+        "visualCheck": "shows a road scene"
+      }
+    },
+    {
+      "id": "mdot-708",
+      "name": "M-28 @ Baraga Marquette Co Rd Imperial Heights Rd",
+      "category": "road",
+      "lat": 46.53887,
+      "lon": -88.12978,
+      "coordSource": "MDOT Mi Drive camera list",
+      "owner": "Michigan Department of Transportation (MDOT Mi Drive)",
+      "pageUrl": "https://mdotjboss.state.mi.us/MiDrive/map?cameras=true&lat=46.53887&lon=-88.12978&zoom=15&id=708",
+      "imageUrl": "https://micamerasimages.net/image-000705012-00-00.jpg?bucket=ftp",
+      "view": "intersection",
+      "county": "Baraga County",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2026-12-31 11:12 PM ET",
+        "http": "200 image/jpeg 23183",
+        "imageSize": [
+          720,
+          480
+        ],
+        "imageLastModified": "2026-12-31 10:58 PM ET",
+        "visualCheck": "shows a road scene"
+      }
+    },
+    {
+      "id": "mdot-700",
+      "name": "M-28 @ Forest Lake Road",
+      "category": "road",
+      "lat": 46.432622,
+      "lon": -86.837976,
+      "coordSource": "MDOT Mi Drive camera list",
+      "owner": "Michigan Department of Transportation (MDOT Mi Drive)",
+      "pageUrl": "https://mdotjboss.state.mi.us/MiDrive/map?cameras=true&lat=46.432622&lon=-86.837976&zoom=15&id=700",
+      "imageUrl": "https://micamerasimages.net/image-000705001-00-00.jpg?bucket=ftp",
+      "view": "intersection",
+      "county": "Alger County",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2026-12-31 11:12 PM ET",
+        "http": "200 image/jpeg 61372",
+        "imageSize": [
+          800,
+          450
+        ],
+        "imageLastModified": "2026-12-31 11:02 PM ET",
+        "visualCheck": "shows a road scene"
+      }
+    },
+    {
+      "id": "mdot-748",
+      "name": "M-28 @ Houghton/Ontonagon County Line",
+      "category": "road",
+      "lat": 46.47888,
+      "lon": -88.99046,
+      "coordSource": "MDOT Mi Drive camera list",
+      "owner": "Michigan Department of Transportation (MDOT Mi Drive)",
+      "pageUrl": "https://mdotjboss.state.mi.us/MiDrive/map?cameras=true&lat=46.47888&lon=-88.99046&zoom=15&id=748",
+      "imageUrl": "https://micamerasimages.net/image-000705028-00-00.jpg?bucket=ftp",
+      "view": "intersection",
+      "county": "Houghton County",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2026-12-31 11:12 PM ET",
+        "http": "200 image/jpeg 48503",
+        "imageSize": [
+          800,
+          450
+        ],
+        "imageLastModified": "2026-12-31 11:05 PM ET",
+        "visualCheck": "shows a road scene"
+      }
+    },
+    {
+      "id": "mdot-707",
+      "name": "M-28 @ MDOT Roadside Park",
+      "category": "road",
+      "lat": 46.48812,
+      "lon": -87.23149,
+      "coordSource": "MDOT Mi Drive camera list",
+      "owner": "Michigan Department of Transportation (MDOT Mi Drive)",
+      "pageUrl": "https://mdotjboss.state.mi.us/MiDrive/map?cameras=true&lat=46.48812&lon=-87.23149&zoom=15&id=707",
+      "imageUrl": "https://micamerasimages.net/image-000705000-00-00.jpg?bucket=ftp",
+      "view": "westbound",
+      "county": "Marquette County",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2026-12-31 11:12 PM ET",
+        "http": "200 image/jpeg 19911",
+        "imageSize": [
+          720,
+          480
+        ],
+        "imageLastModified": "2026-12-31 11:04 PM ET",
+        "visualCheck": "shows a road scene"
+      }
+    },
+    {
+      "id": "mdot-710",
+      "name": "M-28 @ Seney Rest Area",
+      "category": "road",
+      "lat": 46.34538,
+      "lon": -86.03578,
+      "coordSource": "MDOT Mi Drive camera list",
+      "owner": "Michigan Department of Transportation (MDOT Mi Drive)",
+      "pageUrl": "https://mdotjboss.state.mi.us/MiDrive/map?cameras=true&lat=46.34538&lon=-86.03578&zoom=15&id=710",
+      "imageUrl": "https://micamerasimages.net/image-000705005-00-00.jpg?bucket=ftp",
+      "view": "westbound",
+      "county": "Schoolcraft County",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2026-12-31 11:12 PM ET",
+        "http": "200 image/jpeg 16621",
+        "imageSize": [
+          720,
+          480
+        ],
+        "imageLastModified": "2026-12-31 11:10 PM ET",
+        "visualCheck": "shows a road scene"
+      }
+    },
+    {
+      "id": "mdot-752",
+      "name": "M-28 @ Soo Line",
+      "category": "road",
+      "lat": 46.374667,
+      "lon": -84.434433,
+      "coordSource": "MDOT Mi Drive camera list",
+      "owner": "Michigan Department of Transportation (MDOT Mi Drive)",
+      "pageUrl": "https://mdotjboss.state.mi.us/MiDrive/map?cameras=true&lat=46.37466667&lon=-84.4344333&zoom=15&id=752",
+      "imageUrl": "https://micamerasimages.net/image-000705041-00-00.jpg?bucket=ftp",
+      "view": "westbound",
+      "county": "Chippewa County",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2026-12-31 11:12 PM ET",
+        "http": "200 image/jpeg 50121",
+        "imageSize": [
+          752,
+          480
+        ],
+        "imageLastModified": "2026-12-31 11:08 PM ET",
+        "visualCheck": "shows a road scene"
+      }
+    },
+    {
+      "id": "mdot-2066",
+      "name": "M-28 @ CR 381",
+      "category": "road",
+      "lat": 46.303776,
+      "lon": -85.260012,
+      "coordSource": "MDOT Mi Drive camera list",
+      "owner": "Michigan Department of Transportation (MDOT Mi Drive)",
+      "pageUrl": "https://mdotjboss.state.mi.us/MiDrive/map?cameras=true&lat=46.303776&lon=-85.2600123&zoom=15&id=2066",
+      "imageUrl": "https://micamerasimages.net/image-000705068-00-01.jpg?bucket=ftp",
+      "view": "westbound",
+      "county": "Luce County",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2026-12-31 11:12 PM ET",
+        "http": "200 image/jpeg 17136",
+        "imageSize": [
+          720,
+          480
+        ],
+        "imageLastModified": "2026-12-31 11:11 PM ET",
+        "visualCheck": "shows a road scene"
+      }
+    },
+    {
+      "id": "mdot-706",
+      "name": "M-35 @ M-553",
+      "category": "road",
+      "lat": 46.27616,
+      "lon": -87.41586,
+      "coordSource": "MDOT Mi Drive camera list",
+      "owner": "Michigan Department of Transportation (MDOT Mi Drive)",
+      "pageUrl": "https://mdotjboss.state.mi.us/MiDrive/map?cameras=true&lat=46.27616&lon=-87.41586&zoom=15&id=706",
+      "imageUrl": "https://micamerasimages.net/image-000705009-00-00.jpg?bucket=ftp",
+      "view": "",
+      "county": "Marquette County",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2026-12-31 11:12 PM ET",
+        "http": "200 image/jpeg 16350",
+        "imageSize": [
+          720,
+          480
+        ],
+        "imageLastModified": "2026-12-31 10:59 PM ET",
+        "visualCheck": "shows a road scene"
+      }
+    },
+    {
+      "id": "mdot-739",
+      "name": "M-38 @ Houghton/Ontonagon County Line",
+      "category": "road",
+      "lat": 46.765808,
+      "lon": -88.945183,
+      "coordSource": "MDOT Mi Drive camera list",
+      "owner": "Michigan Department of Transportation (MDOT Mi Drive)",
+      "pageUrl": "https://mdotjboss.state.mi.us/MiDrive/map?cameras=true&lat=46.765808&lon=-88.945183&zoom=15&id=739",
+      "imageUrl": "https://micamerasimages.net/image-000705029-00-00.jpg?bucket=ftp",
+      "view": "eastbound",
+      "county": "Ontonagon County",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2026-12-31 11:12 PM ET",
+        "http": "200 image/jpeg 37348",
+        "imageSize": [
+          800,
+          450
+        ],
+        "imageLastModified": "2026-12-31 11:08 PM ET",
+        "visualCheck": "shows a road scene"
+      }
+    },
+    {
+      "id": "mdot-2071",
+      "name": "M-48 @ M-134",
+      "category": "road",
+      "lat": 45.972335,
+      "lon": -84.085493,
+      "coordSource": "MDOT Mi Drive camera list",
+      "owner": "Michigan Department of Transportation (MDOT Mi Drive)",
+      "pageUrl": "https://mdotjboss.state.mi.us/MiDrive/map?cameras=true&lat=45.972335&lon=-84.085493&zoom=15&id=2071",
+      "imageUrl": "https://micamerasimages.net/image-000705074-00-00.jpg?bucket=ftp",
+      "view": "eastbound",
+      "county": "Chippewa County",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2026-12-31 11:12 PM ET",
+        "http": "200 image/jpeg 23591",
+        "imageSize": [
+          720,
+          480
+        ],
+        "imageLastModified": "2026-12-31 11:09 PM ET",
+        "visualCheck": "shows a road scene"
+      }
+    },
+    {
+      "id": "mdot-2069",
+      "name": "M-64 @ US-45",
+      "category": "road",
+      "lat": 46.866881,
+      "lon": -89.31448,
+      "coordSource": "MDOT Mi Drive camera list",
+      "owner": "Michigan Department of Transportation (MDOT Mi Drive)",
+      "pageUrl": "https://mdotjboss.state.mi.us/MiDrive/map?cameras=true&lat=46.8668812&lon=-89.3144803&zoom=15&id=2069",
+      "imageUrl": "https://micamerasimages.net/image-000705066-00-00.jpg?bucket=ftp",
+      "view": "southbound",
+      "county": "Ontonagon County",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2026-12-31 11:12 PM ET",
+        "http": "200 image/jpeg 21965",
+        "imageSize": [
+          720,
+          480
+        ],
+        "imageLastModified": "2026-12-31 11:04 PM ET",
+        "visualCheck": "shows a road scene"
+      }
+    },
+    {
+      "id": "mdot-2063",
+      "name": "M-64 @ 107th Engineers Memorial Highway",
+      "category": "road",
+      "lat": 46.830185,
+      "lon": -89.568176,
+      "coordSource": "MDOT Mi Drive camera list",
+      "owner": "Michigan Department of Transportation (MDOT Mi Drive)",
+      "pageUrl": "https://mdotjboss.state.mi.us/MiDrive/map?cameras=true&lat=46.830185&lon=-89.568176&zoom=15&id=2063",
+      "imageUrl": "https://mdotjboss.state.mi.us/docs/drive/camfiles/rwis/2063.jpg",
+      "view": "southbound",
+      "county": "Ontonagon County",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2026-12-31 11:12 PM ET",
+        "http": "200 image/jpeg 43324",
+        "imageSize": [
+          720,
+          480
+        ],
+        "imageLastModified": "2026-12-31 09:51 PM ET",
+        "visualCheck": "shows a road scene"
+      }
+    },
+    {
+      "id": "mdot-2057",
+      "name": "M-64 @ County Park Rd",
+      "category": "road",
+      "lat": 46.548778,
+      "lon": -89.625556,
+      "coordSource": "MDOT Mi Drive camera list",
+      "owner": "Michigan Department of Transportation (MDOT Mi Drive)",
+      "pageUrl": "https://mdotjboss.state.mi.us/MiDrive/map?cameras=true&lat=46.548778&lon=-89.625556&zoom=15&id=2057",
+      "imageUrl": "https://micamerasimages.net/image-000705065-00-00.jpg?bucket=ftp",
+      "view": "northbound",
+      "county": "Ontonagon County",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2026-12-31 11:12 PM ET",
+        "http": "200 image/jpeg 58776",
+        "imageSize": [
+          752,
+          480
+        ],
+        "imageLastModified": "2026-12-31 11:04 PM ET",
+        "visualCheck": "shows a road scene"
+      }
+    },
+    {
+      "id": "mdot-2070",
+      "name": "M-94 @ Alger/Schoolcraft County Line",
+      "category": "road",
+      "lat": 46.332253,
+      "lon": -86.465874,
+      "coordSource": "MDOT Mi Drive camera list",
+      "owner": "Michigan Department of Transportation (MDOT Mi Drive)",
+      "pageUrl": "https://mdotjboss.state.mi.us/MiDrive/map?cameras=true&lat=46.332253&lon=-86.465874&zoom=15&id=2070",
+      "imageUrl": "https://micamerasimages.net/image-000705071-00-00.jpg?bucket=ftp",
+      "view": "southbound",
+      "county": "Schoolcraft County",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2026-12-31 11:12 PM ET",
+        "http": "200 image/jpeg 32653",
+        "imageSize": [
+          800,
+          450
+        ],
+        "imageLastModified": "2026-12-31 10:59 PM ET",
+        "visualCheck": "shows a road scene"
+      }
+    },
+    {
+      "id": "mdot-741",
+      "name": "M-95 @ Marquette/Dickinson County Line",
+      "category": "road",
+      "lat": 46.25009,
+      "lon": -88.01069,
+      "coordSource": "MDOT Mi Drive camera list",
+      "owner": "Michigan Department of Transportation (MDOT Mi Drive)",
+      "pageUrl": "https://mdotjboss.state.mi.us/MiDrive/map?cameras=true&lat=46.25009&lon=-88.01069&zoom=15&id=741",
+      "imageUrl": "https://micamerasimages.net/image-000705032-00-00.jpg?bucket=ftp",
+      "view": "northbound",
+      "county": "Marquette County",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2026-12-31 11:12 PM ET",
+        "http": "200 image/jpeg 49342",
+        "imageSize": [
+          752,
+          480
+        ],
+        "imageLastModified": "2026-12-31 11:05 PM ET",
+        "visualCheck": "shows a road scene"
+      }
+    },
+    {
+      "id": "mdot-702",
+      "name": "US-2 @ County Road 442",
+      "category": "road",
+      "lat": 45.9096,
+      "lon": -86.48062,
+      "coordSource": "MDOT Mi Drive camera list",
+      "owner": "Michigan Department of Transportation (MDOT Mi Drive)",
+      "pageUrl": "https://mdotjboss.state.mi.us/MiDrive/map?cameras=true&lat=45.9096&lon=-86.48062&zoom=15&id=702",
+      "imageUrl": "https://micamerasimages.net/image-000705006-00-00.jpg?bucket=ftp",
+      "view": "westbound",
+      "county": "Schoolcraft County",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2026-12-31 11:12 PM ET",
+        "http": "200 image/jpeg 36259",
+        "imageSize": [
+          800,
+          450
+        ],
+        "imageLastModified": "2026-12-31 11:03 PM ET",
+        "visualCheck": "shows a road scene"
+      }
+    },
+    {
+      "id": "mdot-699",
+      "name": "US-2 @ Cut River Bridge",
+      "category": "road",
+      "lat": 46.044362,
+      "lon": -85.124232,
+      "coordSource": "MDOT Mi Drive camera list",
+      "owner": "Michigan Department of Transportation (MDOT Mi Drive)",
+      "pageUrl": "https://mdotjboss.state.mi.us/MiDrive/map?cameras=true&lat=46.044362373672&lon=-85.1242317555532&zoom=15&id=699",
+      "imageUrl": "https://micamerasimages.net/image-000705025-00-00.jpg?bucket=ftp",
+      "view": "eastbound",
+      "county": "Mackinac County",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2026-12-31 11:12 PM ET",
+        "http": "200 image/jpeg 15402",
+        "imageSize": [
+          720,
+          480
+        ],
+        "imageLastModified": "2026-12-31 10:58 PM ET",
+        "visualCheck": "shows a road scene"
+      }
+    },
+    {
+      "id": "mdot-705",
+      "name": "US-2 @ FFH 16",
+      "category": "road",
+      "lat": 46.16046,
+      "lon": -88.87984,
+      "coordSource": "MDOT Mi Drive camera list",
+      "owner": "Michigan Department of Transportation (MDOT Mi Drive)",
+      "pageUrl": "https://mdotjboss.state.mi.us/MiDrive/map?cameras=true&lat=46.16046&lon=-88.87984&zoom=15&id=705",
+      "imageUrl": "https://micamerasimages.net/image-000705010-00-00.jpg?bucket=ftp",
+      "view": "westbound",
+      "county": "Iron County",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2026-12-31 11:12 PM ET",
+        "http": "200 image/jpeg 16896",
+        "imageSize": [
+          720,
+          480
+        ],
+        "imageLastModified": "2026-12-31 11:06 PM ET",
+        "visualCheck": "shows a road scene"
+      }
+    },
+    {
+      "id": "mdot-703",
+      "name": "US-2 @ Greenwald Road, West of M-117",
+      "category": "road",
+      "lat": 46.10089,
+      "lon": -85.6178,
+      "coordSource": "MDOT Mi Drive camera list",
+      "owner": "Michigan Department of Transportation (MDOT Mi Drive)",
+      "pageUrl": "https://mdotjboss.state.mi.us/MiDrive/map?cameras=true&lat=46.10089&lon=-85.6178&zoom=15&id=703",
+      "imageUrl": "https://micamerasimages.net/image-000705002-00-00.jpg?bucket=ftp",
+      "view": "eastbound",
+      "county": "Mackinac County",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2026-12-31 11:12 PM ET",
+        "http": "200 image/jpeg 27930",
+        "imageSize": [
+          720,
+          480
+        ],
+        "imageLastModified": "2026-12-31 11:10 PM ET",
+        "visualCheck": "shows a road scene"
+      }
+    },
+    {
+      "id": "mdot-701",
+      "name": "US-2 @ Wildwood Ln",
+      "category": "road",
+      "lat": 46.00841,
+      "lon": -85.00555,
+      "coordSource": "MDOT Mi Drive camera list",
+      "owner": "Michigan Department of Transportation (MDOT Mi Drive)",
+      "pageUrl": "https://mdotjboss.state.mi.us/MiDrive/map?cameras=true&lat=46.00841&lon=-85.00555&zoom=15&id=701",
+      "imageUrl": "https://micamerasimages.net/image-000705003-00-00.jpg?bucket=ftp",
+      "view": "eastbound",
+      "county": "Mackinac County",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2026-12-31 11:12 PM ET",
+        "http": "200 image/jpeg 15789",
+        "imageSize": [
+          720,
+          480
+        ],
+        "imageLastModified": "2026-12-31 11:11 PM ET",
+        "visualCheck": "shows a road scene"
+      }
+    },
+    {
+      "id": "mdot-2056",
+      "name": "US-2 @ 44 Rd",
+      "category": "road",
+      "lat": 45.751889,
+      "lon": -87.6825,
+      "coordSource": "MDOT Mi Drive camera list",
+      "owner": "Michigan Department of Transportation (MDOT Mi Drive)",
+      "pageUrl": "https://mdotjboss.state.mi.us/MiDrive/map?cameras=true&lat=45.751889&lon=-87.6825&zoom=15&id=2056",
+      "imageUrl": "https://micamerasimages.net/image-000705064-00-00.jpg?bucket=ftp",
+      "view": "westbound",
+      "county": "Menominee County",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2026-12-31 11:12 PM ET",
+        "http": "200 image/jpeg 16574",
+        "imageSize": [
+          720,
+          480
+        ],
+        "imageLastModified": "2026-12-31 11:11 PM ET",
+        "visualCheck": "shows a road scene"
+      }
+    },
+    {
+      "id": "mdot-751",
+      "name": "US-2 @ Tannery Rd",
+      "category": "road",
+      "lat": 45.967038,
+      "lon": -86.202698,
+      "coordSource": "MDOT Mi Drive camera list",
+      "owner": "Michigan Department of Transportation (MDOT Mi Drive)",
+      "pageUrl": "https://mdotjboss.state.mi.us/MiDrive/map?cameras=true&lat=45.96703814&lon=-86.2026985&zoom=15&id=751",
+      "imageUrl": "https://micamerasimages.net/image-000705039-00-00.jpg?bucket=ftp",
+      "view": "westbound",
+      "county": "Schoolcraft County",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2026-12-31 11:12 PM ET",
+        "http": "200 image/jpeg 36646",
+        "imageSize": [
+          720,
+          480
+        ],
+        "imageLastModified": "2026-12-31 11:02 PM ET",
+        "visualCheck": "shows a road scene"
+      }
+    },
+    {
+      "id": "mdot-743",
+      "name": "US-2 @ Rapid River",
+      "category": "road",
+      "lat": 45.926167,
+      "lon": -86.983256,
+      "coordSource": "MDOT Mi Drive camera list",
+      "owner": "Michigan Department of Transportation (MDOT Mi Drive)",
+      "pageUrl": "https://mdotjboss.state.mi.us/MiDrive/map?cameras=true&lat=45.92616712&lon=-86.9832563&zoom=15&id=743",
+      "imageUrl": "https://micamerasimages.net/image-000705035-00-00.jpg?bucket=ftp",
+      "view": "westbound",
+      "county": "Delta County",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2026-12-31 11:12 PM ET",
+        "http": "200 image/jpeg 28897",
+        "imageSize": [
+          720,
+          480
+        ],
+        "imageLastModified": "2026-12-31 11:08 PM ET",
+        "visualCheck": "shows a road scene"
+      }
+    },
+    {
+      "id": "mdot-2064",
+      "name": "US-2 @ US-45",
+      "category": "road",
+      "lat": 46.262977,
+      "lon": -89.178183,
+      "coordSource": "MDOT Mi Drive camera list",
+      "owner": "Michigan Department of Transportation (MDOT Mi Drive)",
+      "pageUrl": "https://mdotjboss.state.mi.us/MiDrive/map?cameras=true&lat=46.2629766&lon=-89.1781828&zoom=15&id=2064",
+      "imageUrl": "https://micamerasimages.net/image-000705070-00-00.jpg?bucket=ftp",
+      "view": "northbound",
+      "county": "Gogebic County",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2026-12-31 11:12 PM ET",
+        "http": "200 image/jpeg 27035",
+        "imageSize": [
+          720,
+          480
+        ],
+        "imageLastModified": "2026-12-31 11:06 PM ET",
+        "visualCheck": "shows a road scene"
+      }
+    },
+    {
+      "id": "mdot-737",
+      "name": "US-2 @ M-28",
+      "category": "road",
+      "lat": 46.47727,
+      "lon": -89.95193,
+      "coordSource": "MDOT Mi Drive camera list",
+      "owner": "Michigan Department of Transportation (MDOT Mi Drive)",
+      "pageUrl": "https://mdotjboss.state.mi.us/MiDrive/map?cameras=true&lat=46.47727&lon=-89.95193&zoom=15&id=737",
+      "imageUrl": "https://micamerasimages.net/image-000705026-00-00.jpg?bucket=ftp",
+      "view": "westbound",
+      "county": "Gogebic County",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2026-12-31 11:12 PM ET",
+        "http": "200 image/jpeg 40776",
+        "imageSize": [
+          640,
+          480
+        ],
+        "imageLastModified": "2026-12-31 11:00 PM ET",
+        "visualCheck": "shows a road scene"
+      }
+    },
+    {
+      "id": "mdot-747",
+      "name": "US-2 @ M-77",
+      "category": "road",
+      "lat": 46.100592,
+      "lon": -85.926717,
+      "coordSource": "MDOT Mi Drive camera list",
+      "owner": "Michigan Department of Transportation (MDOT Mi Drive)",
+      "pageUrl": "https://mdotjboss.state.mi.us/MiDrive/map?cameras=true&lat=46.10059192&lon=-85.9267168&zoom=15&id=747",
+      "imageUrl": "https://micamerasimages.net/image-000705040-00-00.jpg?bucket=ftp",
+      "view": "eastbound",
+      "county": "Schoolcraft County",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2026-12-31 11:12 PM ET",
+        "http": "200 image/jpeg 52510",
+        "imageSize": [
+          640,
+          480
+        ],
+        "imageLastModified": "2026-12-31 11:00 PM ET",
+        "visualCheck": "shows a road scene"
+      }
+    },
+    {
+      "id": "mdot-2068",
+      "name": "US-41 @ M-26",
+      "category": "road",
+      "lat": 47.388784,
+      "lon": -88.277475,
+      "coordSource": "MDOT Mi Drive camera list",
+      "owner": "Michigan Department of Transportation (MDOT Mi Drive)",
+      "pageUrl": "https://mdotjboss.state.mi.us/MiDrive/map?cameras=true&lat=47.3887845&lon=-88.277475&zoom=15&id=2068",
+      "imageUrl": "https://micamerasimages.net/image-000705067-00-00.jpg?bucket=ftp",
+      "view": "northbound",
+      "county": "Keweenaw County",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2026-12-31 11:12 PM ET",
+        "http": "200 image/jpeg 49456",
+        "imageSize": [
+          800,
+          450
+        ],
+        "imageLastModified": "2026-12-31 11:09 PM ET",
+        "visualCheck": "shows a road scene"
+      }
+    },
+    {
+      "id": "mdot-704",
+      "name": "US-41 @ Northeast of the Escanaba River",
+      "category": "road",
+      "lat": 45.794878,
+      "lon": -87.07607,
+      "coordSource": "MDOT Mi Drive camera list",
+      "owner": "Michigan Department of Transportation (MDOT Mi Drive)",
+      "pageUrl": "https://mdotjboss.state.mi.us/MiDrive/map?cameras=true&lat=45.794878&lon=-87.07607&zoom=15&id=704",
+      "imageUrl": "https://micamerasimages.net/image-000705004-00-00.jpg?bucket=ftp",
+      "view": "northbound",
+      "county": "Delta County",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2026-12-31 11:12 PM ET",
+        "http": "200 image/jpeg 20177",
+        "imageSize": [
+          720,
+          480
+        ],
+        "imageLastModified": "2026-12-31 11:05 PM ET",
+        "visualCheck": "shows a road scene"
+      }
+    },
+    {
+      "id": "mdot-740",
+      "name": "US-41 @ Store St",
+      "category": "road",
+      "lat": 47.21913,
+      "lon": -88.458,
+      "coordSource": "MDOT Mi Drive camera list",
+      "owner": "Michigan Department of Transportation (MDOT Mi Drive)",
+      "pageUrl": "https://mdotjboss.state.mi.us/MiDrive/map?cameras=true&lat=47.21913&lon=-88.458&zoom=15&id=740",
+      "imageUrl": "https://micamerasimages.net/image-000705030-00-00.jpg?bucket=ftp",
+      "view": "southbound",
+      "county": "Houghton County",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2026-12-31 11:12 PM ET",
+        "http": "200 image/jpeg 33339",
+        "imageSize": [
+          640,
+          480
+        ],
+        "imageLastModified": "2026-12-31 11:00 PM ET",
+        "visualCheck": "shows a road scene"
+      }
+    },
+    {
+      "id": "mdot-750",
+      "name": "US-41 @ Negaunee",
+      "category": "road",
+      "lat": 46.534641,
+      "lon": -87.527814,
+      "coordSource": "MDOT Mi Drive camera list",
+      "owner": "Michigan Department of Transportation (MDOT Mi Drive)",
+      "pageUrl": "https://mdotjboss.state.mi.us/MiDrive/map?cameras=true&lat=46.534641&lon=-87.527814&zoom=15&id=750",
+      "imageUrl": "https://micamerasimages.net/image-000705033-00-00.jpg?bucket=ftp",
+      "view": "eastbound",
+      "county": "Marquette County",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2026-12-31 11:12 PM ET",
+        "http": "200 image/jpeg 21406",
+        "imageSize": [
+          720,
+          480
+        ],
+        "imageLastModified": "2026-12-31 11:00 PM ET",
+        "visualCheck": "shows a road scene"
+      }
+    },
+    {
+      "id": "mdot-749",
+      "name": "US-41 @ Houghton/Baraga County Line",
+      "category": "road",
+      "lat": 46.95345,
+      "lon": -88.45303,
+      "coordSource": "MDOT Mi Drive camera list",
+      "owner": "Michigan Department of Transportation (MDOT Mi Drive)",
+      "pageUrl": "https://mdotjboss.state.mi.us/MiDrive/map?cameras=true&lat=46.95345&lon=-88.45303&zoom=15&id=749",
+      "imageUrl": "https://micamerasimages.net/image-000705031-00-00.jpg?bucket=ftp",
+      "view": "southbound",
+      "county": "Houghton County",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2026-12-31 11:12 PM ET",
+        "http": "200 image/jpeg 30538",
+        "imageSize": [
+          720,
+          480
+        ],
+        "imageLastModified": "2026-12-31 11:09 PM ET",
+        "visualCheck": "shows a road scene"
+      }
+    },
+    {
+      "id": "mdot-744",
+      "name": "US-41 @ Trenary",
+      "category": "road",
+      "lat": 46.158473,
+      "lon": -86.979975,
+      "coordSource": "MDOT Mi Drive camera list",
+      "owner": "Michigan Department of Transportation (MDOT Mi Drive)",
+      "pageUrl": "https://mdotjboss.state.mi.us/MiDrive/map?cameras=true&lat=46.15847333&lon=-86.9799746&zoom=15&id=744",
+      "imageUrl": "https://micamerasimages.net/image-000705036-00-00.jpg?bucket=ftp",
+      "view": "intersection",
+      "county": "Delta County",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2026-12-31 11:12 PM ET",
+        "http": "200 image/jpeg 28823",
+        "imageSize": [
+          704,
+          480
+        ],
+        "imageLastModified": "2026-12-31 11:06 PM ET",
+        "visualCheck": "shows a road scene"
+      }
+    },
+    {
+      "id": "mdot-738",
+      "name": "US-45 @ M-26",
+      "category": "road",
+      "lat": 46.72489,
+      "lon": -89.150894,
+      "coordSource": "MDOT Mi Drive camera list",
+      "owner": "Michigan Department of Transportation (MDOT Mi Drive)",
+      "pageUrl": "https://mdotjboss.state.mi.us/MiDrive/map?cameras=true&lat=46.72489&lon=-89.150894&zoom=15&id=738",
+      "imageUrl": "https://micamerasimages.net/image-000705027-00-00.jpg?bucket=ftp",
+      "view": "northbound",
+      "county": "Ontonagon County",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2026-12-31 11:12 PM ET",
+        "http": "200 image/jpeg 37513",
+        "imageSize": [
+          640,
+          480
+        ],
+        "imageLastModified": "2026-12-31 11:00 PM ET",
+        "visualCheck": "shows a road scene"
+      }
+    },
+    {
+      "id": "bridge-1",
+      "name": "Mackinac Bridge Cam 1: Administration building looking south",
+      "category": "bridge",
+      "lat": 45.849,
+      "lon": -84.727,
+      "coordSource": "approximate",
+      "owner": "Mackinac Bridge Authority",
+      "pageUrl": "https://www.mackinacbridge.org/fares-traffic/bridge-cam/",
+      "imageUrl": "https://www.mackinacbridge.org/wp-content/camimages/MacBridge_image1_medium.jpg",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2026-12-31 11:13 PM ET",
+        "http": "200 image/jpeg",
+        "imageLastModified": "2026-12-31 11:12 PM ET",
+        "visualCheck": "night view of the lit bridge"
+      },
+      "note": "Coordinates are approximate. Still image refreshes about every 60 seconds."
+    },
+    {
+      "id": "bridge-2",
+      "name": "Mackinac Bridge Cam 2: dock in St. Ignace looking south",
+      "category": "bridge",
+      "lat": 45.868,
+      "lon": -84.722,
+      "coordSource": "approximate",
+      "owner": "Mackinac Bridge Authority",
+      "pageUrl": "https://www.mackinacbridge.org/fares-traffic/bridge-cam/",
+      "imageUrl": "https://www.mackinacbridge.org/wp-content/camimages/MacBridge_image2_large.jpg",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2026-12-31 11:13 PM ET",
+        "http": "200 image/jpeg",
+        "imageLastModified": "2026-12-31 11:12 PM ET",
+        "visualCheck": "night view of the lit bridge"
+      },
+      "note": "Coordinates are approximate. Still image refreshes about every 60 seconds."
+    },
+    {
+      "id": "bridge-3",
+      "name": "Mackinac Bridge Cam 3: Bridge View Park in St. Ignace looking south",
+      "category": "bridge",
+      "lat": 45.862,
+      "lon": -84.718,
+      "coordSource": "approximate",
+      "owner": "Mackinac Bridge Authority",
+      "pageUrl": "https://www.mackinacbridge.org/fares-traffic/bridge-cam/",
+      "imageUrl": "https://www.mackinacbridge.org/wp-content/camimages/MacBridge_image3_medium.jpg",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2026-12-31 11:13 PM ET",
+        "http": "200 image/jpeg",
+        "imageLastModified": "2026-12-31 11:12 PM ET",
+        "visualCheck": "night view of the lit bridge"
+      },
+      "note": "Coordinates are approximate. Still image refreshes about every 60 seconds."
+    },
+    {
+      "id": "bridge-4",
+      "name": "Mackinac Bridge Cam 4: Mackinaw City looking north",
+      "category": "bridge",
+      "lat": 45.783,
+      "lon": -84.727,
+      "coordSource": "approximate",
+      "owner": "Mackinac Bridge Authority",
+      "pageUrl": "https://www.mackinacbridge.org/fares-traffic/bridge-cam/",
+      "imageUrl": "https://www.mackinacbridge.org/wp-content/camimages/MacBridge_image4_medium.jpg",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2026-12-31 11:13 PM ET",
+        "http": "200 image/jpeg",
+        "imageLastModified": "2026-12-31 11:12 PM ET",
+        "visualCheck": "night view of the lit bridge"
+      },
+      "note": "Coordinates are approximate. Still image refreshes about every 60 seconds."
+    },
+    {
+      "id": "bridge-5",
+      "name": "Mackinac Bridge Cam 5: St. Ignace I-75/US-2 looking south",
+      "category": "bridge",
+      "lat": 45.872,
+      "lon": -84.728,
+      "coordSource": "approximate",
+      "owner": "Mackinac Bridge Authority",
+      "pageUrl": "https://www.mackinacbridge.org/fares-traffic/bridge-cam/",
+      "imageUrl": "https://www.mackinacbridge.org/wp-content/camimages/MacBridge_image5_large.jpg",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2026-12-31 11:13 PM ET",
+        "http": "200 image/jpeg",
+        "imageLastModified": "2026-12-31 11:12 PM ET",
+        "visualCheck": "night view of the lit bridge"
+      },
+      "note": "Coordinates are approximate. Still image refreshes about every 60 seconds."
+    },
+    {
+      "id": "mtu-lift-bridge",
+      "name": "Michigan Tech Lift Bridge cam (Portage Lake Lift Bridge)",
+      "category": "harbor",
+      "lat": 47.1215,
+      "lon": -88.5695,
+      "coordSource": "approximate",
+      "owner": "Michigan Technological University",
+      "pageUrl": "https://www.mtu.edu/webcams/bridge/",
+      "imageUrl": "https://www.mtu.edu/mtu_resources/php/webcams/cache/lift-bridge.jpg",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2026-12-31 11:13 PM ET",
+        "http": "200 image/jpeg",
+        "imageLastModified": "2026-12-31 11:13 PM ET",
+        "visualCheck": "shows a night scene"
+      },
+      "note": "Coordinates are approximate."
+    },
+    {
+      "id": "mtu-keweenaw-waterway-west-via-glrc",
+      "name": "Keweenaw Waterway west from the Great Lakes Research Center",
+      "category": "harbor",
+      "lat": 47.118,
+      "lon": -88.548,
+      "coordSource": "approximate",
+      "owner": "Michigan Technological University",
+      "pageUrl": "https://www.mtu.edu/webcams/glrc-west/",
+      "imageUrl": "https://www.mtu.edu/mtu_resources/php/webcams/cache/keweenaw-waterway-west-via-glrc.jpg",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2026-12-31 11:13 PM ET",
+        "http": "200 image/jpeg",
+        "imageLastModified": "2026-12-31 11:13 PM ET",
+        "visualCheck": "shows a night scene"
+      },
+      "note": "Coordinates are approximate."
+    },
+    {
+      "id": "mtu-mont-ripley",
+      "name": "Mont Ripley ski hill cam",
+      "category": "ski",
+      "lat": 47.1265,
+      "lon": -88.548,
+      "coordSource": "approximate",
+      "owner": "Michigan Technological University",
+      "pageUrl": "https://www.mtu.edu/webcams/",
+      "imageUrl": "https://www.mtu.edu/mtu_resources/php/webcams/cache/mont-ripley.jpg",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2026-12-31 11:13 PM ET",
+        "http": "200 image/jpeg",
+        "imageLastModified": "2026-12-31 11:13 PM ET",
+        "visualCheck": "shows a night scene"
+      },
+      "note": "Coordinates are approximate."
+    },
+    {
+      "id": "mtu-ski-hill",
+      "name": "Michigan Tech Ski Hill cam",
+      "category": "ski",
+      "lat": 47.11,
+      "lon": -88.556,
+      "coordSource": "approximate",
+      "owner": "Michigan Technological University",
+      "pageUrl": "https://www.mtu.edu/webcams/",
+      "imageUrl": "https://www.mtu.edu/mtu_resources/php/webcams/cache/ski-hill.jpg",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2026-12-31 11:13 PM ET",
+        "http": "200 image/jpeg",
+        "imageLastModified": "2026-12-31 11:13 PM ET",
+        "visualCheck": "shows a night scene"
+      },
+      "note": "Coordinates are approximate."
+    },
+    {
+      "id": "mtu-campus-aerial",
+      "name": "Michigan Tech campus aerial cam",
+      "category": "town",
+      "lat": 47.118,
+      "lon": -88.547,
+      "coordSource": "approximate",
+      "owner": "Michigan Technological University",
+      "pageUrl": "https://www.mtu.edu/webcams/campus/",
+      "imageUrl": "https://www.mtu.edu/mtu_resources/php/webcams/cache/campus-aerial.jpg",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2026-12-31 11:13 PM ET",
+        "http": "200 image/jpeg",
+        "imageLastModified": "2026-12-31 11:13 PM ET",
+        "visualCheck": "shows a night scene"
+      },
+      "note": "Coordinates are approximate."
+    },
+    {
+      "id": "mtu-college-avenue-view",
+      "name": "College Avenue view, Houghton",
+      "category": "town",
+      "lat": 47.121,
+      "lon": -88.569,
+      "coordSource": "approximate",
+      "owner": "Michigan Technological University",
+      "pageUrl": "https://www.mtu.edu/webcams/",
+      "imageUrl": "https://www.mtu.edu/mtu_resources/php/webcams/cache/college-avenue-view.jpg",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2026-12-31 11:13 PM ET",
+        "http": "200 image/jpeg",
+        "imageLastModified": "2026-12-31 11:13 PM ET",
+        "visualCheck": "shows a night scene"
+      },
+      "note": "Coordinates are approximate."
+    },
+    {
+      "id": "isro-mottmain",
+      "name": "Isle Royale: Mott Island Dock",
+      "category": "island",
+      "lat": 48.107,
+      "lon": -88.549,
+      "coordSource": "approximate",
+      "owner": "National Park Service, Isle Royale National Park",
+      "pageUrl": "https://www.nps.gov/isro/learn/photosmultimedia/webcams.htm",
+      "imageUrl": "https://www.nps.gov/webcams-isro/mottmain.jpg",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2026-12-31 11:13 PM ET",
+        "http": "200 image/jpeg",
+        "imageLastModified": "2026-12-31 about 11:07-11:13 PM ET",
+        "visualCheck": "dark night frame with visible shoreline or horizon; image timestamp Dec 31, 2026"
+      },
+      "note": "Coordinates are approximate. NPS says these solar-powered cams update only a few times a day in winter."
+    },
+    {
+      "id": "isro-mottsw",
+      "name": "Isle Royale: Mott Island Southwest",
+      "category": "island",
+      "lat": 48.106,
+      "lon": -88.552,
+      "coordSource": "approximate",
+      "owner": "National Park Service, Isle Royale National Park",
+      "pageUrl": "https://www.nps.gov/isro/learn/photosmultimedia/webcams.htm",
+      "imageUrl": "https://www.nps.gov/webcams-isro/mottsw.jpg",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2026-12-31 11:13 PM ET",
+        "http": "200 image/jpeg",
+        "imageLastModified": "2026-12-31 about 11:07-11:13 PM ET",
+        "visualCheck": "dark night frame with visible shoreline or horizon; image timestamp Dec 31, 2026"
+      },
+      "note": "Coordinates are approximate. NPS says these solar-powered cams update only a few times a day in winter."
+    },
+    {
+      "id": "isro-greenstoneridgesw",
+      "name": "Isle Royale: Greenstone Ridge Southwest (Mount Ojibway)",
+      "category": "island",
+      "lat": 48.112,
+      "lon": -88.642,
+      "coordSource": "approximate",
+      "owner": "National Park Service, Isle Royale National Park",
+      "pageUrl": "https://www.nps.gov/isro/learn/photosmultimedia/webcams.htm",
+      "imageUrl": "https://www.nps.gov/webcams-isro/GreenstoneRidgeSW.jpg",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2026-12-31 11:13 PM ET",
+        "http": "200 image/jpeg",
+        "imageLastModified": "2026-12-31 about 11:07-11:13 PM ET",
+        "visualCheck": "dark night frame with visible shoreline or horizon; image timestamp Dec 31, 2026"
+      },
+      "note": "Coordinates are approximate. NPS says these solar-powered cams update only a few times a day in winter."
+    },
+    {
+      "id": "isro-greenstoneridgene",
+      "name": "Isle Royale: Greenstone Ridge Northeast (Mount Ojibway)",
+      "category": "island",
+      "lat": 48.112,
+      "lon": -88.642,
+      "coordSource": "approximate",
+      "owner": "National Park Service, Isle Royale National Park",
+      "pageUrl": "https://www.nps.gov/isro/learn/photosmultimedia/webcams.htm",
+      "imageUrl": "https://www.nps.gov/webcams-isro/greenstoneridgene.jpg",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2026-12-31 11:13 PM ET",
+        "http": "200 image/jpeg",
+        "imageLastModified": "2026-12-31 about 11:07-11:13 PM ET",
+        "visualCheck": "dark night frame with visible shoreline or horizon; image timestamp Dec 31, 2026"
+      },
+      "note": "Coordinates are approximate. NPS says these solar-powered cams update only a few times a day in winter."
+    },
+    {
+      "id": "isro-northshore",
+      "name": "Isle Royale: North Shore (Mount Ojibway)",
+      "category": "island",
+      "lat": 48.112,
+      "lon": -88.642,
+      "coordSource": "approximate",
+      "owner": "National Park Service, Isle Royale National Park",
+      "pageUrl": "https://www.nps.gov/isro/learn/photosmultimedia/webcams.htm",
+      "imageUrl": "https://www.nps.gov/webcams-isro/northshore.jpg",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2026-12-31 11:13 PM ET",
+        "http": "200 image/jpeg",
+        "imageLastModified": "2026-12-31 about 11:07-11:13 PM ET",
+        "visualCheck": "dark night frame with visible shoreline or horizon; image timestamp Dec 31, 2026"
+      },
+      "note": "Coordinates are approximate. NPS says these solar-powered cams update only a few times a day in winter."
+    },
+    {
+      "id": "isro-beaverisland",
+      "name": "Isle Royale: Beaver Island area",
+      "category": "island",
+      "lat": 48.08,
+      "lon": -88.58,
+      "coordSource": "approximate",
+      "owner": "National Park Service, Isle Royale National Park",
+      "pageUrl": "https://www.nps.gov/isro/learn/photosmultimedia/webcams.htm",
+      "imageUrl": "https://www.nps.gov/webcams-isro/beaverisland.jpg",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2026-12-31 11:13 PM ET",
+        "http": "200 image/jpeg",
+        "imageLastModified": "2026-12-31 about 11:07-11:13 PM ET",
+        "visualCheck": "dark night frame with visible shoreline or horizon; image timestamp Dec 31, 2026"
+      },
+      "note": "Coordinates are approximate. NPS says these solar-powered cams update only a few times a day in winter."
+    },
+    {
+      "id": "isro-middleislands",
+      "name": "Isle Royale: Middle Islands",
+      "category": "island",
+      "lat": 48.1,
+      "lon": -88.57,
+      "coordSource": "approximate",
+      "owner": "National Park Service, Isle Royale National Park",
+      "pageUrl": "https://www.nps.gov/isro/learn/photosmultimedia/webcams.htm",
+      "imageUrl": "https://www.nps.gov/webcams-isro/middleislands.jpg",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2026-12-31 11:13 PM ET",
+        "http": "200 image/jpeg",
+        "imageLastModified": "2026-12-31 about 11:07-11:13 PM ET",
+        "visualCheck": "dark night frame with visible shoreline or horizon; image timestamp Dec 31, 2026"
+      },
+      "note": "Coordinates are approximate. NPS says these solar-powered cams update only a few times a day in winter."
+    },
+    {
+      "id": "isro-washcreek",
+      "name": "Isle Royale: Washington Creek",
+      "category": "island",
+      "lat": 47.96,
+      "lon": -89.1,
+      "coordSource": "approximate",
+      "owner": "National Park Service, Isle Royale National Park",
+      "pageUrl": "https://www.nps.gov/isro/learn/photosmultimedia/webcams.htm",
+      "imageUrl": "https://www.nps.gov/webcams-isro/washcreek.jpg",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2026-12-31 11:13 PM ET",
+        "http": "200 image/jpeg",
+        "imageLastModified": "2026-12-31 about 11:07-11:13 PM ET",
+        "visualCheck": "dark night frame with visible shoreline or horizon; image timestamp Dec 31, 2026"
+      },
+      "note": "Coordinates are approximate. NPS says these solar-powered cams update only a few times a day in winter."
+    },
+    {
+      "id": "mqt-mountain",
+      "name": "Marquette Mountain live trail camera",
+      "category": "ski",
+      "lat": 46.5075,
+      "lon": -87.431,
+      "coordSource": "approximate",
+      "owner": "Marquette Mountain Resort (with WZMQ-TV)",
+      "pageUrl": "https://www.marquettemountain.com/winter/live-trail-camera/",
+      "imageUrl": "https://g1.ipcamlive.com/player/player.php?alias=67be1a94393b8",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2026-12-31 11:13 PM ET",
+        "http": "200 text/html",
+        "streamCheck": "ipcamlive player reports available = 1"
+      },
+      "note": "Coordinates are approximate. Live video stream."
+    },
+    {
+      "id": "nmu-mt-mesnard",
+      "name": "NMU webcam: Mount Marquette / Mt Mesnard",
+      "category": "overlook",
+      "lat": 46.558,
+      "lon": -87.406,
+      "coordSource": "approximate",
+      "owner": "Northern Michigan University",
+      "pageUrl": "http://livecam.nmu.edu/2/",
+      "imageUrl": null,
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2026-12-31 11:13 PM ET",
+        "http": "200 text/html",
+        "streamCheck": "page loads a WebRTC video player; video frames not captured"
+      },
+      "note": "Coordinates are approximate. Page is served over http, so open it in a new tab rather than embedding.",
+      "insecure": true
+    },
+    {
+      "id": "swp-lake-superior",
+      "name": "Lake Superior live stream, Marquette (Superior Watershed Partnership)",
+      "category": "lake",
+      "lat": 46.548,
+      "lon": -87.39,
+      "coordSource": "approximate",
+      "owner": "Superior Watershed Partnership, listed by Travel Marquette",
+      "pageUrl": "https://www.travelmarquette.com/plan/webcams/",
+      "imageUrl": "https://www.youtube.com/watch?v=zZNO2VD_bOA",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2026-12-31 11:13 PM ET",
+        "http": "200 (YouTube oEmbed)",
+        "streamCheck": "YouTube live thumbnail dated 2026-12-31 11:57 shows the Lake Superior shore"
+      },
+      "note": "Coordinates are approximate. Link goes to the Travel Marquette webcams page, which links this stream."
+    },
+    {
+      "id": "whitefish-point",
+      "name": "Whitefish Point live weather cam",
+      "category": "lake",
+      "lat": 46.7706,
+      "lon": -84.9571,
+      "coordSource": "approximate",
+      "owner": "Great Lakes Shipwreck Historical Society",
+      "pageUrl": "https://shipwreckmuseum.com/about/live-weather-cam/",
+      "imageUrl": "https://api.wetmet.net/widgets/stream/frame.php?uid=517473f4aa3f2cef3f2294101c913688",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2026-12-31 11:13 PM ET",
+        "http": "200 text/html",
+        "streamCheck": "HLS playlist returned 200, 1280x720"
+      },
+      "note": "Live video stream."
+    },
+    {
+      "id": "soo-downbound",
+      "name": "Soo Harbor downbound (easterly) cam",
+      "category": "harbor",
+      "lat": 46.499,
+      "lon": -84.352,
+      "coordSource": "approximate",
+      "owner": "Famous Soo Locks Boat Tours",
+      "pageUrl": "https://famoussoolocks.com/live-webcams/",
+      "imageUrl": "https://g1.ipcamlive.com/player/player.php?alias=downbound",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2026-12-31 11:13 PM ET",
+        "http": "200 text/html",
+        "streamCheck": "ipcamlive player reports available = 1"
+      },
+      "note": "Coordinates are approximate."
+    },
+    {
+      "id": "soo-upbound",
+      "name": "Soo Harbor upbound (westerly) cam",
+      "category": "harbor",
+      "lat": 46.499,
+      "lon": -84.356,
+      "coordSource": "approximate",
+      "owner": "Famous Soo Locks Boat Tours",
+      "pageUrl": "https://famoussoolocks.com/live-webcams/",
+      "imageUrl": "https://g1.ipcamlive.com/player/player.php?alias=upbound",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2026-12-31 11:13 PM ET",
+        "http": "200 text/html",
+        "streamCheck": "ipcamlive player reports available = 1"
+      },
+      "note": "Coordinates are approximate."
+    },
+    {
+      "id": "kml-allsky",
+      "name": "Keweenaw Mountain Lodge all-sky camera, Copper Harbor",
+      "category": "sky",
+      "lat": 47.469,
+      "lon": -87.883,
+      "coordSource": "approximate",
+      "owner": "Keweenaw Mountain Lodge",
+      "pageUrl": "https://keweenawmountainlodge.com/about/webcams/",
+      "imageUrl": "https://keweenawmountainlodge.com/kmlsky/image.jpg",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2026-12-31 11:13 PM ET",
+        "http": "200 image/jpeg",
+        "imageLastModified": "2026-12-31 11:12 PM ET",
+        "visualCheck": "fisheye night sky image"
+      },
+      "note": "Coordinates are approximate. All-sky camera, best for clouds and aurora."
+    },
+    {
+      "id": "powderhorn-3",
+      "name": "Big Powderhorn base camera",
+      "category": "ski",
+      "lat": 46.506,
+      "lon": -90.093,
+      "coordSource": "approximate",
+      "owner": "Big Powderhorn Mountain Resort",
+      "pageUrl": "https://bigpowderhorn.net/webcams/",
+      "imageUrl": "https://www.twitch.tv/bigpowderhorn3",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2026-12-31 11:13 PM ET",
+        "http": "200 image/jpeg (Twitch live preview)",
+        "streamCheck": "Twitch preview image shows the slope with a timestamp"
+      },
+      "note": "Coordinates are approximate. Twitch stream."
+    },
+    {
+      "id": "powderhorn-2",
+      "name": "Big Powderhorn Double Barrel camera",
+      "category": "ski",
+      "lat": 46.506,
+      "lon": -90.093,
+      "coordSource": "approximate",
+      "owner": "Big Powderhorn Mountain Resort",
+      "pageUrl": "https://bigpowderhorn.net/webcams/",
+      "imageUrl": "https://www.twitch.tv/bigpowderhorn2",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2026-12-31 11:13 PM ET",
+        "http": "200 image/jpeg (Twitch live preview)",
+        "streamCheck": "Twitch preview image shows the slope with a timestamp"
+      },
+      "note": "Coordinates are approximate. Twitch stream."
+    },
+    {
+      "id": "powderhorn-1",
+      "name": "Big Powderhorn summit camera",
+      "category": "ski",
+      "lat": 46.506,
+      "lon": -90.093,
+      "coordSource": "approximate",
+      "owner": "Big Powderhorn Mountain Resort",
+      "pageUrl": "https://bigpowderhorn.net/webcams/",
+      "imageUrl": "https://www.twitch.tv/bigpowderhorn1",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2026-12-31 11:13 PM ET",
+        "http": "200 image/jpeg (Twitch live preview)",
+        "streamCheck": "Twitch preview image shows the slope with a timestamp"
+      },
+      "note": "Coordinates are approximate. Twitch stream."
+    }
+  ],
+  "dropped": [
+    {
+      "name": "MDOT M-28 @ Old Golf Course Rd",
+      "reason": "Image last modified Dec 30, 2026, 5:40 PM ET, more than a day old at check time."
+    },
+    {
+      "name": "MDOT M-35 @ Delta/Menominee County Line",
+      "reason": "Image last modified Dec 29, 2026, 1:00 PM ET, about two days old at check time."
+    },
+    {
+      "name": "MDOT M-94 @ Marquette/Alger County Line",
+      "reason": "Image updated recently but shows only sensor noise, no road scene (checked with contrast boost)."
+    },
+    {
+      "name": "MDOT US-41 @ Marquette/Alger County Line",
+      "reason": "Image updated recently but shows only sensor noise, no road scene (checked with contrast boost)."
+    },
+    {
+      "name": "Pictured Rocks Cruises Munising Bay cam",
+      "reason": "Explore Munising lists it as \"Offline for the season.\""
+    },
+    {
+      "name": "Copper Harbor.org Keweenaw Mountain Lodge Nest cams (2)",
+      "reason": "Nest pages return \"Live Not Found\"."
+    },
+    {
+      "name": "Michigan Tech Keweenaw Waterway East via GLRC",
+      "reason": "Image updated, but the frame is almost black with no visible scene."
+    },
+    {
+      "name": "Lake Superior Photo aurora cam (Travel Marquette link)",
+      "reason": "YouTube oEmbed returns 401, so the video is private, removed or not embeddable."
+    },
+    {
+      "name": "US Army Corps of Engineers Soo Locks webcams (soowebcams.lre.usace.army.mil)",
+      "reason": "Host resolves but did not respond over http or https from the box. Not verified, so not included."
+    }
+  ]
+}

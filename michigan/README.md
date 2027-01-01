@@ -64,3 +64,22 @@ python3 scripts/build-nature-data.py --refresh
 ```
 
 Raw downloads are cached in `../.nature_cache/` (outside the published site), and outputs are written atomically into `data/nature/`.
+
+## Photos, Live Cams & NASA Earth Layers
+
+- **Bundled Wikimedia Commons Photos (`data/photos.json`, `data/photos/*.webp`)** — All 25 curated places plus selected waterfalls, lakes, and scenic points include bundled WebP photos matched strictly by exact feature ID. Each photo displays its required author/license credit linking to the Wikimedia Commons file page.
+- **Link-Only Live Cams (`data/cams.json`)** — 68 verified public webcams across the U.P. toggleable inside the **Explore** panel (off by default). No third-party streams, iframes, or images are embedded; tapping a cam opens a link-only popup with a **Watch live** button. Curated place details and nature popups also list up to 3 nearest cams within 15 miles.
+- **NASA EOSDIS GIBS Earth Layers (`data/gibs-layers.json`)** — Five mutually exclusive satellite layers inside the **Explore** panel (all off by default): True color (daily), Snow cover, Lake surface temperature, Fire detections (WMS), and Night lights (2016 composite). Tiles load directly from `gibs.earthdata.nasa.gov`.
+- **City Weather +12h / +24h Rows** — Tapping any city weather label lazily fetches NWS `points` + `forecastHourly` (`api.weather.gov`) and appends `+12 hours` and `+24 hours` rows (cached 1 hour in `localStorage`, rejecting stale/mismatched periods).
+- **River data notes** — The two adjacent Escanaba River sections are merged into one `MultiLineString` entry (`rv-escanaba-river-1`, `51.9 mi`) without inventing a connector line. The **Menominee River** (MI/WI border) currently includes 9 short U.P.-clipped OpenStreetMap segments totaling ~6.1 mi because no fuller course is present in the bundled local source data.
+
+
+### NASA dates
+
+Daily imagery opens on yesterday UTC. If all tiles fail online, the map tries up to five earlier days, then an older bundled date once if available. Manual choices through today UTC stay selected. Night lights stays on the 2016 composite. No metadata download or release is needed to advance the date.
+
+### Optional bundled fallback check
+
+From the site directory run `python3 -B scripts/check-gibs-dates.py`. The release check fails for missing, future or more than three days old daily fallback dates (UTC). The 2016 night lights composite is static. A passing age check does not guarantee tile availability.
+
+For a refresh, save the EPSG:3857 best WMTS capabilities XML referenced in `data/gibs-layers.json` outside the site. Run `python3 -B scripts/check-gibs-dates.py --capabilities ../.build-cache/WMTSCapabilities.xml` to compare Time defaults by layer ID. Review differences and repeat with `--update` to write all validated defaults together. Keep historical tile test fields unchanged. The browser never downloads capabilities.

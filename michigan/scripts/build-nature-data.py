@@ -959,7 +959,11 @@ out tags center;"""
     river_courses = []
     for name, segs in rv_by_name.items():
         grouped = group_connected_lines([s[0] for s in segs], gap_deg=0.0012)
-        for idx, part in enumerate(grouped):
+        # Preserve the published Escanaba ID and the gap between its two sections.
+        is_escanaba = name == "Escanaba River" and len(grouped) == 2 and grouped[0].distance(grouped[1]) < 0.008
+        if is_escanaba:
+            grouped = [safe_linemerge(grouped)]
+        for idx, part in enumerate(grouped, start=int(is_escanaba)):
             clipped = extract_line_only(part.intersection(up_buf))
             if not clipped or clipped.is_empty:
                 continue
@@ -1313,7 +1317,7 @@ way(r.r)({BBOX})->.w;
             "properties": {
                 "id": f"tr-dnr-{src_type}-{norm_name(tname).replace(' ', '-')}",
                 "type": "trail",
-                "name": tname,
+                "name": dedupe_repeated_name(tname),
                 "routeType": src_type,
                 "lengthMi": round(length_mi, 1),
                 "dnrSource": "Michigan DNR Trails",
@@ -1547,7 +1551,10 @@ relation(id:{rel_id_str})->.r;
             elif p.get("heightFt"): meta = f"~{p['heightFt']} ft"
             elif p.get("areaAcres"): meta = f"{int(p['areaAcres']):,} ac"
             elif p.get("elevationFt"): meta = f"{int(p['elevationFt']):,} ft"
-            search_entries.append([p["id"], name, p["type"], lat, lon, p.get("priority", 3), fname, meta])
+            row = [p["id"], name, p["type"], lat, lon, p.get("priority", 3), fname, meta]
+            if p.get("subtype") == "peak":
+                row.append("peak")
+            search_entries.append(row)
 
     idx_raw = json.dumps(search_entries, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
     idx_tmp = OUT_DIR / "search-index.json.tmp"

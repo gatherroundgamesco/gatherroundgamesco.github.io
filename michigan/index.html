@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self' upmap:; script-src 'self' upmap:; style-src 'self' upmap: 'unsafe-inline'; img-src 'self' upmap: data: blob: https://server.arcgisonline.com https://tilecache.rainviewer.com https://api.rainviewer.com; connect-src 'self' upmap: https://api.open-meteo.com https://api.rainviewer.com https://tilecache.rainviewer.com https://api.weather.gov https://waterservices.usgs.gov https://seagull-api.glos.org https://services.swpc.noaa.gov https://server.arcgisonline.com; font-src 'self' upmap: data:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' upmap:; script-src 'self' upmap:; style-src 'self' upmap: 'unsafe-inline'; img-src 'self' upmap: data: blob: https://server.arcgisonline.com https://tilecache.rainviewer.com https://api.rainviewer.com https://gibs.earthdata.nasa.gov; connect-src 'self' upmap: https://api.open-meteo.com https://api.rainviewer.com https://tilecache.rainviewer.com https://api.weather.gov https://waterservices.usgs.gov https://seagull-api.glos.org https://services.swpc.noaa.gov https://server.arcgisonline.com; font-src 'self' upmap: data:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#070b14" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -106,23 +106,47 @@
         </div>
       </div>
       <div class="explore-grid" id="explore-toggles">
-        <button class="explore-chip" type="button" data-nature="waterfalls" aria-pressed="true"><span class="chip-dot dot-wf"></span>Waterfalls</button>
-        <button class="explore-chip" type="button" data-nature="rivers" aria-pressed="true"><span class="chip-dot dot-rv"></span>River courses</button>
-        <button class="explore-chip" type="button" data-nature="trails" aria-pressed="true"><span class="chip-dot dot-tr"></span>Trails</button>
-        <button class="explore-chip" type="button" data-nature="lakes" aria-pressed="true"><span class="chip-dot dot-lk"></span>Lakes</button>
-        <button class="explore-chip" type="button" data-nature="scenic" aria-pressed="true"><span class="chip-dot dot-sc"></span>Scenic</button>
-        <button class="explore-chip" type="button" data-nature="parks" aria-pressed="false"><span class="chip-dot dot-pk"></span>Parks</button>
-        <button class="explore-chip" type="button" data-nature="beaches" aria-pressed="false"><span class="chip-dot dot-bch"></span>Beaches</button>
-        <button class="explore-chip" type="button" data-nature="lighthouses" aria-pressed="false"><span class="chip-dot dot-lh"></span>Lighthouses</button>
+        <button class="explore-chip" type="button" data-nature="waterfalls" aria-pressed="true"><span class="exp-icon ic-wf"></span>Waterfalls</button>
+        <button class="explore-chip" type="button" data-nature="rivers" aria-pressed="true"><span class="exp-icon ic-rv"></span>River courses</button>
+        <button class="explore-chip" type="button" data-nature="trails" aria-pressed="true"><span class="exp-icon ic-tr"></span>Trails</button>
+        <button class="explore-chip" type="button" data-nature="lakes" aria-pressed="true"><span class="exp-icon ic-lk"></span>Lakes</button>
+        <button class="explore-chip" type="button" data-nature="scenic" aria-pressed="true"><span class="exp-icon ic-sc"></span>Scenic</button>
+        <button class="explore-chip" type="button" data-nature="parks" aria-pressed="false"><span class="exp-icon ic-pk"></span>Parks</button>
+        <button class="explore-chip" type="button" data-nature="beaches" aria-pressed="false"><span class="exp-icon ic-bch"></span>Beaches</button>
+        <button class="explore-chip" type="button" data-nature="lighthouses" aria-pressed="false"><span class="exp-icon ic-lh"></span>Lighthouses</button>
+        <button class="explore-chip" type="button" data-cams="true" aria-pressed="false"><span class="exp-icon ic-cam"></span>Live cams</button>
+      </div>
+      <div class="explore-subhead">NASA Earth</div>
+      <div class="explore-grid" id="gibs-toggles">
+        <button class="explore-chip" type="button" data-gibs="true-color" aria-pressed="false">True color (daily)</button>
+        <button class="explore-chip" type="button" data-gibs="snow-cover" aria-pressed="false">Snow cover</button>
+        <button class="explore-chip" type="button" data-gibs="lake-surface-temp" aria-pressed="false">Lake temp</button>
+        <button class="explore-chip" type="button" data-gibs="fire-detections" aria-pressed="false">Fire detections</button>
+        <button class="explore-chip" type="button" data-gibs="night-lights" aria-pressed="false">Night lights</button>
+      </div>
+      <div id="gibs-date-bar" class="gibs-date-bar hidden">
+        <div class="gibs-date-controls">
+          <button id="gibs-prev-day" class="mini-btn" type="button" aria-label="Previous day">‹</button>
+          <span id="gibs-date-label" class="gibs-date-label"></span>
+          <button id="gibs-next-day" class="mini-btn" type="button" aria-label="Next day">›</button>
+        </div>
+        <div id="gibs-date-note" class="gibs-date-note"></div>
       </div>
       <div id="explore-errors" class="explore-errors hidden"></div>
-      <div class="explore-legend">
+      <div class="explore-legend" id="explore-legend">
         <span class="legend-item"><span class="leg-star">★</span>Must-see</span>
-        <span class="legend-item"><span class="leg-line leg-river"></span>River</span>
-        <span class="legend-item"><span class="leg-line leg-trail"></span>Trail</span>
-        <span class="legend-item"><span class="leg-line leg-drive"></span>Drive</span>
-        <span class="legend-item"><span class="leg-swatch leg-lake"></span>Lake</span>
-        <span class="legend-item"><span class="leg-swatch leg-park"></span>Park</span>
+        <span class="legend-item"><span class="exp-icon ic-wf"></span>Falls</span>
+        <span class="legend-item"><span class="exp-icon ic-rv"></span>River</span>
+        <span class="legend-item"><span class="exp-icon ic-tr"></span>Trail</span>
+        <span class="legend-item"><span class="exp-icon ic-pk"></span>Park</span>
+        <span class="legend-item"><span class="exp-icon ic-lk"></span>Lake</span>
+        <span class="legend-item"><span class="exp-icon ic-sc"></span>Scenic</span>
+        <span class="legend-item"><span class="exp-icon ic-peak"></span>Peak</span>
+        <span class="legend-item"><span class="exp-icon ic-bch"></span>Beach</span>
+        <span class="legend-item"><span class="exp-icon ic-lh"></span>Lighthouse</span>
+        <span class="legend-item"><span class="exp-icon ic-hist"></span>History</span>
+        <span class="legend-item"><span class="exp-icon ic-drv"></span>Drive</span>
+        <span class="legend-item"><span class="exp-icon ic-cam"></span>Live cam</span>
       </div>
     </section>
 
@@ -172,11 +196,11 @@
         <div id="tabs-view" class="tabs-view">
           <div class="tab-bar" role="tablist" aria-label="Live data sections">
             <button class="tab-btn active" type="button" role="tab" id="tab-btn-sky" data-tab="sky" aria-selected="true" aria-controls="panel-sky">Sky</button>
-            <button class="tab-btn" type="button" role="tab" id="tab-btn-water" data-tab="water" aria-selected="false" aria-controls="panel-water">Water</button>
-            <button class="tab-btn" type="button" role="tab" id="tab-btn-alerts" data-tab="alerts" aria-selected="false" aria-controls="panel-alerts">
+            <button class="tab-btn" type="button" role="tab" id="tab-btn-water" data-tab="water" aria-selected="false" tabindex="-1" aria-controls="panel-water">Water</button>
+            <button class="tab-btn" type="button" role="tab" id="tab-btn-alerts" data-tab="alerts" aria-selected="false" tabindex="-1" aria-controls="panel-alerts">
               Alerts <span id="alerts-count-badge" class="tab-badge hidden">0</span>
             </button>
-            <button class="tab-btn" type="button" role="tab" id="tab-btn-places" data-tab="places" aria-selected="false" aria-controls="panel-places">Places</button>
+            <button class="tab-btn" type="button" role="tab" id="tab-btn-places" data-tab="places" aria-selected="false" tabindex="-1" aria-controls="panel-places">Places</button>
           </div>
 
           <section id="panel-sky" class="tab-panel active" role="tabpanel" aria-labelledby="tab-btn-sky">
@@ -193,6 +217,8 @@
 
           <section id="panel-places" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-places" hidden>
             <input id="place-search-input" class="place-search-input" type="search" placeholder="Search places, waterfalls, lakes, trails…" aria-label="Search places and natural features" />
+            <div id="search-status" role="status" aria-atomic="true"></div>
+            <button id="retry-search" class="mini-btn hidden" type="button">Retry full search</button>
             <div class="place-filters" role="group" aria-label="Filter places by category">
               <button class="filter-chip active" type="button" data-cat="all">All</button>
               <button class="filter-chip" type="button" data-cat="Waterfall">Waterfalls</button>
@@ -238,6 +264,8 @@
   <script src="js/places.js"></script>
   <script src="js/daylight.js"></script>
   <script src="js/store.js"></script>
+  <script src="js/icons.js"></script>
+  <script src="js/media.js"></script>
   <script src="js/nature.js"></script>
   <script src="js/layers/aurora.js"></script>
   <script src="js/layers/weather.js"></script>

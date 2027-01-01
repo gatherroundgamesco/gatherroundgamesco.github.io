@@ -27,6 +27,11 @@ window.UP_NATURE = (function () {
   let pointLayer = null;
   let onSelectCuratedCb = null;
   let onRenderCompleteCb = null;
+  let onFilesLoaded;
+  let refreshPopup = null;
+  const activePoints = new Set();
+  let pointFrame;
+  let pointsPending = true;
   let onStatusChangeCb = null;
 
   // In-memory caches only (never stored in localStorage)
@@ -36,7 +41,7 @@ window.UP_NATURE = (function () {
   const layerCache = new Map();       // cacheKey -> L.Layer (reused across pans/zooms!)
   const activePolySet = new Set();    // active keys currently on polyLayer
   const activeLineSet = new Set();    // active keys currently on lineLayer
-  const activePolyMeta = [];          // [{ feat, isLake }] currently visible for click fallback
+  const activePolyMeta = new Map();          // key -> { feat, isLake } currently visible for click fallback
   let searchIndex = null;             // loaded lazily from data/nature/search-index.json
   let searchIndexPromise = null;
   let renderRaf = null;
@@ -158,18 +163,24 @@ window.UP_NATURE = (function () {
     return p;
   }
 
-  async function loadSearchIndex() {
+  let searchFailed = false;
+
+  async function loadSearchIndex(retry = false) {
     if (searchIndex) return searchIndex;
     if (searchIndexPromise) return searchIndexPromise;
+    if (searchFailed && !retry) return null;
+    searchFailed = false;
     searchIndexPromise = fetch('data/nature/search-index.json')
       .then((r) => (r.ok ? r.json() : []))
       .then((arr) => {
-        searchIndex = Array.isArray(arr) ? arr : [];
+        if (!Array.isArray(arr) || !arr.length || !arr.every(Array.isArray)) throw new Error('Invalid search index');
+        searchIndex = arr;
         return searchIndex;
       })
       .catch(() => {
-        searchIndex = [];
-        return searchIndex;
+        searchFailed = true;
+        searchIndexPromise = null;
+        return null;
       });
     return searchIndexPromise;
   }
@@ -218,8 +229,12 @@ window.UP_NATURE = (function () {
     return [...new Set(files)];
   }
 
-  function buildPopupHtml(props) {
+  function buildPopupHtml(props, latlng) {
     const lines = [];
+    if (window.UP_MEDIA && props.id) {
+      const fig = window.UP_MEDIA.photoFigureHtml(props.id, 'popup-photo');
+      if (fig) lines.push(fig);
+    }
     const title = props.name || props.type || 'Feature';
     const typeLabel =
       props.type === 'drive'
@@ -227,11 +242,13 @@ window.UP_NATURE = (function () {
         : props.type === 'river'
         ? 'River Course'
         : props.type === 'scenic'
-        ? (props.mustSee ? '★ Must-See Scenic' : 'Scenic Point')
+        ? (props.mustSee ? 'Must-See Scenic' : 'Scenic Point')
         : String(props.type || '').charAt(0).toUpperCase() + String(props.type || '').slice(1);
+    const iconKey = props.type === 'scenic' && props.subtype === 'peak' ? 'peak' : props.type;
+    const iconHtml = window.UP_ICONS ? `<span class="popup-type-icon">${window.UP_ICONS.svg(iconKey, 13)}</span> ` : '';
 
     lines.push(`<div class="popup-title">${esc(title)}</div>`);
-    lines.push(`<div class="popup-sub">${esc(typeLabel)}</div>`);
+    lines.push(`<div class="popup-sub">${iconHtml}${esc(typeLabel)}</div>`);
 
     if (props.heightFt) lines.push(`<div class="popup-sub">Height: ~${esc(props.heightFt)} ft</div>`);
     if (props.elevationFt) lines.push(`<div class="popup-sub">Elevation: ${esc(Number(props.elevationFt).toLocaleString())} ft</div>`);
@@ -245,6 +262,13 @@ window.UP_NATURE = (function () {
 
     if (Array.isArray(props.accessPoints) && props.accessPoints.length) {
       lines.push(`<div class="popup-sub" style="margin-top:4px;">Nearby mapped access: ${esc(props.accessPoints.join(', '))}</div>`);
+    }
+
+    if (window.UP_MEDIA && latlng) {
+      const lat = Array.isArray(latlng) ? latlng[0] : latlng.lat;
+      const lon = Array.isArray(latlng) ? latlng[1] : latlng.lng;
+      const cams = window.UP_MEDIA.nearbyCamsHtml(lat, lon);
+      if (cams) lines.push(cams);
     }
 
     const links = [];
@@ -268,21 +292,27 @@ window.UP_NATURE = (function () {
       onSelectCuratedCb(props.curatedId, props);
       return;
     }
-    L.popup({ maxWidth: 265 })
+    const pop = L.popup({ maxWidth: 270, className: 'nature-popup' })
       .setLatLng(latlng)
-      .setContent(buildPopupHtml(props))
+      .setContent(buildPopupHtml(props, latlng))
       .openOn(map);
+    if (window.UP_MEDIA) {
+      window.UP_MEDIA.bindPhotoFallbacks(pop.getElement());
+      refreshPopup = () => {
+        pop.setContent(buildPopupHtml(props, latlng));
+        window.UP_MEDIA.bindPhotoFallbacks(pop.getElement());
+      };
+      pop.once('remove', () => { refreshPopup = null; });
+    }
   }
 
   function getPointGlyph(props) {
-    if (props.type === 'scenic' && props.mustSee) return '★';
-    switch (props.type) {
-      case 'waterfall': return '▾';
-      case 'lighthouse': return '✦';
-      case 'beach': return '≈';
-      case 'scenic': return '▲';
-      default: return '•';
+    const iconKey = props.type === 'scenic' && props.subtype === 'peak' ? 'peak' : props.type;
+    const base = window.UP_ICONS ? window.UP_ICONS.svg(iconKey, props.mustSee ? 15 : 14) : '';
+    if (props.type === 'scenic' && props.mustSee) {
+      return `${base}<span class="must-see-badge" aria-hidden="true">★</span>`;
     }
+    return base;
   }
 
   function getOrBuildPolyLayer(key, f, isLake) {
@@ -339,6 +369,35 @@ window.UP_NATURE = (function () {
     });
   }
 
+  function* vectorChanges(polys, lines) {
+    for (const key of activePolySet) {
+      if (polys.has(key)) continue;
+      polyLayer.removeLayer(layerCache.get(key));
+      activePolySet.delete(key);
+      activePolyMeta.delete(key);
+      yield;
+    }
+    for (const key of activeLineSet) {
+      if (lines.has(key)) continue;
+      lineLayer.removeLayer(layerCache.get(key));
+      activeLineSet.delete(key);
+      yield;
+    }
+    for (const [key, item] of polys) {
+      if (activePolySet.has(key)) continue;
+      polyLayer.addLayer(getOrBuildPolyLayer(key, item.feat, item.isLake));
+      activePolySet.add(key);
+      activePolyMeta.set(key, item);
+      yield;
+    }
+    for (const [key, item] of lines) {
+      if (activeLineSet.has(key)) continue;
+      lineLayer.addLayer(getOrBuildLineLayer(key, item.feat, item.kind));
+      activeLineSet.add(key);
+      yield;
+    }
+  }
+
   function render() {
     if (!map || !polyLayer || !lineLayer || !pointLayer) return;
 
@@ -349,7 +408,6 @@ window.UP_NATURE = (function () {
 
     // 1. Cached Parks & Lakes polygons (no rebuild on pan!)
     const nextPolys = new Map();
-    activePolyMeta.length = 0;
 
     const collectPolys = (fname, isLake) => {
       const fc = fileCache.get(fname);
@@ -367,8 +425,7 @@ window.UP_NATURE = (function () {
         }
         if (!bboxIntersects(f._bbox, west, south, east, north)) continue;
         const key = `${isLake ? 'lk' : 'pk'}:${p.id}`;
-        nextPolys.set(key, getOrBuildPolyLayer(key, f, isLake));
-        activePolyMeta.push({ feat: f, isLake });
+        nextPolys.set(key, { feat: f, isLake });
       }
     };
 
@@ -380,7 +437,6 @@ window.UP_NATURE = (function () {
       collectPolys('lakes-overview.geojson', true);
       if (zoom >= 10) visibleRegions(map.getBounds()).forEach((r) => collectPolys(`lakes-${r}.geojson`, true));
     }
-    syncGroup(activePolySet, polyLayer, nextPolys);
 
     // 2. Cached Rivers, Trails, and Scenic Drives
     const nextLines = new Map();
@@ -396,7 +452,7 @@ window.UP_NATURE = (function () {
         }
         if (!bboxIntersects(f._bbox, west, south, east, north)) continue;
         const key = `${kind}:${p.id}`;
-        nextLines.set(key, getOrBuildLineLayer(key, f, kind));
+        nextLines.set(key, { feat: f, kind });
       }
     };
 
@@ -411,10 +467,34 @@ window.UP_NATURE = (function () {
     if (state.scenic) {
       collectLines('scenic-drives.geojson', 'drive');
     }
-    syncGroup(activeLineSet, lineLayer, nextLines);
+    // Delay construction as well as attachment. Each yield leaves the active
+    // sets and click metadata consistent if another viewport takes over.
+    const work = vectorChanges(nextPolys, nextLines);
+    let batches = 0;
+    function drawBatch() {
+      canvasRenderer.batching = true;
+      const deadline = performance.now() + 6;
+      let remaining = 32; // Also bound work with coarse browser clocks.
+      do {
+        if (work.next().done) {
+          canvasRenderer.flushBatch();
+          return;
+        }
+      } while (--remaining && performance.now() < deadline);
+      // Keep progressive drawing for large sets without repainting every slice.
+      if (++batches % 3 === 0) canvasRenderer.flushBatch();
+      vectorFrame = requestAnimationFrame(drawBatch);
+    }
+    drawBatch();
 
     // 3. Point markers avoiding curated places, clusters, weather labels, river gauges, AND buoys
-    pointLayer.clearLayers();
+    cancelAnimationFrame(pointFrame);
+    pointFrame = requestAnimationFrame(() => renderPoints(zoom, west, south, east, north));
+  }
+
+  function renderPoints(zoom, west, south, east, north) {
+    if (map.getZoom() !== zoom) return;
+    const nextPoints = new Map();
     const candidates = [];
     const collectPts = (fname, check) => {
       const fc = fileCache.get(fname);
@@ -442,24 +522,38 @@ window.UP_NATURE = (function () {
     if (state.lighthouses) collectPts('lighthouses.geojson', () => true);
     if (state.beaches) collectPts('beaches.geojson', (p) => (zoom >= 10 ? true : p.priority <= 2));
 
-    candidates.sort((a, b) => (a.props.priority || 3) - (b.props.priority || 3));
+    // Must-see & peak markers take priority over lower-priority markers AND weather labels
+    candidates.sort((a, b) => {
+      const summit = 'sc-node-354001977'; // Mount Arvon
+      if (a.props.id !== b.props.id) {
+        if (a.props.id === summit) return -1;
+        if (b.props.id === summit) return 1;
+      }
+      const aTop = (a.props.mustSee ? 0 : a.props.subtype === 'peak' ? 1 : 2);
+      const bTop = (b.props.mustSee ? 0 : b.props.subtype === 'peak' ? 1 : 2);
+      if (aTop !== bTop) return aTop - bTop;
+      return (a.props.priority || 3) - (b.props.priority || 3);
+    });
 
-    const obstacles = [];
+    const coreObstacles = [];
     document.querySelectorAll('.place-marker, .place-cluster, .river-dot, .buoy-dot').forEach((el) => {
       const r = el.getBoundingClientRect();
       if (r.width > 0 && r.height > 0) {
-        obstacles.push({ left: r.left - 3, top: r.top - 3, right: r.right + 3, bottom: r.bottom + 3 });
+        coreObstacles.push({ left: r.left - 2, top: r.top - 2, right: r.right + 2, bottom: r.bottom + 2 });
       }
     });
+    const weatherObstacles = [];
     document.querySelectorAll('.weather-pin').forEach((el) => {
       if (el.style.display === 'none') return;
       const r = el.getBoundingClientRect();
       if (r.width > 0 && r.height > 0) {
-        obstacles.push({ left: r.left - 2, top: r.top - 2, right: r.right + 2, bottom: r.bottom + 2 });
+        weatherObstacles.push({ left: r.left - 2, top: r.top - 2, right: r.right + 2, bottom: r.bottom + 2 });
       }
     });
 
     const mapRect = map.getContainer().getBoundingClientRect();
+    const priorityOffsets = [[0, 0], [12, 0], [-12, 0], [0, -12], [0, 12],
+      [24, 0], [-24, 0], [0, -24], [0, 24], [20, 20], [-20, 20], [20, -20], [-20, -20]];
     let count = 0;
 
     for (let i = 0; i < candidates.length && count < MAX_POINTS_ON_SCREEN; i++) {
@@ -467,34 +561,45 @@ window.UP_NATURE = (function () {
       const pt = map.latLngToContainerPoint([lat, lon]);
       const sx = mapRect.left + pt.x;
       const sy = mapRect.top + pt.y;
-      const size = props.mustSee ? 20 : 16;
+      const isPeakOrStar = !!(props.mustSee || props.subtype === 'peak');
+      const size = props.mustSee ? 24 : 22;
       const half = size / 2;
-      const box = { left: sx - half, right: sx + half, top: sy - half, bottom: sy + half };
-
-      let blocked = false;
-      for (let oi = 0; oi < obstacles.length; oi++) {
-        const o = obstacles[oi];
-        if (!(box.right < o.left || box.left > o.right || box.bottom < o.top || box.top > o.bottom)) {
-          blocked = true;
-          break;
-        }
+      // Try short offsets for priority icons near a place or gauge. Popups retain exact coordinates.
+      const obstacles = isPeakOrStar ? coreObstacles : coreObstacles.concat(weatherObstacles);
+      const offsets = isPeakOrStar ? priorityOffsets : [[0, 0]];
+      let box, position;
+      for (const [dx, dy] of offsets) {
+        const x = sx + dx, y = sy + dy;
+        box = { left: x - half, right: x + half, top: y - half, bottom: y + half };
+        if (obstacles.some(o => box.right >= o.left && box.left <= o.right &&
+                                box.bottom >= o.top && box.top <= o.bottom)) continue;
+        position = dx || dy ? map.containerPointToLatLng([pt.x + dx, pt.y + dy]) : [lat, lon];
+        break;
       }
-      if (blocked) continue;
-      obstacles.push({ left: box.left - 2, right: box.right + 2, top: box.top - 2, bottom: box.bottom + 2 });
+      if (!position) continue;
+      coreObstacles.push({ left: box.left - 2, right: box.right + 2, top: box.top - 2, bottom: box.bottom + 2 });
 
-      const cls = props.mustSee ? 'nat-star' : `nat-${props.type}`;
-      const icon = L.divIcon({
-        className: 'nat-icon-wrap',
-        html: `<div class="nat-marker ${cls}" style="width:${size}px;height:${size}px;" title="${esc(props.name)}">${getPointGlyph(props)}</div>`,
-        iconSize: [size, size],
-        iconAnchor: [half, half]
-      });
-      const m = L.marker([lat, lon], { icon, zIndexOffset: props.mustSee ? 210 : 130 });
-      m.on('click', () => openFeature(props, [lat, lon]));
-      m.addTo(pointLayer);
+      const key = 'point:' + props.id;
+      if (!layerCache.has(key)) {
+        const cls = props.mustSee ? 'nat-star' : (props.subtype === 'peak' ? 'nat-peak' : `nat-${props.type}`);
+        const icon = L.divIcon({
+          className: 'nat-icon-wrap',
+          html: `<div class="nat-marker ${cls}" style="width:${size}px;height:${size}px;" title="${esc(props.name)}" aria-label="${esc(props.name)}">${getPointGlyph(props)}</div>`,
+          iconSize: [size, size],
+          iconAnchor: [half, half]
+        });
+        const m = L.marker([lat, lon], { icon, zIndexOffset: props.mustSee ? 220 : props.subtype === 'peak' ? 200 : 130 });
+        m.on('click', () => openFeature(props, [lat, lon]));
+        layerCache.set(key, m);
+      }
+      const marker = layerCache.get(key);
+      if (!marker.getLatLng().equals(position)) marker.setLatLng(position);
+      nextPoints.set(key, marker);
       count++;
     }
 
+    syncGroup(activePoints, pointLayer, nextPoints);
+    pointsPending = false;
     if (typeof onRenderCompleteCb === 'function') onRenderCompleteCb();
   }
 
@@ -503,7 +608,7 @@ window.UP_NATURE = (function () {
    * (smallest visible lake first, otherwise smallest visible park) without adding extra dots!
    */
   function handleFallbackMapClick(e) {
-    if (!map || !activePolyMeta.length) return;
+    if (!map || !activePolyMeta.size) return;
     const lat = e.latlng.lat;
     const lon = e.latlng.lng;
 
@@ -512,8 +617,7 @@ window.UP_NATURE = (function () {
     let bestPark = null;
     let bestParkArea = Infinity;
 
-    for (let i = 0; i < activePolyMeta.length; i++) {
-      const { feat, isLake } = activePolyMeta[i];
+    for (const { feat, isLake } of activePolyMeta.values()) {
       const bb = feat._bbox;
       if (!bb || lat < bb[0] || lat > bb[2] || lon < bb[1] || lon > bb[3]) continue;
       if (!pointInPolygonGeom(lon, lat, feat.geometry)) continue;
@@ -533,18 +637,34 @@ window.UP_NATURE = (function () {
     }
   }
 
+  let vectorFrame;
+  let generation = 0;
+  let moving = false;
+
+  function cancelRender() {
+    cancelAnimationFrame(renderRaf);
+    cancelAnimationFrame(vectorFrame);
+    if (canvasRenderer) canvasRenderer.flushBatch();
+    cancelAnimationFrame(pointFrame);
+  }
+
   function scheduleRender() {
-    if (renderRaf) cancelAnimationFrame(renderRaf);
+    if (moving) return;
+    cancelRender();
     renderRaf = requestAnimationFrame(render);
   }
 
   async function ensureLoadedAndRender() {
+    const current = ++generation;
+    cancelRender();
+    pointsPending = true;
     const files = requiredFiles();
     const toLoad = files.filter((f) => !fileCache.has(f));
     if (toLoad.length) {
       await Promise.allSettled(toLoad.map(fetchLocalJson));
+      if (onFilesLoaded && toLoad.some((f) => fileCache.has(f))) onFilesLoaded();
     }
-    scheduleRender();
+    if (current === generation) scheduleRender();
   }
 
   function init(leafletMap, callbacks) {
@@ -552,18 +672,43 @@ window.UP_NATURE = (function () {
     if (callbacks) {
       onSelectCuratedCb = callbacks.onSelectCurated;
       onRenderCompleteCb = callbacks.onRenderComplete;
+      onFilesLoaded = callbacks.onFilesLoaded;
       onStatusChangeCb = callbacks.onStatusChange;
     }
 
     const naturePane = map.createPane('naturePane');
     naturePane.style.zIndex = '215';
 
-    canvasRenderer = L.canvas({ pane: 'naturePane', padding: 0.25, tolerance: 5 });
+    // Leaflet 1.9 Canvas normally schedules a paint for every frame of changes.
+    // Accumulate the same dirty bounds and let Leaflet perform the actual paint.
+    const NatureCanvas = L.Canvas.extend({
+      _requestRedraw(layer) {
+        if (!this.batching) return L.Canvas.prototype._requestRedraw.call(this, layer);
+        this._extendRedrawBounds(layer);
+        this.pendingLayer = layer;
+      },
+      flushBatch() {
+        this.batching = false;
+        if (this.pendingLayer) {
+          this._requestRedraw(this.pendingLayer);
+          this.pendingLayer = null;
+        }
+      }
+    });
+    canvasRenderer = new NatureCanvas({ pane: 'naturePane', padding: 0.25, tolerance: 5 });
     polyLayer = L.layerGroup().addTo(map);
     lineLayer = L.layerGroup().addTo(map);
     pointLayer = L.layerGroup().addTo(map);
 
-    map.on('moveend zoomend', ensureLoadedAndRender);
+    map.on('movestart zoomstart', () => {
+      moving = true;
+      generation++;
+      cancelRender();
+    });
+    map.on('moveend', () => {
+      moving = false;
+      ensureLoadedAndRender();
+    });
     map.on('click', handleFallbackMapClick);
 
     ensureLoadedAndRender();
@@ -604,27 +749,74 @@ window.UP_NATURE = (function () {
     if (lyrName && !state[lyrName]) {
       toggleLayer(lyrName, true, false);
     }
-    const fc = await fetchLocalJson(entry.file);
+    const idAlias = { 'rv-escanaba-river-0': 'rv-escanaba-river-1' };
+    const targetId = idAlias[entry.id] || entry.id;
+    const targetFile = entry.id === 'rv-escanaba-river-0' ? 'rivers-overview.geojson' : entry.file;
+    const fc = await fetchLocalJson(targetFile);
     scheduleRender();
     if (fc && Array.isArray(fc.features)) {
-      const feat = fc.features.find((f) => f.properties && f.properties.id === entry.id);
+      const feat = fc.features.find((f) => f.properties && f.properties.id === targetId);
       if (feat) {
         openFeature(feat.properties, [entry.lat, entry.lon]);
         return;
       }
     }
-    openFeature({ id: entry.id, name: entry.name, type: entry.type }, [entry.lat, entry.lon]);
+    openFeature({ id: targetId, name: entry.name, type: entry.type, subtype: entry.subtype }, [entry.lat, entry.lon]);
+  }
+
+  function searchLoadedOnly(query, typeFilter) {
+    const q = String(query || '').trim().toLowerCase();
+    const out = [];
+    const seen = new Set();
+    fileCache.forEach((fc, fname) => {
+      if (!fc || !Array.isArray(fc.features)) return;
+      for (let i = 0; i < fc.features.length; i++) {
+        const f = fc.features[i];
+        const p = f.properties || {};
+        if (!p.id || !p.name || p.curatedId || seen.has(p.id)) continue;
+        const type = p.type;
+        if (typeFilter && typeFilter !== 'all') {
+          if (typeFilter === 'scenic' && type !== 'scenic' && type !== 'drive') continue;
+          if (typeFilter !== 'scenic' && type !== typeFilter) continue;
+        }
+        if (q && !String(p.name).toLowerCase().includes(q)) continue;
+        seen.add(p.id);
+        let lat = 0, lon = 0;
+        if (f.geometry && f.geometry.type === 'Point') {
+          lon = f.geometry.coordinates[0];
+          lat = f.geometry.coordinates[1];
+        } else if (f._bbox) {
+          lat = (f._bbox[0] + f._bbox[2]) / 2;
+          lon = (f._bbox[1] + f._bbox[3]) / 2;
+        } else continue;
+        const meta = p.lengthMi ? `${p.lengthMi} mi` : p.areaAcres ? `${Number(p.areaAcres).toLocaleString()} ac` : '';
+        out.push({
+          id: p.id,
+          name: p.name,
+          type,
+          subtype: p.subtype || '',
+          lat,
+          lon,
+          priority: p.priority || 3,
+          file: fname,
+          meta
+        });
+      }
+    });
+    out.sort((a, b) => (a.priority || 3) - (b.priority || 3) || a.name.localeCompare(b.name));
+    return out;
   }
 
   async function searchAll(query, typeFilter) {
     const idx = await loadSearchIndex();
+    if (!idx) return searchLoadedOnly(query, typeFilter);
     const q = String(query || '').trim().toLowerCase();
     const exact = [];
     const prefix = [];
     const contains = [];
 
     for (let i = 0; i < idx.length; i++) {
-      const row = idx[i]; // [id, name, type, lat, lon, priority, file, meta]
+      const row = idx[i]; // [id, name, type, lat, lon, priority, file, meta, subtype?]
       const type = row[2];
       if (typeFilter && typeFilter !== 'all') {
         if (typeFilter === 'scenic' && type !== 'scenic' && type !== 'drive') continue;
@@ -641,7 +833,8 @@ window.UP_NATURE = (function () {
         lon: row[4],
         priority: row[5],
         file: row[6],
-        meta: row[7]
+        meta: row[7],
+        subtype: row[8] || ''
       };
       if (!q || nl === q) exact.push(item);
       else if (nl.startsWith(q)) prefix.push(item);
@@ -660,10 +853,16 @@ window.UP_NATURE = (function () {
     toggleLayer,
     setAll,
     getState: () => ({ ...state }),
+    pointsPending: () => pointsPending,
     getErrors: () => Array.from(fileErrors.entries()),
+    searchIndexFailed: () => searchFailed,
+    isSearchIndexLoaded: () => Array.isArray(searchIndex) && searchIndex.length > 0,
+    loadSearchIndex,
+    searchLoadedOnly,
     searchAll,
     openSearchResult,
     openFeature,
+    refreshPopup: () => { if (refreshPopup) refreshPopup(); },
     ensureLoadedAndRender,
     relayout: () => scheduleRender()
   };

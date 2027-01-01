@@ -1,0 +1,71 @@
+/* UP Live Map — Custom Inline SVG Icons (Neon Line Style, Zero Emoji/CDNs) */
+window.UP_ICONS = (function () {
+  const SVGS = {
+    // Water falling over a rock ledge
+    waterfall:
+      '<path d="M3 6h9v12"/><path d="M12 6c2.5 0 4 1.8 4 4v8"/><path d="M12 9.5c1.5 0 2.5 1 2.5 2.5v6"/><path d="M9 19c1.5-1 3.5-1 5 0s3.5 1 5 0"/><path d="M3 10h6"/>',
+    // Wavy flowing river lines
+    river:
+      '<path d="M3 8c2.2-2 4.4-2 6.6 0s4.4 2 6.6 0 3.2-2 4.8-1"/><path d="M3 13c2.2-2 4.4-2 6.6 0s4.4 2 6.6 0 3.2-2 4.8-1"/><path d="M3 18c2.2-2 4.4-2 6.6 0s4.4 2 6.6 0 3.2-2 4.8-1"/>',
+    // Mountain peak
+    peak:
+      '<path d="M3 19L9.5 6l4 7.5L16 10l5 9H3z"/><path d="M7.6 10l1.9 1.6L11.5 10"/>',
+    // Lake shoreline with small waves
+    lake:
+      '<path d="M4 13c0-4 3.6-7 8-7s8 3 8 7c0 2.8-3 5-8 5s-8-2.2-8-5z"/><path d="M8 13.2c1-.8 2-.8 3 0s2 .8 3 0 2-.8 2 0"/>',
+    // Pine tree (park / forest)
+    park:
+      '<path d="M12 3L6.5 10.5h3L5.5 16h13l-4-5.5h3L12 3z"/><path d="M12 16v5"/>',
+    // Beach umbrella on sand / shore
+    beach:
+      '<path d="M4 12a8 8 0 0 1 16 0H4z"/><path d="M12 12v7"/><path d="M3 19c2.5-1.2 5.5-1.2 8 0s5.5 1.2 10 0"/>',
+    // Lighthouse tower with light beam
+    lighthouse:
+      '<path d="M9 21l1.2-11h3.6L15 21"/><path d="M9.5 10h5"/><path d="M10.2 10V7.5L12 5l1.8 2.5V10"/><path d="M17.5 6.5l3-1"/><path d="M17.5 9l3 1"/><path d="M6.5 6.5l-3-1"/><path d="M6 21h12"/>',
+    // Hiker / trail marker
+    trail:
+      '<circle cx="13" cy="5" r="2"/><path d="M9 21l2.5-6 3 2 1 4"/><path d="M10.5 15l1.5-5-3-1-2 3"/><path d="M12 10l4 2 2-1.5"/>',
+    // Scenic viewpoint / binoculars
+    scenic:
+      '<circle cx="7" cy="14" r="3.5"/><circle cx="17" cy="14" r="3.5"/><path d="M10.5 13h3"/><path d="M5 11l1.5-4h3L10 10"/><path d="M19 11l-1.5-4h-3L14 10"/>',
+    // Scenic road
+    drive:
+      '<path d="M6 20L10 4"/><path d="M18 20L14 4"/><path d="M12 7v2"/><path d="M12 12v2"/><path d="M12 17v2"/>',
+    // Mining / history pickaxe
+    history:
+      '<path d="M5 19L15 9"/><path d="M9 5c3.5 0 7 2 9 6"/><path d="M11 7l5 5"/>',
+    // Live camera
+    cam:
+      '<rect x="3" y="7" width="13" height="10" rx="2"/><path d="M16 10.5l5-2.5v8l-5-2.5z"/><circle cx="9.5" cy="12" r="2"/>',
+    // Must-see star
+    star:
+      '<polygon points="12 3 14.8 8.7 21 9.6 16.5 14 17.6 20.2 12 17.2 6.4 20.2 7.5 14 3 9.6 9.2 8.7 12 3"/>'
+  };
+
+  function resolveKey(type) {
+    const t = String(type || '').toLowerCase();
+    if (t === 'overlook' || t === 'viewpoint' || t === 'arch' || t === 'rock' || t === 'sand' || t === 'cliff') return 'scenic';
+    if (t === 'peak' || t === 'mountain') return 'peak';
+    if (t === 'river' || t === 'rivers') return 'river';
+    if (t === 'lake' || t === 'lakes') return 'lake';
+    if (t === 'park' || t === 'parks' || t === 'forest') return 'park';
+    if (t === 'waterfall' || t === 'waterfalls') return 'waterfall';
+    if (t === 'beach' || t === 'beaches') return 'beach';
+    if (t === 'lighthouse' || t === 'lighthouses') return 'lighthouse';
+    if (t === 'trail' || t === 'trails') return 'trail';
+    if (t === 'drive' || t === 'scenic drive') return 'drive';
+    if (t === 'history') return 'history';
+    if (t === 'cam' || t === 'camera' || t === 'cams') return 'cam';
+    if (t === 'star' || t === 'mustsee') return 'star';
+    return 'scenic';
+  }
+
+  function svg(type, size) {
+    const px = size || 16;
+    const key = resolveKey(type);
+    const body = SVGS[key] || SVGS.scenic;
+    return `<svg viewBox="0 0 24 24" width="${px}" height="${px}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
+  }
+
+  return { svg, resolveKey };
+})();

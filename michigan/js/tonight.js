@@ -1,8 +1,25 @@
-/* UP Live Map — "Tonight in the U.P." Priority Picker */
+/* UP Live Map — "Tonight in the U.P." Priority Picker
+ * Priority order:
+ *   1. Severe or Extreme NWS alert (ALWAYS ahead of aurora)
+ *   2. Aurora chance (dark AND Kp >= 5 OR OVATION >= 10% over U.P.)
+ *   3. Lake Superior wave readout with real thresholds (<1 ft calm, 1–3 ft moderate, >3 ft rough)
+ *   4. Sunset or sunrise window at a scenic spot
+ *   5. Featured evergreen place
+ */
 window.UP_TONIGHT = (function () {
   function getSeasonalTip(now) {
     const month = (now || new Date()).getMonth();
     return window.UP_CONFIG.seasonalTips[month] || window.UP_CONFIG.seasonalTips[0];
+  }
+
+  function classifyWaves(waveFt) {
+    if (waveFt < 1.0) {
+      return { badge: 'Calm Water', label: 'Calm water', badgeClass: 'badge-water' };
+    }
+    if (waveFt <= 3.0) {
+      return { badge: 'Moderate Waves', label: 'Moderate waves', badgeClass: 'badge-water' };
+    }
+    return { badge: 'Rough Water', label: 'Rough water', badgeClass: 'badge-alert' };
   }
 
   function pick(context) {
@@ -10,23 +27,7 @@ window.UP_TONIGHT = (function () {
     const now = new Date();
     const tip = getSeasonalTip(now);
 
-    // 1. Aurora chance: dark AND Kp >= 5 OR OVATION >= 10% over the U.P.
-    if (aurora && aurora.isDark && ((aurora.kp != null && aurora.kp >= 5) || (aurora.upMaxProb >= 10))) {
-      const spot = places.find((p) => p.id === 'copper-harbor') || places[0];
-      return {
-        badge: 'Aurora Watch',
-        badgeClass: 'badge-aurora',
-        title: `Aurora potential over the U.P. (Kp ${aurora.kp != null ? aurora.kp.toFixed(1) : '—'})`,
-        desc: `NOAA OVATION shows up to ${Math.round(aurora.upMaxProb || 0)}% aurora probability near Lake Superior tonight. Look north away from town lights with an unobstructed horizon.`,
-        tip,
-        lat: spot.lat,
-        lon: spot.lon,
-        zoom: 10,
-        placeId: spot.id
-      };
-    }
-
-    // 2. Severe or Extreme NWS alert
+    // 1. Severe or Extreme NWS alert ALWAYS outranks aurora
     const severeAlert = (alerts && alerts.alerts || []).find((a) => {
       const s = String(a.severity || '').toLowerCase();
       return s === 'extreme' || s === 'severe';
@@ -45,19 +46,37 @@ window.UP_TONIGHT = (function () {
       };
     }
 
-    // 3. Calmest stretch of Lake Superior (only FRESH live buoy wave heights <= 6 hours old)
+    // 2. Aurora chance: dark AND Kp >= 5 OR OVATION >= 10% over the U.P.
+    if (aurora && aurora.isDark && ((aurora.kp != null && aurora.kp >= 5) || (aurora.upMaxProb >= 10))) {
+      const spot = places.find((p) => p.id === 'copper-harbor') || places[0];
+      return {
+        badge: 'Aurora Watch',
+        badgeClass: 'badge-aurora',
+        title: `Aurora potential over the U.P. (Kp ${aurora.kp != null ? aurora.kp.toFixed(1) : '—'})`,
+        desc: `NOAA OVATION shows up to ${Math.round(aurora.upMaxProb || 0)}% aurora probability near Lake Superior tonight. Look north away from town lights with an unobstructed horizon.`,
+        tip,
+        lat: spot.lat,
+        lon: spot.lon,
+        zoom: 10,
+        placeId: spot.id
+      };
+    }
+
+    // 3. Lake Superior wave readout using real thresholds (<1 ft calm, 1–3 ft moderate, >3 ft rough)
     const activeWaves = (buoys && buoys.buoys || []).filter((b) => b.fresh && b.waveFt != null);
     if (activeWaves.length) {
       activeWaves.sort((a, b) => a.waveFt - b.waveFt);
-      const calm = activeWaves[0];
+      const best = activeWaves[0];
+      const cls = classifyWaves(best.waveFt);
+      const height = best.waveFt < 1 ? Math.trunc(best.waveFt * 10) / 10 : best.waveFt;
       return {
-        badge: 'Calm Water',
-        badgeClass: 'badge-water',
-        title: `Calm water near ${calm.name}`,
-        desc: `Latest buoy reports ${calm.waveFt.toFixed(1)} ft waves${calm.waterTempF != null ? ` and ${Math.round(calm.waterTempF)}°F water` : ''}.`,
+        badge: cls.badge,
+        badgeClass: cls.badgeClass,
+        title: `${cls.label} near ${best.name}`,
+        desc: `Latest buoy reports ${height.toFixed(1)} ft waves${best.waterTempF != null ? ` and ${Math.round(best.waterTempF)}°F water` : ''}.`,
         tip,
-        lat: calm.lat,
-        lon: calm.lon,
+        lat: best.lat,
+        lon: best.lon,
         zoom: 10,
         placeId: null
       };
@@ -98,7 +117,7 @@ window.UP_TONIGHT = (function () {
       }
     }
 
-    // 5. Featured evergreen place (rotates cleanly each day of the year)
+    // 5. Featured evergreen place
     const dayIndex = Math.floor(Date.now() / 86400000) % places.length;
     const featured = places[dayIndex];
     return {
@@ -114,5 +133,5 @@ window.UP_TONIGHT = (function () {
     };
   }
 
-  return { pick, getSeasonalTip };
+  return { pick, classifyWaves, getSeasonalTip };
 })();

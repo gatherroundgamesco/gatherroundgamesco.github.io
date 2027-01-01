@@ -83,14 +83,14 @@ window.UP_LAYERS.weather = (function () {
 
   function getObstacleRects() {
     const rects = [];
-    // Protect place markers, cluster badges, active buoys, AND river dots
-    document.querySelectorAll('.place-marker, .place-cluster, .buoy-dot, .river-dot').forEach((el) => {
+    // Protect place markers, cluster badges, must-see peaks/stars, peaks, active buoys, AND river dots
+    document.querySelectorAll('.place-marker, .place-cluster, .nat-star, .nat-peak, .must-see-badge, .buoy-dot, .river-dot').forEach((el) => {
       const r = el.getBoundingClientRect();
       if (r.width > 0 && r.height > 0) {
         rects.push({ left: r.left, top: r.top, right: r.right, bottom: r.bottom });
       }
     });
-    const selectors = ['.top-hud', '#radar-bar:not(.hidden)', '.leaflet-top.leaflet-right', '.leaflet-bottom.leaflet-right'];
+    const selectors = ['.top-hud', '#radar-bar:not(.hidden)', '#gibs-floating-bar:not(.hidden)', '.leaflet-top.leaflet-right', '.leaflet-bottom.leaflet-right'];
     selectors.forEach((sel) => {
       const el = document.querySelector(sel);
       if (!el) return;
@@ -168,6 +168,7 @@ window.UP_LAYERS.weather = (function () {
       const pin = document.querySelector(`.weather-pin[data-spot-id="${spot.id}"]`);
       if (!pin) return;
 
+      pin.classList.toggle('compact', compact);
       const pt = map.latLngToContainerPoint([spot.lat, spot.lon]);
       const ax = mapRect.left + pt.x;
       const ay = mapRect.top + pt.y;
@@ -248,6 +249,122 @@ window.UP_LAYERS.weather = (function () {
     });
   }
 
+  function readNwsCache(key) {
+    try {
+      const raw = localStorage.getItem('up-live-map:nws-hr:' + key);
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function writeNwsCache(key, value) {
+    try {
+      localStorage.setItem('up-live-map:nws-hr:' + key, JSON.stringify(value));
+    } catch {
+      // Ignore quota errors
+    }
+  }
+
+  function pickClosestPeriod(periods, targetMs) {
+    if (!Array.isArray(periods) || !periods.length) return null;
+    let best = null;
+    let bestDiff = Infinity;
+    for (let i = 0; i < periods.length; i++) {
+      const p = periods[i];
+      if (!p || typeof p.temperature !== 'number' || !Number.isFinite(p.temperature)) continue;
+      const t = Date.parse(p.startTime);
+      if (!Number.isFinite(t)) continue;
+      const diff = Math.abs(t - targetMs);
+      if (diff < bestDiff) {
+        bestDiff = diff;
+        best = p;
+      }
+    }
+    // Reject stale or mismatched forecast periods (> 2h away from target)
+    if (!best || bestDiff > 2 * 3600000) return null;
+    const pop = best.probabilityOfPrecipitation && best.probabilityOfPrecipitation.value != null
+      ? `${Math.round(best.probabilityOfPrecipitation.value)}%`
+      : '–%';
+    return { temp: Math.round(best.temperature), pop, start: Date.parse(best.startTime) };
+  }
+
+  async function fetchNws1224(spot) {
+    const cacheKey = spot.id;
+    const cachedHr = readNwsCache('fc:' + cacheKey);
+    const now = Date.now();
+    const near = (period, hours) => period && Number.isFinite(period.temp) &&
+      Math.abs(period.start - (now + hours * 3600000)) <= 2 * 3600000;
+    if (cachedHr && cachedHr.savedAt <= now && now - cachedHr.savedAt < 3600000 &&
+        near(cachedHr.current, 0) && near(cachedHr.p12, 12) && near(cachedHr.p24, 24)) {
+      return { p12: cachedHr.p12, p24: cachedHr.p24 };
+    }
+
+    try {
+      // 1. Cached gridpoint lookup
+      let hourlyUrl = readNwsCache('pt:' + cacheKey);
+      let r2;
+      for (let attempt = 0; attempt < 2; attempt++) {
+        if (!hourlyUrl) {
+          const latR = spot.lat.toFixed(4);
+          const lonR = spot.lon.toFixed(4);
+          const c1 = new AbortController();
+          const t1 = setTimeout(() => c1.abort(), 7000);
+          const r1 = await fetch(`https://api.weather.gov/points/${latR},${lonR}`, { signal: c1.signal });
+          clearTimeout(t1);
+          if (!r1.ok) return null;
+          const j1 = await r1.json();
+          hourlyUrl = j1 && j1.properties && j1.properties.forecastHourly;
+          if (!hourlyUrl) return null;
+          writeNwsCache('pt:' + cacheKey, hourlyUrl);
+        }
+
+        // 2. Fetch hourly forecast (no custom User-Agent header allowed in browsers)
+        const c2 = new AbortController();
+        const t2 = setTimeout(() => c2.abort(), 7000);
+        r2 = await fetch(hourlyUrl, { signal: c2.signal });
+        clearTimeout(t2);
+        if (r2.status !== 404 && r2.status !== 410) break;
+        try {
+          localStorage.removeItem('up-live-map:nws-hr:pt:' + cacheKey);
+        } catch {
+          // Still retry in memory when storage is unavailable.
+        }
+        hourlyUrl = null;
+      }
+      if (!r2.ok) return null;
+      const j2 = await r2.json();
+      const periods = (j2 && j2.properties && j2.properties.periods) || [];
+      const current = pickClosestPeriod(periods, now);
+      const p12 = pickClosestPeriod(periods, now + 12 * 3600000);
+      const p24 = pickClosestPeriod(periods, now + 24 * 3600000);
+      if (!current || !p12 || !p24) return null;
+      writeNwsCache('fc:' + cacheKey, { savedAt: now, current, p12, p24 });
+      return { p12, p24 };
+    } catch {
+      return null;
+    }
+  }
+
+  function buildPopupContent(s, extra) {
+    const esc = window.UP_STORE.escapeHtml;
+    const tzLabel = s.tz === 'America/Menominee' ? 'CT' : 'ET';
+    const rows = (s.next3 || []).map((h) => `${esc(h.label)} ${tzLabel}: ${Math.round(h.temp)}° · ${h.precip}%`);
+    if (extra && extra.p12) {
+      rows.push(`+12 hours ${tzLabel}: ${extra.p12.temp}° · ${esc(extra.p12.pop)}`);
+    }
+    if (extra && extra.p24) {
+      rows.push(`+24 hours ${tzLabel}: ${extra.p24.temp}° · ${esc(extra.p24.pop)}`);
+    }
+    const nextHtml = rows.join('<br>');
+    return `
+      <div class="popup-title">${esc(s.name)} — ${Math.round(s.temp)}°F</div>
+      <div class="popup-sub">${esc(s.condition)} · Feels ${Math.round(s.feelsLike)}°F</div>
+      <div class="popup-sub">Wind ${Math.round(s.wind)} mph · Cloud ${s.cloud}%</div>
+      ${nextHtml ? `<div class="popup-sub" style="margin-top:6px;border-top:1px solid rgba(148,163,184,.2);padding-top:4px;">${nextHtml}</div>` : ''}
+    `;
+  }
+
   function renderMarkers() {
     if (!layerGroup || !map) return;
     layerGroup.clearLayers();
@@ -262,29 +379,38 @@ window.UP_LAYERS.weather = (function () {
       const label = `${Math.round(s.temp)}° ${zoom >= 9 ? s.name : s.shortName}`;
       const icon = L.divIcon({
         className: 'weather-icon-wrap',
-        html: `<div class="weather-pin ${compact ? 'compact' : ''}" data-spot-id="${esc(s.id)}" title="${esc(s.name)}: ${Math.round(s.temp)}°F">${esc(label)}</div>`,
+        html: `<div style="display:none" class="weather-pin ${compact ? 'compact' : ''}" data-spot-id="${esc(s.id)}" title="${esc(s.name)}: ${Math.round(s.temp)}°F">${esc(label)}</div>`,
         iconSize: [0, 0],
         iconAnchor: [0, 0]
       });
       const marker = L.marker([s.lat, s.lon], { icon, zIndexOffset: 420 });
-      const tzLabel = s.tz === 'America/Menominee' ? 'CT' : 'ET';
-      const nextHtml = (s.next3 || [])
-        .map((h) => `${esc(h.label)} ${tzLabel}: ${Math.round(h.temp)}° · ${h.precip}%`)
-        .join('<br>');
-      marker.bindPopup(`
-        <div class="popup-title">${esc(s.name)} — ${Math.round(s.temp)}°F</div>
-        <div class="popup-sub">${esc(s.condition)} · Feels ${Math.round(s.feelsLike)}°F</div>
-        <div class="popup-sub">Wind ${Math.round(s.wind)} mph · Cloud ${s.cloud}%</div>
-        ${nextHtml ? `<div class="popup-sub" style="margin-top:6px;border-top:1px solid rgba(148,163,184,.2);padding-top:4px;">${nextHtml}</div>` : ''}
-      `);
+      const original = buildPopupContent(s);
+      marker.bindPopup(original);
+      let request = 0;
+      marker.on('popupopen', async () => {
+        const seq = ++request;
+        marker.setPopupContent(original);
+        const nws = await fetchNws1224(s);
+        if (seq === request && nws && marker.isPopupOpen()) {
+          marker.setPopupContent(buildPopupContent(s, nws));
+        }
+      });
       marker.addTo(layerGroup);
     });
 
-    requestAnimationFrame(layoutLabels);
+    relayout();
   }
 
+  let layoutFrame;
   function relayout() {
-    requestAnimationFrame(layoutLabels);
+    if (layoutFrame) return;
+    layoutFrame = requestAnimationFrame(() => {
+      layoutFrame = null;
+      // Nature requests a fresh layout once its priority markers are in the DOM.
+      if (window.UP_NATURE && window.UP_NATURE.pointsPending()) return;
+      layoutLabels();
+      if (window.UP_MEDIA) window.UP_MEDIA.relayoutCams();
+    });
   }
 
   function init(leafletMap) {

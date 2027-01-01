@@ -11,7 +11,7 @@
   },
   "counts": {
     "waterfalls": 105,
-    "rivers": 402,
+    "rivers": 401,
     "trails": 1366,
     "lakes": 2151,
     "parks": 589,
@@ -26,14 +26,14 @@
     "beaches.geojson": 46469,
     "scenic-points.geojson": 90551,
     "scenic-drives.geojson": 34877,
-    "rivers-overview.geojson": 50939,
+    "rivers-overview.geojson": 51716,
     "rivers-west.geojson": 103105,
-    "rivers-central.geojson": 80941,
+    "rivers-central.geojson": 79917,
     "rivers-east.geojson": 55126,
     "trails-overview.geojson": 88086,
     "trails-west.geojson": 225434,
     "trails-central.geojson": 360500,
-    "trails-east.geojson": 126207,
+    "trails-east.geojson": 126151,
     "lakes-overview.geojson": 182949,
     "lakes-west.geojson": 346692,
     "lakes-central.geojson": 471074,
@@ -42,7 +42,7 @@
     "parks-west.geojson": 74709,
     "parks-central.geojson": 137070,
     "parks-east.geojson": 67464,
-    "search-index.json": 491844
+    "search-index.json": 492336
   },
-  "totalBytes": 3849218
+  "totalBytes": 3849407
 }
