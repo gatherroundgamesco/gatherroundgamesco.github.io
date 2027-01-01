@@ -90,8 +90,11 @@ window.UP_LAYERS.aurora = (function () {
         const ctx = canvas.getContext('2d');
         ctx.clearRect(0, 0, size.x, size.y);
 
+        const freshObs = Number.isFinite(state.observationTime)
+          ? Math.abs(Date.now() - state.observationTime) < 7200000
+          : !!(state.updatedAt && Date.now() - state.updatedAt < 3600000);
         const activeShimmer = !!(
-          state.status === 'ok' && Math.abs(Date.now() - state.observationTime) < 3600000 &&
+          state.status === 'ok' && freshObs &&
           state.visible &&
           state.isDark &&
           state.ovationPoints.length &&

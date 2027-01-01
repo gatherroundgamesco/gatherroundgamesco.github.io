@@ -7,6 +7,7 @@ window.UP_LAYERS.daylight = (function () {
   let nightPoly = null;
   let outerBand = null;
   let midBand = null;
+  let warmBand = null;
   let goldEdge = null;
   let minuteTimer = null;
   let state = {
@@ -29,20 +30,30 @@ window.UP_LAYERS.daylight = (function () {
       interactive: false
     }).addTo(layerGroup);
 
-    // Wide soft deep-violet twilight transition band
+    // Wide soft deep-indigo/violet twilight transition band
     outerBand = L.polyline([], {
-      color: '#6366f1',
-      weight: 18,
-      opacity: 0.14,
+      color: '#4338ca',
+      weight: 22,
+      opacity: 0.13,
       lineCap: 'round',
       lineJoin: 'round',
       interactive: false
     }).addTo(layerGroup);
 
-    // Mid violet-amber twilight glow
+    // Mid violet twilight glow
     midBand = L.polyline([], {
       color: '#a78bfa',
-      weight: 7,
+      weight: 10,
+      opacity: 0.19,
+      lineCap: 'round',
+      lineJoin: 'round',
+      interactive: false
+    }).addTo(layerGroup);
+
+    // Soft warm-amber sunset/sunrise transition
+    warmBand = L.polyline([], {
+      color: '#f59e0b',
+      weight: 4.2,
       opacity: 0.22,
       lineCap: 'round',
       lineJoin: 'round',
@@ -52,8 +63,8 @@ window.UP_LAYERS.daylight = (function () {
     // Thin warm-gold twilight boundary (solid, calm — moves naturally every minute)
     goldEdge = L.polyline([], {
       color: '#fcd34d',
-      weight: 1.6,
-      opacity: 0.68,
+      weight: 1.5,
+      opacity: 0.66,
       lineCap: 'round',
       lineJoin: 'round',
       interactive: false
@@ -69,6 +80,7 @@ window.UP_LAYERS.daylight = (function () {
     nightPoly.setLatLngs(polygon);
     outerBand.setLatLngs(line);
     midBand.setLatLngs(line);
+    warmBand.setLatLngs(line);
     goldEdge.setLatLngs(line);
     state.updatedAt = Date.now();
   }

@@ -533,7 +533,7 @@ window.UP_NATURE = (function () {
     if (state.waterfalls) {
       collectPts('waterfalls.geojson', (p) => {
         if (zoom >= 10) return true;
-        if (zoom <= 7) return p.priority === 1;
+        if (zoom <= 7) return !!p.mustSee;
         return p.priority <= 2;
       });
     }
@@ -541,7 +541,7 @@ window.UP_NATURE = (function () {
     if (state.beaches) {
       collectPts('beaches.geojson', (p) => {
         if (zoom >= 10) return true;
-        if (zoom <= 7) return p.priority === 1;
+        if (zoom <= 7) return !!p.mustSee;
         return p.priority <= 2;
       });
     }

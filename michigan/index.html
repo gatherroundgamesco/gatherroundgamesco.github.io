@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#070b14" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="description" content="UP Live Map — a night-mode mission-control map of Michigan's Upper Peninsula with live aurora, weather, radar, NWS alerts, USGS rivers, Great Lakes conditions, cameras, and solar daylight." />
+  <meta name="description" content="UP Live Map — a night-mode mission-control map of Michigan's Upper Peninsula with live aurora, weather, radar, NWS alerts, USGS rivers, Great Lakes conditions, cameras, 2027 U.P. events, and solar daylight." />
   <title>UP Live Map — Michigan's Upper Peninsula</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23070b14'/%3E%3Ccircle cx='16' cy='16' r='8' fill='none' stroke='%232dd4bf' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23a78bfa'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css" />
@@ -32,7 +32,6 @@
           </div>
         </div>
         <div class="top-hud-actions">
-          <button id="explore-toggle-btn" class="whole-up-btn explore-btn" type="button" aria-expanded="false" aria-controls="explore-panel">Explore</button>
           <button id="fit-up-btn" class="whole-up-btn" type="button" aria-label="Fit whole Upper Peninsula on map">Whole U.P.</button>
           <span id="last-sync-pill" class="sync-pill" aria-live="polite">Syncing…</span>
           <button id="refresh-btn" class="icon-btn" type="button" aria-label="Refresh live data">
@@ -44,44 +43,54 @@
         </div>
       </div>
 
-      <nav class="layer-chips" aria-label="Live map layers">
-        <button class="chip-btn" type="button" data-layer="aurora" aria-pressed="true">
-          <span class="chip-dot dot-aurora" aria-hidden="true"></span>
-          <span>Aurora</span>
+      <div class="layer-chips-row">
+        <nav class="layer-chips" aria-label="Live map layers">
+          <button class="chip-btn chip-events" type="button" data-layer="events" aria-pressed="true">
+            <span class="exp-icon ic-event" aria-hidden="true"></span>
+            <span>Events</span>
+          </button>
+          <button class="chip-btn" type="button" data-layer="weather" aria-pressed="true">
+            <span class="chip-dot dot-weather" aria-hidden="true"></span>
+            <span>Weather</span>
+          </button>
+          <button class="chip-btn" type="button" data-layer="radar" aria-pressed="false">
+            <span class="chip-dot dot-radar" aria-hidden="true"></span>
+            <span>Radar</span>
+          </button>
+          <button class="chip-btn" type="button" data-layer="alerts" aria-pressed="true">
+            <span class="chip-dot dot-alerts" aria-hidden="true"></span>
+            <span>Alerts</span>
+          </button>
+          <button class="chip-btn chip-cams" type="button" data-layer="cams" aria-pressed="false">
+            <span class="exp-icon ic-cam" aria-hidden="true"></span>
+            <span>Cams</span>
+          </button>
+          <button class="chip-btn chip-desktop-only" type="button" data-layer="aurora" aria-pressed="true">
+            <span class="chip-dot dot-aurora" aria-hidden="true"></span>
+            <span>Aurora</span>
+          </button>
+          <button class="chip-btn chip-desktop-only" type="button" data-layer="rivers" aria-pressed="true">
+            <span class="chip-dot dot-rivers" aria-hidden="true"></span>
+            <span>Rivers</span>
+          </button>
+          <button class="chip-btn chip-desktop-only" type="button" data-layer="buoys" aria-pressed="false">
+            <span class="chip-dot dot-buoys" aria-hidden="true"></span>
+            <span>Buoys</span>
+          </button>
+          <button class="chip-btn chip-desktop-only" type="button" data-layer="daylight" aria-pressed="true">
+            <span class="chip-dot dot-daylight" aria-hidden="true"></span>
+            <span>Daylight</span>
+          </button>
+          <button class="chip-btn chip-desktop-only" type="button" data-layer="labels" aria-pressed="true">
+            <span class="chip-dot dot-labels" aria-hidden="true"></span>
+            <span>Labels</span>
+          </button>
+        </nav>
+        <button id="explore-toggle-btn" class="chip-btn layers-sheet-btn" type="button" aria-expanded="false" aria-controls="explore-panel" aria-label="Open grouped layers sheet">
+          <span class="exp-icon ic-layers" aria-hidden="true"></span>
+          <span>Layers</span>
         </button>
-        <button class="chip-btn" type="button" data-layer="weather" aria-pressed="true">
-          <span class="chip-dot dot-weather" aria-hidden="true"></span>
-          <span>Weather</span>
-        </button>
-        <button class="chip-btn chip-cams" type="button" data-layer="cams" aria-pressed="false">
-          <span class="exp-icon ic-cam" aria-hidden="true"></span>
-          <span>Cams</span>
-        </button>
-        <button class="chip-btn" type="button" data-layer="radar" aria-pressed="false">
-          <span class="chip-dot dot-radar" aria-hidden="true"></span>
-          <span>Radar</span>
-        </button>
-        <button class="chip-btn" type="button" data-layer="alerts" aria-pressed="true">
-          <span class="chip-dot dot-alerts" aria-hidden="true"></span>
-          <span>Alerts</span>
-        </button>
-        <button class="chip-btn" type="button" data-layer="rivers" aria-pressed="true">
-          <span class="chip-dot dot-rivers" aria-hidden="true"></span>
-          <span>Rivers</span>
-        </button>
-        <button class="chip-btn" type="button" data-layer="buoys" aria-pressed="false">
-          <span class="chip-dot dot-buoys" aria-hidden="true"></span>
-          <span>Buoys</span>
-        </button>
-        <button class="chip-btn" type="button" data-layer="daylight" aria-pressed="true">
-          <span class="chip-dot dot-daylight" aria-hidden="true"></span>
-          <span>Daylight</span>
-        </button>
-        <button class="chip-btn" type="button" data-layer="labels" aria-pressed="true">
-          <span class="chip-dot dot-labels" aria-hidden="true"></span>
-          <span>Labels</span>
-        </button>
-      </nav>
+      </div>
     </header>
 
     <!-- Radar Playback Bar (visible only when Radar layer is active) -->
@@ -100,35 +109,22 @@
       </div>
     </div>
 
-    <!-- Collapsible Layers & Explore Panel (Marine, Nature, NASA Earth + Legend) -->
-    <section id="explore-panel" class="explore-panel hidden" role="region" aria-label="Explore U.P. marine and natural layers">
+    <!-- Grouped Layers Sheet (Sky, Weather, Marine, Explore, Events + Legend) -->
+    <section id="explore-panel" class="explore-panel hidden" role="region" aria-label="Map layers grouped by Sky, Weather, Marine, Explore, and Events">
       <div class="explore-head">
-        <span class="explore-title">Layers &amp; Explore</span>
+        <span class="explore-title">Layers</span>
         <div class="explore-head-actions">
-          <button id="explore-all-off-btn" class="mini-btn" type="button">All off</button>
-          <button id="explore-close-btn" class="mini-btn" type="button" aria-label="Close Layers &amp; Explore panel">Done</button>
+          <button id="explore-all-off-btn" class="mini-btn" type="button">Overlays off</button>
+          <button id="explore-close-btn" class="mini-btn" type="button" aria-label="Close Layers sheet">Done</button>
         </div>
       </div>
-      <div class="explore-subhead explore-subhead-first">Marine</div>
-      <div class="explore-grid" id="marine-toggles">
-        <button class="explore-chip" type="button" data-layer="buoys" aria-pressed="false"><span class="chip-dot dot-buoys" aria-hidden="true"></span>Lake obs</button>
-        <button class="explore-chip" type="button" data-marine="ice" aria-pressed="false"><span class="exp-icon ic-ice"></span>Ice cover</button>
-        <button class="explore-chip" type="button" data-marine="preserves" aria-pressed="false"><span class="exp-icon ic-pres"></span>Preserves</button>
-        <button class="explore-chip" type="button" data-marine="wrecks" aria-pressed="false"><span class="exp-icon ic-wreck"></span>Shipwrecks</button>
-        <button class="explore-chip" type="button" data-nature="lighthouses" aria-pressed="false"><span class="exp-icon ic-lh"></span>Lighthouses</button>
+
+      <div class="explore-subhead explore-subhead-first">Sky</div>
+      <div class="explore-grid" id="sky-toggles">
+        <button class="explore-chip" type="button" data-layer="aurora" aria-pressed="true"><span class="chip-dot dot-aurora" aria-hidden="true"></span>Aurora</button>
+        <button class="explore-chip" type="button" data-layer="daylight" aria-pressed="true"><span class="chip-dot dot-daylight" aria-hidden="true"></span>Daylight</button>
       </div>
-      <div id="marine-status" class="marine-note-line" role="status" hidden></div>
-      <div class="explore-subhead">Explore U.P. Nature</div>
-      <div class="explore-grid" id="explore-toggles">
-        <button class="explore-chip" type="button" data-nature="waterfalls" aria-pressed="true"><span class="exp-icon ic-wf"></span>Waterfalls</button>
-        <button class="explore-chip" type="button" data-nature="rivers" aria-pressed="true"><span class="exp-icon ic-rv"></span>River courses</button>
-        <button class="explore-chip" type="button" data-nature="trails" aria-pressed="true"><span class="exp-icon ic-tr"></span>Trails</button>
-        <button class="explore-chip" type="button" data-nature="lakes" aria-pressed="true"><span class="exp-icon ic-lk"></span>Lakes</button>
-        <button class="explore-chip" type="button" data-nature="scenic" aria-pressed="true"><span class="exp-icon ic-sc"></span>Scenic</button>
-        <button class="explore-chip" type="button" data-nature="parks" aria-pressed="false"><span class="exp-icon ic-pk"></span>Parks</button>
-        <button class="explore-chip" type="button" data-nature="beaches" aria-pressed="false"><span class="exp-icon ic-bch"></span>Beaches</button>
-      </div>
-      <div class="explore-subhead">NASA Earth</div>
+      <div class="explore-group-note">NASA Earth Satellite</div>
       <div class="explore-grid" id="gibs-toggles">
         <button class="explore-chip" type="button" data-gibs="true-color" aria-pressed="false">True color (daily)</button>
         <button class="explore-chip" type="button" data-gibs="snow-cover" aria-pressed="false">Snow cover</button>
@@ -144,9 +140,51 @@
         </div>
         <div id="gibs-date-note" class="gibs-date-note"></div>
       </div>
+
+      <div class="explore-subhead">Weather</div>
+      <div class="explore-grid" id="weather-toggles">
+        <button class="explore-chip" type="button" data-layer="weather" aria-pressed="true"><span class="chip-dot dot-weather" aria-hidden="true"></span>Weather</button>
+        <button class="explore-chip" type="button" data-layer="radar" aria-pressed="false"><span class="chip-dot dot-radar" aria-hidden="true"></span>Radar</button>
+        <button class="explore-chip" type="button" data-layer="alerts" aria-pressed="true"><span class="chip-dot dot-alerts" aria-hidden="true"></span>Alerts</button>
+        <button class="explore-chip" type="button" data-layer="rivers" aria-pressed="true"><span class="chip-dot dot-rivers" aria-hidden="true"></span>Rivers</button>
+      </div>
+
+      <div class="explore-subhead">Marine</div>
+      <div class="explore-grid" id="marine-toggles">
+        <button class="explore-chip" type="button" data-layer="buoys" aria-pressed="false"><span class="chip-dot dot-buoys" aria-hidden="true"></span>Lake obs</button>
+        <button class="explore-chip" type="button" data-layer="windflow" aria-pressed="false"><span class="exp-icon ic-flow" aria-hidden="true"></span>Lake flow</button>
+        <button class="explore-chip" type="button" data-marine="ice" aria-pressed="false"><span class="exp-icon ic-ice"></span>Ice cover</button>
+        <button class="explore-chip" type="button" data-marine="preserves" aria-pressed="false"><span class="exp-icon ic-pres"></span>Preserves</button>
+        <button class="explore-chip" type="button" data-marine="wrecks" aria-pressed="false"><span class="exp-icon ic-wreck"></span>Shipwrecks</button>
+        <button class="explore-chip" type="button" data-nature="lighthouses" aria-pressed="false"><span class="exp-icon ic-lh"></span>Lighthouses</button>
+      </div>
+      <div id="flow-note" class="marine-note-line" role="status">Lake flow estimates wind over water from nearby stations.</div>
+      <div id="marine-status" class="marine-note-line" role="status" hidden></div>
+
+      <div class="explore-subhead">Explore</div>
+      <div class="explore-grid" id="explore-toggles">
+        <button class="explore-chip" type="button" data-layer="cams" aria-pressed="false"><span class="exp-icon ic-cam"></span>Cams</button>
+        <button class="explore-chip" type="button" data-layer="labels" aria-pressed="true"><span class="chip-dot dot-labels" aria-hidden="true"></span>Labels</button>
+        <button class="explore-chip" type="button" data-nature="waterfalls" aria-pressed="true"><span class="exp-icon ic-wf"></span>Waterfalls</button>
+        <button class="explore-chip" type="button" data-nature="rivers" aria-pressed="true"><span class="exp-icon ic-rv"></span>River courses</button>
+        <button class="explore-chip" type="button" data-nature="trails" aria-pressed="true"><span class="exp-icon ic-tr"></span>Trails</button>
+        <button class="explore-chip" type="button" data-nature="lakes" aria-pressed="true"><span class="exp-icon ic-lk"></span>Lakes</button>
+        <button class="explore-chip" type="button" data-nature="scenic" aria-pressed="true"><span class="exp-icon ic-sc"></span>Scenic</button>
+        <button class="explore-chip" type="button" data-nature="parks" aria-pressed="false"><span class="exp-icon ic-pk"></span>Parks</button>
+        <button class="explore-chip" type="button" data-nature="beaches" aria-pressed="false"><span class="exp-icon ic-bch"></span>Beaches</button>
+      </div>
+
+      <div class="explore-subhead">Events</div>
+      <div class="explore-grid" id="events-toggles">
+        <button class="explore-chip explore-chip-events" type="button" data-layer="events" aria-pressed="true"><span class="exp-icon ic-event"></span>2027 Events</button>
+        <button class="explore-chip" type="button" id="open-events-tab-btn"><span class="exp-icon ic-event"></span>Browse list →</button>
+      </div>
+
       <div id="explore-errors" class="explore-errors hidden"></div>
       <div class="explore-legend" id="explore-legend">
         <span class="legend-item"><span class="leg-star">★</span>Must-see</span>
+        <span class="legend-item"><span class="exp-icon ic-event"></span>Events</span>
+        <span class="legend-item"><span class="exp-icon ic-cam"></span>Cams</span>
         <span class="legend-item"><span class="exp-icon ic-wf"></span>Falls</span>
         <span class="legend-item"><span class="exp-icon ic-rv"></span>River</span>
         <span class="legend-item"><span class="exp-icon ic-tr"></span>Trail</span>
@@ -158,7 +196,6 @@
         <span class="legend-item"><span class="exp-icon ic-lh"></span>Lighthouse</span>
         <span class="legend-item"><span class="exp-icon ic-hist"></span>History</span>
         <span class="legend-item"><span class="exp-icon ic-drv"></span>Drive</span>
-        <span class="legend-item"><span class="exp-icon ic-cam"></span>Cams</span>
         <span class="legend-item"><span class="exp-icon ic-ice"></span>Ice</span>
         <span class="legend-item"><span class="exp-icon ic-pres"></span>Preserve</span>
         <span class="legend-item"><span class="exp-icon ic-wreck"></span>Wreck</span>
@@ -215,6 +252,7 @@
             <button class="tab-btn" type="button" role="tab" id="tab-btn-alerts" data-tab="alerts" aria-selected="false" tabindex="-1" aria-controls="panel-alerts">
               Alerts <span id="alerts-count-badge" class="tab-badge hidden">0</span>
             </button>
+            <button class="tab-btn" type="button" role="tab" id="tab-btn-events" data-tab="events" aria-selected="false" tabindex="-1" aria-controls="panel-events">Events</button>
             <button class="tab-btn" type="button" role="tab" id="tab-btn-places" data-tab="places" aria-selected="false" tabindex="-1" aria-controls="panel-places">Places</button>
           </div>
 
@@ -228,6 +266,10 @@
 
           <section id="panel-alerts" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-alerts" hidden>
             <div id="alerts-content" class="panel-stack"></div>
+          </section>
+
+          <section id="panel-events" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-events" hidden>
+            <div id="events-content" class="panel-stack"></div>
           </section>
 
           <section id="panel-places" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-places" hidden>
@@ -290,6 +332,8 @@
   <script src="js/layers/buoys.js"></script>
   <script src="js/layers/marine.js"></script>
   <script src="js/layers/daylightLayer.js"></script>
+  <script src="js/layers/events.js"></script>
+  <script src="js/layers/windFlow.js"></script>
   <script src="js/tonight.js"></script>
   <script src="js/app.js"></script>
 </body>

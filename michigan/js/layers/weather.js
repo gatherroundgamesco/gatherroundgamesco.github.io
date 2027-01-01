@@ -85,8 +85,8 @@ window.UP_LAYERS.weather = (function () {
 
   function getObstacleRects() {
     const rects = [];
-    // Protect place markers, cluster badges, must-see peaks/stars, peaks, active buoys, AND river dots
-    document.querySelectorAll('.place-marker, .place-cluster, .nat-star, .nat-peak, .must-see-badge, .buoy-dot, .river-dot').forEach((el) => {
+    // Protect place markers, cluster badges, event markers, must-see peaks/stars, peaks, active buoys, AND river dots
+    document.querySelectorAll('.place-marker, .place-cluster, .event-marker, .event-cluster, .nat-star, .nat-peak, .must-see-badge, .buoy-dot, .river-dot').forEach((el) => {
       const r = el.getBoundingClientRect();
       if (r.width > 0 && r.height > 0) {
         rects.push({ left: r.left, top: r.top, right: r.right, bottom: r.bottom });
@@ -154,6 +154,8 @@ window.UP_LAYERS.weather = (function () {
     [70, 18], [-70, 18], [0, -64], [0, 62]
   ];
 
+  const MAJOR_SPOT_IDS = new Set(['marquette', 'houghton', 'escanaba', 'sault', 'ironwood']);
+
   function layoutLabels() {
     clearLeaders();
     if (!layerGroup || !map || !state.visible || !state.spots.length) return;
@@ -169,6 +171,12 @@ window.UP_LAYERS.weather = (function () {
     state.spots.forEach((spot) => {
       const pin = document.querySelector(`.weather-pin[data-spot-id="${spot.id}"]`);
       if (!pin) return;
+
+      // Progressive weather labels by zoom: prioritize major U.P. anchor cities at regional zoom (<= 7)
+      if (zoom <= 7 && !MAJOR_SPOT_IDS.has(spot.id)) {
+        pin.style.display = 'none';
+        return;
+      }
 
       pin.classList.toggle('compact', compact);
       const pt = map.latLngToContainerPoint([spot.lat, spot.lon]);
@@ -480,7 +488,7 @@ window.UP_LAYERS.weather = (function () {
           temp: cur.temperature_2m ?? 0,
           feelsLike: cur.apparent_temperature ?? cur.temperature_2m ?? 0,
           wind: cur.wind_speed_10m ?? 0,
-          windDir: cur.wind_direction_10m ?? 0,
+          windDir: cur.wind_speed_10m == null ? null : cur.wind_direction_10m,
           cloud: cur.cloud_cover ?? 0,
           code: cur.weather_code ?? 0,
           condition: wmoLabel(cur.weather_code ?? 0),
@@ -519,6 +527,7 @@ window.UP_LAYERS.weather = (function () {
       }
     }
 
+    window.UP_LAYERS.windflow?.notifyWindUpdated();
     renderMarkers();
     return state;
   }

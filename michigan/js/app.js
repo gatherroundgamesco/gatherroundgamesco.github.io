@@ -16,10 +16,16 @@
     buoys: false,
     daylight: true,
     labels: true,
-    cams: false
+    cams: false,
+    events: true,
+    windflow: false
   };
 
   let layerState = STORE.loadLayerState(DEFAULT_LAYERS);
+  // Keep Marine Flow OFF by default on phones and under prefers-reduced-motion
+  if (window.innerWidth <= 600 || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+    layerState.windflow = false;
+  }
   let map = null;
   let labelsGroup = null;
   let placeGroup = null;
@@ -282,17 +288,33 @@
       if (inlandLakes.length) L.geoJSON(fc(inlandLakes), { ...baseOpts, style: { fillColor: '#081529', fillOpacity: 0.96, color: '#2dd4bf', weight: 0.9, opacity: 0.38 } }).addTo(map);
       if (greatLakes.length) L.geoJSON(fc(greatLakes), { ...baseOpts, style: { fill: false, color: '#2dd4bf', weight: 1.4, opacity: 0.62, lineJoin: 'round', lineCap: 'round' } }).addTo(map);
       if (greatLakes.length) {
+        window.UP_GREAT_LAKES_FEATURES = greatLakes;
+        window.dispatchEvent(new Event('up-basemap-ready'));
         const lakeTintRenderer = L.svg({ pane: 'lakeTintPane', padding: 0.5 });
+        // Deep midnight-blue tint over satellite water with layered teal shoreline glow
+        L.geoJSON(fc(greatLakes), {
+          pane: 'lakeTintPane',
+          renderer: lakeTintRenderer,
+          interactive: false,
+          style: {
+            fill: false,
+            color: '#14b8a6',
+            weight: 3.4,
+            opacity: 0.16,
+            lineJoin: 'round',
+            lineCap: 'round'
+          }
+        }).addTo(map);
         L.geoJSON(fc(greatLakes), {
           pane: 'lakeTintPane',
           renderer: lakeTintRenderer,
           interactive: false,
           style: {
             fillColor: '#071D32',
-            fillOpacity: 0.24,
+            fillOpacity: 0.34,
             color: '#2dd4bf',
-            weight: 1.2,
-            opacity: 0.34,
+            weight: 1.5,
+            opacity: 0.48,
             lineJoin: 'round',
             lineCap: 'round'
           }
@@ -417,12 +439,46 @@
     fitUpBounds(false);
 
     Object.keys(DEFAULT_LAYERS).forEach((name) => {
-      if (name === 'labels' || name === 'cams') return;
+      if (name === 'labels' || name === 'cams' || name === 'events' || name === 'windflow') return;
       if (LYR[name] && typeof LYR[name].init === 'function') {
         LYR[name].init(map);
         LYR[name].setVisible(!!layerState[name]);
       }
     });
+
+    if (LYR.events && typeof LYR.events.init === 'function') {
+      LYR.events.init(map, {
+        onUpdate: () => {
+          syncChipUI();
+          renderEventsTab();
+          renderStatusFooter();
+        },
+        onFocusEvent: (ev, opts) => {
+          if (!layerState.events) toggleMainLayer('events');
+          if (opts && opts.enableOnly) return;
+          if (!ev) return;
+          if (!isSidePanelMode()) setSheetSnap('peek');
+          map.stop();
+          map.once('moveend', () => {
+            if (layerState.events) LYR.events.openEventPopup(ev);
+          });
+          flyTo(ev.lat, ev.lon, 11, isSidePanelMode() ? currentSnap : 'peek');
+        }
+      });
+      LYR.events.setVisible(!!layerState.events);
+    }
+
+    if (LYR.windflow && typeof LYR.windflow.init === 'function') {
+      LYR.windflow.init(map, {
+        onChange: (st) => {
+          layerState.windflow = !!st.visible;
+          STORE.saveLayerState(layerState);
+          syncChipUI();
+          renderStatusFooter();
+        }
+      });
+      LYR.windflow.setVisible(!!layerState.windflow);
+    }
 
     map.on('zoomend', renderPlaceMarkers);
     renderPlaceMarkers();
@@ -730,6 +786,18 @@
       if (window.UP_MEDIA && window.UP_MEDIA.setCamsVisible) {
         window.UP_MEDIA.setCamsVisible(layerState.cams, { silent: true });
       }
+    } else if (name === 'windflow') {
+      if (LYR.windflow && LYR.windflow.setVisible) {
+        LYR.windflow.setVisible(layerState.windflow);
+        const st = LYR.windflow.getState();
+        layerState.windflow = !!st.visible;
+        STORE.saveLayerState(layerState);
+        const msg = document.getElementById('marine-status');
+        if (msg && st.status === 'reduced-motion') {
+          msg.textContent = 'Lake flow particles stay off while Reduced Motion is enabled.';
+          msg.hidden = false;
+        }
+      }
     } else if (LYR[name] && LYR[name].setVisible) {
       LYR[name].setVisible(layerState[name]);
     }
@@ -953,8 +1021,8 @@
               ${nextStr ? `<span class="row-sub">Next (${tzAbbr}): ${esc(nextStr)}</span>` : ''}
             </div>
             <div class="row-right">
-              <span style="font-size:1.02rem;font-weight:700;color:#eef6ff;">${Math.round(s.temp)}°F</span>
-              <span style="font-size:0.7rem;color:#7689a3;">feels ${Math.round(s.feelsLike)}°</span>
+              <span class="row-temp">${Math.round(s.temp)}°F</span>
+              <span class="row-feels">feels ${Math.round(s.feelsLike)}°</span>
             </div>
           </button>
         `;
@@ -1517,13 +1585,29 @@
     if (shouldFly) flyTo(p.lat, p.lon, 11, targetSnap);
   }
 
+  function renderEventsTab() {
+    const container = document.getElementById('events-content');
+    if (container && LYR.events && LYR.events.renderEventsTab) {
+      LYR.events.renderEventsTab(container);
+    }
+  }
+
   function renderStatusFooter() {
     const el = document.getElementById('data-status-list');
-    const names = ['aurora', 'weather', 'radar', 'alerts', 'rivers', 'buoys', 'daylight', 'labels', 'cams'];
+    const names = ['aurora', 'weather', 'radar', 'alerts', 'rivers', 'buoys', 'windflow', 'daylight', 'labels', 'cams', 'events'];
     el.innerHTML = names
       .map((name) => {
         if (name === 'labels' || name === 'cams') {
           return `<span class="status-chip ${layerState[name] ? 'ok' : 'off'}">${name}: ${layerState[name] ? 'on' : 'off'}</span>`;
+        }
+        if (name === 'windflow') {
+          return `<span class="status-chip ${layerState[name] ? 'ok' : 'off'}">flow: ${layerState[name] ? 'on' : 'off'}</span>`;
+        }
+        if (name === 'events') {
+          const evState = LYR.events && LYR.events.getState ? LYR.events.getState() : { status: 'idle' };
+          const activeCount = LYR.events && LYR.events.getActiveEvents ? LYR.events.getActiveEvents({ ignoreFilters: true }).length : 0;
+          const label = !layerState.events ? 'events: off' : evState.status === 'ok' ? `events: ${activeCount}` : 'events: loading';
+          return `<span class="status-chip ${!layerState.events ? 'off' : evState.status === 'ok' ? 'ok' : ''}">${esc(label)}</span>`;
         }
         const st = LYR[name] && LYR[name].getState ? LYR[name].getState() : { status: 'idle' };
         let cls = 'status-chip';
@@ -1563,6 +1647,7 @@
     renderSkyTab();
     renderWaterTab();
     renderAlertsTab();
+    renderEventsTab();
     renderStatusFooter();
     scheduleWeatherRelayout();
   }
@@ -1601,6 +1686,7 @@
       })),
       LYR.rivers.refresh().then(onLayerDone(renderWaterTab))
     ];
+    if (LYR.events && LYR.events.refresh) tasks.push(LYR.events.refresh().then(onLayerDone(renderEventsTab)));
     if (layerState.radar) tasks.push(LYR.radar.refresh().then(onLayerDone(() => {})));
     if (layerState.buoys) tasks.push(LYR.buoys.refresh().then(onLayerDone(renderWaterTab)));
     if (LYR.marine && LYR.marine.refresh) tasks.push(LYR.marine.refresh().then(onLayerDone(renderWaterTab)));
@@ -1645,6 +1731,7 @@
         renderTonightCard();
         renderStatusFooter();
         scheduleWeatherRelayout(0);
+        if (LYR.windflow && LYR.windflow.notifyWindUpdated) LYR.windflow.notifyWindUpdated();
       });
     }
     if (LYR.marine && LYR.marine.init) {
@@ -1739,7 +1826,10 @@
         'ic-wreck': 'wreck',
         'ic-ship': 'ship',
         'ic-drv': 'drive',
-        'ic-hist': 'history'
+        'ic-hist': 'history',
+        'ic-event': 'event',
+        'ic-flow': 'windflow',
+        'ic-layers': 'layers'
       };
       document.querySelectorAll('.exp-icon').forEach((el) => {
         for (const [cls, key] of Object.entries(classMap)) {
@@ -1818,10 +1908,12 @@
     const explorePanel = document.getElementById('explore-panel');
     const exploreClose = document.getElementById('explore-close-btn');
     const exploreAllOff = document.getElementById('explore-all-off-btn');
+    const openEventsTabBtn = document.getElementById('open-events-tab-btn');
     if (exploreBtn && explorePanel) {
       exploreBtn.addEventListener('click', () => {
         const open = explorePanel.classList.toggle('hidden') === false;
         exploreBtn.setAttribute('aria-expanded', String(open));
+        if (open) triggerPanelEnter(explorePanel);
       });
     }
     if (exploreClose && explorePanel && exploreBtn) {
@@ -1830,11 +1922,20 @@
         exploreBtn.setAttribute('aria-expanded', 'false');
       });
     }
+    if (openEventsTabBtn && explorePanel && exploreBtn) {
+      openEventsTabBtn.addEventListener('click', () => {
+        explorePanel.classList.add('hidden');
+        exploreBtn.setAttribute('aria-expanded', 'false');
+        if (!layerState.events) toggleMainLayer('events');
+        if (!isSidePanelMode()) setSheetSnap('full');
+        switchTab('events');
+      });
+    }
     if (exploreAllOff) {
       exploreAllOff.addEventListener('click', () => {
         if (window.UP_NATURE) window.UP_NATURE.setAll(false);
         if (window.UP_MEDIA && window.UP_MEDIA.setAllOff) window.UP_MEDIA.setAllOff();
-        if (layerState.buoys) toggleMainLayer('buoys');
+        Object.keys(layerState).forEach((key) => { if (layerState[key]) toggleMainLayer(key); });
         if (LYR.marine && LYR.marine.setAllOff) LYR.marine.setAllOff();
         syncExploreChips();
         syncChipUI();

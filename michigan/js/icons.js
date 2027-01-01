@@ -49,6 +49,15 @@ window.UP_ICONS = (function () {
     // Marine vessel / freighter
     ship:
       '<path d="M3 16l2 3h14l2-3-9-3-9 3z"/><path d="M6 15V9h12v6"/><path d="M9 9V6h6v3"/>',
+    // Calendar event with sparkle dot
+    event:
+      '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3v4"/><path d="M16 3v4"/><path d="M3.5 10h17"/><path d="M12 13l.9 1.9 2.1.3-1.5 1.4.4 2.1-1.9-1-1.9 1 .4-2.1-1.5-1.4 2.1-.3z"/>',
+    // Marine wind / lake flow streamlines
+    windflow:
+      '<path d="M3 8h11a2.5 2.5 0 1 0-2.5-2.5"/><path d="M3 12.5h15a2.5 2.5 0 1 1-2.5 2.5"/><path d="M4 17h8a2 2 0 1 1-2 2"/>',
+    // Stacked layers icon
+    layers:
+      '<polygon points="12 3 3 8 12 13 21 8 12 3"/><polyline points="3 12.5 12 17.5 21 12.5"/><polyline points="3 17 12 22 21 17"/>',
     // Must-see star
     star:
       '<polygon points="12 3 14.8 8.7 21 9.6 16.5 14 17.6 20.2 12 17.2 6.4 20.2 7.5 14 3 9.6 9.2 8.7 12 3"/>'
@@ -72,6 +81,9 @@ window.UP_ICONS = (function () {
     if (t === 'preserve' || t === 'preserves') return 'preserve';
     if (t === 'wreck' || t === 'wrecks' || t === 'shipwreck') return 'wreck';
     if (t === 'ship' || t === 'vessel') return 'ship';
+    if (t === 'event' || t === 'events' || t === 'calendar') return 'event';
+    if (t === 'windflow' || t === 'flow' || t === 'wind') return 'windflow';
+    if (t === 'layers' || t === 'layer') return 'layers';
     if (t === 'star' || t === 'mustsee') return 'star';
     return 'scenic';
   }

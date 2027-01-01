@@ -4,6 +4,8 @@ window.UP_LAYERS = window.UP_LAYERS || {};
 window.UP_LAYERS.rivers = (function () {
   let map = null;
   let layerGroup = null;
+  const prevReadings = new Map();
+  let pulsedSites = new Set();
   let state = {
     status: 'idle',
     updatedAt: null,
@@ -114,9 +116,10 @@ window.UP_LAYERS.rivers = (function () {
         const sy = mapRect.top + pt.y;
         if (clusterCenters.some((c) => Math.hypot(c.x - sx, c.y - sy) < 22)) return;
       }
+      const pulseCls = pulsedSites.has(st.siteId) ? ' live-pulse' : '';
       const icon = L.divIcon({
         className: 'river-icon-wrap',
-        html: `<div class="river-dot ${esc(st.trend)}" style="width:${dotPx}px;height:${dotPx}px;" title="${esc(st.name)}"></div>`,
+        html: `<div class="river-dot ${esc(st.trend)}${pulseCls}" style="width:${dotPx}px;height:${dotPx}px;" title="${esc(st.name)}"></div>`,
         iconSize: [dotPx, dotPx],
         iconAnchor: [dotPx / 2, dotPx / 2]
       });
@@ -205,9 +208,25 @@ window.UP_LAYERS.rivers = (function () {
       });
 
       state.stations = stations.filter((x) => Number.isFinite(x.lat) && Number.isFinite(x.lon));
+      const nextPulses = new Set();
+      state.stations.forEach((st) => {
+        if (st.latest == null) return;
+        const sig = `${st.unit}:${st.unit === 'ft' ? st.latest.toFixed(2) : Math.round(st.latest)}`;
+        const prev = prevReadings.get(st.siteId);
+        prevReadings.set(st.siteId, sig);
+        if (prev !== undefined && prev !== sig && nextPulses.size < 4) {
+          nextPulses.add(st.siteId);
+        }
+      });
+      pulsedSites = nextPulses;
       state.updatedAt = Date.now();
       state.status = state.stations.length ? 'ok' : 'unavailable';
       if (state.stations.length) window.UP_STORE.saveCache('rivers', state.stations);
+      if (pulsedSites.size) {
+        setTimeout(() => {
+          pulsedSites = new Set();
+        }, 1700);
+      }
     } catch {
       clearTimeout(timer);
       const cached = window.UP_STORE.loadCache('rivers');

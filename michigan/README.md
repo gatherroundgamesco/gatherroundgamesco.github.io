@@ -22,7 +22,7 @@ Then open `http://localhost:8000` in your browser.
 
 ## Features
 
-- **9 main layers** (toggle chips at top, persisted in `localStorage`):
+- **11 main layers** accessible from the top bar and grouped Layers sheet:
   1. **Aurora** (on by default): NOAA SWPC planetary Kp index + OVATION aurora model, fetched only after dark.
   2. **Weather** (on by default): Open-Meteo current conditions + next 3 hours for 8 U.P. spots.
   3. **Radar** (off by default): RainViewer last ~1 hour of precipitation frames with play/pause and scrubber.
@@ -32,7 +32,9 @@ Then open `http://localhost:8000` in your browser.
   7. **Daylight** (on by default): computed in-page using NOAA solar equations (sunrise, sunset, golden hour, civil twilight, night shading, and glowing terminator line).
   8. **Labels** shows road and place labels by default.
   9. **Cams** opens the separate camera overlay, off by default.
-- **Water** shows NWS point forecasts, nearshore text, warning and beach status, Canadian Hydrographic Service IWLS readings and links to US gauges and vessel information. Explore groups USNIC ice, preserves, wrecks and lighthouses under Marine. Ice charts and historical positions are unsuitable for navigation or assessing ice safety.
+  10. **Events** displays the local [2027 calendar](data/events-sources.md). Dated events stay through their final day in Detroit. Only confirmed dates have calendar downloads.
+  11. **Lake flow** in Marine uses nearby weather and coastal wind estimates. The animation is illustrative and cannot predict water currents. It defaults off and requires wind data and normal motion settings.
+- **Water** shows NWS point forecasts, nearshore text, warning and beach status, Canadian Hydrographic Service IWLS readings and links to US gauges and vessel information. Layers groups USNIC ice, preserves, wrecks and lighthouses under Marine. Ice charts and historical positions are unsuitable for navigation or assessing ice safety.
 - **25 Curated U.P. Places**: waterfalls, lighthouses, overlooks, beaches, trails, mining history, and ghost towns — each with a blurb, fact chips (best season, best for, drive time from Ishpeming), daylight times, and an official link.
 - **"Tonight in the U.P." Card**: data-driven pick prioritizing (1) severe alert, (2) aurora chance, (3) calmest reporting buoy, (4) sunset/sunrise window, or (5) a daily featured place, with an evergreen seasonal tip keyed to the month and a **Fly there** button.
 
@@ -72,7 +74,7 @@ Raw downloads are cached in `../.nature_cache/` (outside the published site), an
 
 - **Bundled Wikimedia Commons Photos (`data/photos.json`, `data/photos/*.webp`)** — All 25 curated places plus selected waterfalls, lakes, and scenic points include bundled WebP photos matched strictly by exact feature ID. Each photo displays its required author/license credit linking to the Wikimedia Commons file page.
 - **Cams** uses 113 public links from `data/cams.json` (59 live video, 54 still images). The map never loads camera media. Markers group only cameras. Places show links only for direct ID matches.
-- **NASA EOSDIS GIBS Earth Layers (`data/gibs-layers.json`)** — Five mutually exclusive satellite layers inside the **Explore** panel (all off by default): True color (daily), Snow cover, Lake surface temperature, Fire detections (WMS), and Night lights (2016 composite). Tiles load directly from `gibs.earthdata.nasa.gov`.
+- **NASA EOSDIS GIBS Earth Layers (`data/gibs-layers.json`)** — Five mutually exclusive satellite layers under **Layers → Sky** (all off by default): True color (daily), Snow cover, Lake surface temperature, Fire detections (WMS), and Night lights (2016 composite). Tiles load directly from `gibs.earthdata.nasa.gov`.
 - **City Weather +12h / +24h Rows** — Tapping any city weather label lazily fetches NWS `points` + `forecastHourly` (`api.weather.gov`) and appends `+12 hours` and `+24 hours` rows (cached 1 hour in `localStorage`, rejecting stale/mismatched periods).
 - **River data notes** — The two adjacent Escanaba River sections are merged into one `MultiLineString` entry (`rv-escanaba-river-1`, `51.9 mi`) without inventing a connector line. The **Menominee River** (MI/WI border) currently includes 9 short U.P.-clipped OpenStreetMap segments totaling ~6.1 mi because no fuller course is present in the bundled local source data.
 
