@@ -4,7 +4,7 @@ window.UP_LAYERS = window.UP_LAYERS || {};
 window.UP_LAYERS.radar = (function () {
   const API_URL = 'https://api.rainviewer.com/public/weather-maps.json';
   let map = null;
-  let host = 'https://tilecache.rainviewer.com';
+  const host = 'https://tilecache.rainviewer.com';
   let frames = [];
   let tileLayers = []; // lazily populated array aligned with frames
   let currentIdx = 0;
@@ -27,6 +27,10 @@ window.UP_LAYERS.radar = (function () {
       if (tl && map && map.hasLayer(tl)) map.removeLayer(tl);
     });
     tileLayers = [];
+  }
+
+  function validFrame(frame) {
+    return frame && Number.isFinite(frame.time) && /^\/v2\/radar\/[a-zA-Z0-9_-]+$/.test(frame.path);
   }
 
   function ensureFrameLayer(idx) {
@@ -99,6 +103,7 @@ window.UP_LAYERS.radar = (function () {
           : '';
     }
     if (playBtn && playIcon) {
+      playBtn.disabled = isReducedMotion() || frames.length < 2;
       playBtn.setAttribute('aria-pressed', String(playing));
       playBtn.setAttribute('aria-label', playing ? 'Pause radar animation' : 'Play radar animation');
       playIcon.innerHTML = playing
@@ -128,6 +133,7 @@ window.UP_LAYERS.radar = (function () {
 
   function stopPlayback() {
     playing = false;
+    document.body.classList.remove('radar-playing');
     if (timer) {
       clearInterval(timer);
       timer = null;
@@ -145,12 +151,14 @@ window.UP_LAYERS.radar = (function () {
       return;
     }
     playing = true;
+    document.body.classList.add('radar-playing');
     // Only preload adjacent frame when user actively plays
     timer = setInterval(() => {
-      if (document.visibilityState !== 'visible') {
+      if (isReducedMotion() || document.visibilityState !== 'visible') {
         stopPlayback();
         return;
       }
+      if (document.body.classList.contains('map-moving')) return;
       const next = (currentIdx + 1) % frames.length;
       ensureFrameLayer((next + 1) % frames.length);
       showFrame(next);
@@ -168,6 +176,13 @@ window.UP_LAYERS.radar = (function () {
 
   function init(leafletMap) {
     map = leafletMap;
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) stopPlayback();
+    });
+    window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', () => {
+      if (isReducedMotion()) stopPlayback();
+      else updateUI();
+    });
     const playBtn = document.getElementById('radar-play-btn');
     const scrubber = document.getElementById('radar-scrubber');
     if (playBtn) playBtn.addEventListener('click', togglePlayback);
@@ -205,9 +220,8 @@ window.UP_LAYERS.radar = (function () {
       clearTimeout(timer);
       if (!res.ok) throw new Error('RainViewer HTTP ' + res.status);
       const data = await res.json();
-      host = data.host || host;
       const past = (data.radar && Array.isArray(data.radar.past)) ? data.radar.past : [];
-      frames = past.slice(-7);
+      frames = past.filter(validFrame).slice(-7);
       state.frameCount = frames.length;
       state.updatedAt = Date.now();
       state.status = frames.length ? 'ok' : 'unavailable';
@@ -216,8 +230,7 @@ window.UP_LAYERS.radar = (function () {
     } catch {
       const cached = window.UP_STORE.loadCache('radar');
       if (cached && cached.payload && Array.isArray(cached.payload.frames)) {
-        host = cached.payload.host || host;
-        frames = cached.payload.frames;
+        frames = cached.payload.frames.filter(validFrame);
         state.frameCount = frames.length;
         state.updatedAt = cached.updatedAt;
         state.status = 'offline';

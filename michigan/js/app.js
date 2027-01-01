@@ -15,7 +15,8 @@
     rivers: true,
     buoys: false,
     daylight: true,
-    labels: true
+    labels: true,
+    cams: false
   };
 
   let layerState = STORE.loadLayerState(DEFAULT_LAYERS);
@@ -280,6 +281,23 @@
       if (up.length) L.geoJSON(fc(up), { ...baseOpts, style: { fillColor: '#1a3f50', fillOpacity: 1, color: '#1a3f50', weight: 0.8, opacity: 1 } }).addTo(map);
       if (inlandLakes.length) L.geoJSON(fc(inlandLakes), { ...baseOpts, style: { fillColor: '#081529', fillOpacity: 0.96, color: '#2dd4bf', weight: 0.9, opacity: 0.38 } }).addTo(map);
       if (greatLakes.length) L.geoJSON(fc(greatLakes), { ...baseOpts, style: { fill: false, color: '#2dd4bf', weight: 1.4, opacity: 0.62, lineJoin: 'round', lineCap: 'round' } }).addTo(map);
+      if (greatLakes.length) {
+        const lakeTintRenderer = L.svg({ pane: 'lakeTintPane', padding: 0.5 });
+        L.geoJSON(fc(greatLakes), {
+          pane: 'lakeTintPane',
+          renderer: lakeTintRenderer,
+          interactive: false,
+          style: {
+            fillColor: '#071D32',
+            fillOpacity: 0.24,
+            color: '#2dd4bf',
+            weight: 1.2,
+            opacity: 0.34,
+            lineJoin: 'round',
+            lineCap: 'round'
+          }
+        }).addTo(map);
+      }
       if (counties.length) {
         L.geoJSON(fc(counties), {
           ...baseOpts,
@@ -302,8 +320,17 @@
       maxZoom: CFG.maxZoom,
       zoomControl: false,
       // Avoid per-frame opacity scans across the stacked tile layers on phones.
-      fadeAnimation: !window.matchMedia('(max-width: 480px), (max-height: 480px)').matches,
+      zoomAnimation: !isReducedMotion(),
+      markerZoomAnimation: !isReducedMotion(),
+      inertia: !isReducedMotion(),
+      fadeAnimation: !isReducedMotion() && !window.matchMedia('(max-width: 480px), (max-height: 480px)').matches,
       attributionControl: true
+    });
+
+    window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', (event) => {
+      if (event.matches) map.stop();
+      map.options.inertia = !event.matches;
+      map.options.zoomAnimation = !event.matches;
     });
 
     const basemapPane = map.createPane('basemapPane');
@@ -318,6 +345,11 @@
     const hillshadePane = map.createPane('hillshadePane');
     hillshadePane.style.zIndex = '190';
     hillshadePane.classList.add('leaflet-hillshade-pane');
+
+    const lakeTintPane = map.createPane('lakeTintPane');
+    lakeTintPane.style.zIndex = '195';
+    lakeTintPane.style.pointerEvents = 'none';
+    lakeTintPane.classList.add('leaflet-lake-tint-pane');
 
     const labelsPane = map.createPane('labelsPane');
     labelsPane.style.zIndex = '340';
@@ -367,6 +399,11 @@
       const popup = e.popup;
       if (!popup) return;
       const pad = getVisiblePadding();
+      if (window.innerWidth <= 400 && popup.getElement()?.querySelector('.cam-group-list')) {
+        const zoom = document.querySelector('.leaflet-control-zoom');
+        if (zoom) pad.topLeft[1] = Math.max(pad.topLeft[1], zoom.getBoundingClientRect().bottom + 8);
+        pad.bottomRight[0] = 16;
+      }
       popup.options.autoPanPaddingTopLeft = L.point(pad.topLeft[0], pad.topLeft[1]);
       popup.options.autoPanPaddingBottomRight = L.point(pad.bottomRight[0], pad.bottomRight[1]);
       setTimeout(() => {
@@ -380,7 +417,7 @@
     fitUpBounds(false);
 
     Object.keys(DEFAULT_LAYERS).forEach((name) => {
-      if (name === 'labels') return;
+      if (name === 'labels' || name === 'cams') return;
       if (LYR[name] && typeof LYR[name].init === 'function') {
         LYR[name].init(map);
         LYR[name].setVisible(!!layerState[name]);
@@ -553,7 +590,7 @@
     const selClass = p.id === selectedPlaceId ? 'selected' : '';
     const icon = L.divIcon({
       className: 'place-icon-wrap',
-      html: `<div class="place-marker ${catClass} ${selClass}" title="${esc(p.name)}" aria-label="${esc(p.name)}">${categoryGlyph(p.category)}</div>`,
+      html: `<div class="place-marker ${esc(catClass)} ${selClass}" title="${esc(p.name)}" aria-label="${esc(p.name)}">${categoryGlyph(p.category)}</div>`,
       iconSize: [28, 28],
       iconAnchor: [14, 14]
     });
@@ -673,7 +710,7 @@
      Layer Toggle Chips
      ========================================================= */
   function syncChipUI() {
-    document.querySelectorAll('.chip-btn[data-layer]').forEach((btn) => {
+    document.querySelectorAll('[data-layer]').forEach((btn) => {
       const name = btn.dataset.layer;
       btn.setAttribute('aria-pressed', String(!!layerState[name]));
       const st = LYR[name] && LYR[name].getState ? LYR[name].getState() : null;
@@ -682,27 +719,39 @@
     });
   }
 
+  function toggleMainLayer(name) {
+    layerState[name] = !layerState[name];
+    STORE.saveLayerState(layerState);
+
+    if (name === 'labels') {
+      if (layerState.labels && !map.hasLayer(labelsGroup)) labelsGroup.addTo(map);
+      if (!layerState.labels && map.hasLayer(labelsGroup)) map.removeLayer(labelsGroup);
+    } else if (name === 'cams') {
+      if (window.UP_MEDIA && window.UP_MEDIA.setCamsVisible) {
+        window.UP_MEDIA.setCamsVisible(layerState.cams, { silent: true });
+      }
+    } else if (LYR[name] && LYR[name].setVisible) {
+      LYR[name].setVisible(layerState[name]);
+    }
+
+    syncChipUI();
+    scheduleHudMetricsUpdate();
+    renderStatusFooter();
+    scheduleWeatherRelayout();
+  }
+
   function initLayerChips() {
-    document.querySelectorAll('.chip-btn[data-layer]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const name = btn.dataset.layer;
-        layerState[name] = !layerState[name];
-        STORE.saveLayerState(layerState);
-
-        if (name === 'labels') {
-          if (layerState.labels && !map.hasLayer(labelsGroup)) labelsGroup.addTo(map);
-          if (!layerState.labels && map.hasLayer(labelsGroup)) map.removeLayer(labelsGroup);
-        } else if (LYR[name] && LYR[name].setVisible) {
-          LYR[name].setVisible(layerState[name]);
-        }
-
-        syncChipUI();
-        scheduleHudMetricsUpdate();
-        renderStatusFooter();
-        scheduleWeatherRelayout();
-      });
+    document.querySelectorAll('[data-layer]').forEach((btn) => {
+      btn.addEventListener('click', () => toggleMainLayer(btn.dataset.layer));
     });
     syncChipUI();
+  }
+
+  function triggerPanelEnter(el) {
+    if (!el || isReducedMotion()) return;
+    el.classList.remove('panel-enter');
+    void el.offsetWidth;
+    el.classList.add('panel-enter');
   }
 
   /* =========================================================
@@ -723,7 +772,12 @@
       const active = p.id === 'panel-' + tabName;
       p.classList.toggle('active', active);
       p.hidden = !active;
+      if (active) triggerPanelEnter(p);
     });
+
+    if (tabName === 'water' && LYR.marine && LYR.marine.ensureWaterTabLoaded) {
+      LYR.marine.ensureWaterTabLoaded();
+    }
 
     // On mobile and short-wide landscape, scroll cleanly to #tabs-view relative to #sheet-body
     // (offsetTop was relative to .sheet, which included the handle+peekBar and overscrolled ~93px)
@@ -892,10 +946,10 @@
           .map((h) => `${h.label} ${Math.round(h.temp)}°`)
           .join(' · ');
         return `
-          <button class="list-row" type="button" data-fly-lat="${s.lat}" data-fly-lon="${s.lon}" data-fly-zoom="10">
+          <button class="list-row" type="button" data-fly-lat="${Number(s.lat)}" data-fly-lon="${Number(s.lon)}" data-fly-zoom="10">
             <div class="row-main">
               <span class="row-title">${esc(s.name)}</span>
-              <span class="row-sub">${esc(s.condition)} · Cloud ${s.cloud}% · Wind ${Math.round(s.wind)} mph</span>
+              <span class="row-sub">${esc(s.condition)} · Cloud ${esc(s.cloud)}% · Wind ${Math.round(s.wind)} mph</span>
               ${nextStr ? `<span class="row-sub">Next (${tzAbbr}): ${esc(nextStr)}</span>` : ''}
             </div>
             <div class="row-right">
@@ -983,9 +1037,9 @@
         const note = r.isFallback ? ' · gauge height' : '';
         const pillHtml = r.trend === 'none'
           ? ''
-          : `<span class="trend-pill trend-${r.trend}">${esc(r.trend)}</span>`;
+          : `<span class="trend-pill trend-${esc(r.trend)}">${esc(r.trend)}</span>`;
         return `
-          <button class="list-row river-row" type="button" data-fly-lat="${r.lat}" data-fly-lon="${r.lon}" data-fly-zoom="11">
+          <button class="list-row river-row" type="button" data-fly-lat="${Number(r.lat)}" data-fly-lon="${Number(r.lon)}" data-fly-zoom="11">
             <div class="row-main">
               <span class="row-title">${esc(r.name)}</span>
               <span class="row-sub">USGS ${esc(r.siteId)}${esc(note)} · ${esc(chgText)}</span>
@@ -1003,6 +1057,8 @@
       ? 'Off (toggle chip)'
       : buoys.status === 'loading'
       ? 'Loading…'
+      : buoys.status === 'partial'
+      ? 'Partial data'
       : buoys.status === 'offline'
       ? 'Offline · saved'
       : buoys.status === 'unavailable'
@@ -1011,22 +1067,28 @@
 
     const buoyRows = (buoys.buoys || [])
       .map((b) => {
-        const wave = b.fresh && b.waveFt != null ? `${b.waveFt.toFixed(1)} ft` : b.fresh ? 'No wave' : '';
-        const obsLabel = b.observedAt ? `Obs ${LYR.buoys.formatObsTime(b.observedAt)}` : 'No recent data';
+        const wave = b.fresh && b.waveFt != null
+          ? `${b.waveFt.toFixed(1)} ft`
+          : b.fresh && b.airTempF != null
+          ? `${Math.round(b.airTempF)}°F`
+          : b.fresh
+          ? 'Active'
+          : '';
+        const obsLabel = b.observedAt ? `Obs ${LYR.buoys.formatObsTime(b.waveFt != null && b.waveAt ? b.waveAt : b.observedAt)}` : 'No recent data';
         const sub = [
           b.fresh && b.windMph != null ? `Wind ${Math.round(b.windMph)} mph` : null,
           b.fresh && b.waterTempF != null ? `Water ${Math.round(b.waterTempF)}°F` : null,
+          LYR.buoys.savedReading(b),
           obsLabel,
           `GLOS ${b.orgId}`
         ]
           .filter(Boolean)
           .join(' · ');
-        // Show stale status ONLY ONCE (badge only, no duplicate text)
         const rightHtml = b.fresh
           ? `<span style="font-size:0.86rem;font-weight:700;color:#93c5fd;">${esc(wave)}</span>`
           : `<span class="trend-pill trend-none">stale</span>`;
         return `
-          <button class="list-row" type="button" data-fly-lat="${b.lat}" data-fly-lon="${b.lon}" data-fly-zoom="10" style="${b.fresh ? '' : 'opacity:0.65;'}">
+          <button class="list-row" type="button" data-fly-lat="${Number(b.lat)}" data-fly-lon="${Number(b.lon)}" data-fly-zoom="10" style="${b.fresh ? '' : 'opacity:0.65;'}">
             <div class="row-main">
               <span class="row-title">${esc(b.name)}</span>
               <span class="row-sub">${esc(sub)}</span>
@@ -1039,7 +1101,58 @@
       })
       .join('');
 
+    const shoreRows = (buoys.shoreStations || [])
+      .map((s) => {
+        const dir = LYR.buoys.degToCompass ? LYR.buoys.degToCompass(s.windDir) : '';
+        const windStr = s.fresh && s.windMph != null ? `${dir ? dir + ' ' : ''}${Math.round(s.windMph)} mph` : '';
+        const obsLabel = s.observedAt ? `Obs ${LYR.buoys.formatObsTime(s.observedAt)}` : 'No recent data';
+        const sub = [
+          s.fresh && s.gustMph != null ? `Gust ${Math.round(s.gustMph)} mph` : null,
+          s.fresh && s.tempF != null ? `Air ${Math.round(s.tempF)}°F` : null,
+          LYR.buoys.savedReading(s),
+          obsLabel,
+          `NWS ${s.id}`
+        ]
+          .filter(Boolean)
+          .join(' · ');
+        const rightHtml = s.fresh
+          ? `<span style="font-size:0.82rem;font-weight:700;color:#5eead4;">${esc(windStr || 'Obs')}</span>`
+          : `<span class="trend-pill trend-none">stale</span>`;
+        return `
+          <button class="list-row" type="button" data-fly-lat="${Number(s.lat)}" data-fly-lon="${Number(s.lon)}" data-fly-zoom="10" style="${s.fresh ? '' : 'opacity:0.65;'}">
+            <div class="row-main">
+              <span class="row-title">${esc(s.name)} <span class="station-tag">Shore</span></span>
+              <span class="row-sub">${esc(sub)}</span>
+            </div>
+            <div class="row-right">
+              ${rightHtml}
+            </div>
+          </button>
+        `;
+      })
+      .join('');
+
+    const expandedLake = container.querySelector('.marine-details[open]') &&
+      container.querySelector('[data-select-lake].active')?.dataset.selectLake;
+    const lakeConditionsHtml = LYR.marine && LYR.marine.renderLakeConditionsHtml
+      ? LYR.marine.renderLakeConditionsHtml()
+      : '';
+
     container.innerHTML = `
+      ${lakeConditionsHtml}
+
+      <div class="data-card ${!layerState.buoys ? '' : buoys.status === 'offline' || buoys.status === 'unavailable' ? 'dimmed' : ''}">
+        <div class="card-head">
+          <h3 class="card-title"><span class="chip-dot dot-buoys"></span>Lake Observations (Buoys &amp; Shore)</h3>
+          <span class="freshness-text ${buoys.status === 'offline' ? 'is-offline' : ''}">${esc(buoyFresh)}</span>
+        </div>
+        ${
+          !layerState.buoys
+            ? '<div class="status-banner info">Lake observations are off by default. Tap the <strong>Buoys</strong> chip (or Marine → Lake obs) to load GLOS buoys &amp; NWS shore stations.</div>'
+            : (buoyRows + shoreRows) || '<div class="status-banner">No recent lake observations available right now.</div>'
+        }
+      </div>
+
       <div class="data-card ${rivers.status === 'offline' || rivers.status === 'unavailable' ? 'dimmed' : ''}">
         <div class="card-head">
           <h3 class="card-title"><span class="chip-dot dot-rivers"></span>U.P. Rivers (USGS)</h3>
@@ -1047,20 +1160,13 @@
         </div>
         ${riverRows || '<div class="status-banner">River gauge data is currently unavailable or timed out. Tap Refresh to retry.</div>'}
       </div>
-
-      <div class="data-card ${!layerState.buoys ? '' : buoys.status === 'offline' || buoys.status === 'unavailable' ? 'dimmed' : ''}">
-        <div class="card-head">
-          <h3 class="card-title"><span class="chip-dot dot-buoys"></span>Lake Superior Buoys (GLOS)</h3>
-          <span class="freshness-text ${buoys.status === 'offline' ? 'is-offline' : ''}">${esc(buoyFresh)}</span>
-        </div>
-        ${
-          !layerState.buoys
-            ? '<div class="status-banner info">Buoys layer is off by default. Tap the <strong>Buoys</strong> chip at the top to fetch GLOS Seagull observations.</div>'
-            : buoyRows || '<div class="status-banner">No recent buoy observations available right now.</div>'
-        }
-      </div>
     `;
 
+    if (LYR.marine && LYR.marine.bindLakeConditionsEvents) {
+      LYR.marine.bindLakeConditionsEvents(container);
+      const details = container.querySelector('.marine-details');
+      if (details && expandedLake === LYR.marine.getState().selectedLake) details.open = true;
+    }
     bindFlyRows(container);
   }
 
@@ -1092,7 +1198,7 @@
             }) + ' ET'
           : '—';
         return `
-          <article class="alert-card sev-${sev}">
+          <article class="alert-card sev-${esc(sev)}">
             <div class="card-head">
               <h3 class="alert-headline">${esc(a.event)}</h3>
               <span class="freshness-text">${esc(a.severity)}</span>
@@ -1233,7 +1339,9 @@
             if (entry.kind === 'cam') {
               const c = entry.item;
               const ico = window.UP_ICONS ? `<span class="search-row-icon type-cam">${window.UP_ICONS.svg('cam', 13)}</span>` : '';
-              const meta = ['Live cam', c.owner, c.county].filter(Boolean).join(' · ');
+              const kindLabel = c.kindLabel || (c.kind === 'video' ? 'Live video' : 'Still image');
+              const rightTag = c.kind === 'video' ? 'Video' : 'Still';
+              const meta = [kindLabel, c.owner, c.county].filter(Boolean).join(' · ');
               return `
                 <button class="list-row" type="button" data-cam-id="${esc(c.id)}">
                   <div class="row-main">
@@ -1241,7 +1349,7 @@
                     <span class="row-sub">${esc(meta)}</span>
                   </div>
                   <div class="row-right">
-                    <span style="font-size:0.7rem;color:#f472b6;">Cam</span>
+                    <span style="font-size:0.72rem;color:#f472b6;">${esc(rightTag)}</span>
                   </div>
                 </button>
               `;
@@ -1281,9 +1389,10 @@
         if (!hit) return;
         const c = hit.item;
         if (!isSidePanelMode()) setSheetSnap('peek');
+        window.UP_MEDIA.setCamsVisible(true);
         flyTo(c.lat, c.lon, 11, isSidePanelMode() ? currentSnap : 'peek');
         setTimeout(() => {
-          if (window.UP_MEDIA && window.UP_MEDIA.openCam) {
+          if (window.UP_MEDIA.isCamsVisible()) {
             window.UP_MEDIA.openCam(c.cam || c);
           }
         }, 380);
@@ -1328,8 +1437,20 @@
     const photoHtml = window.UP_MEDIA && window.UP_MEDIA.photoFigureHtml
       ? window.UP_MEDIA.photoFigureHtml(p.id, 'detail-photo')
       : '';
-    const nearbyCams = window.UP_MEDIA && window.UP_MEDIA.nearbyCamsHtml
-      ? window.UP_MEDIA.nearbyCamsHtml(p.lat, p.lon)
+    const exactCamHtml = window.UP_MEDIA && window.UP_MEDIA.placeCamHtml
+      ? window.UP_MEDIA.placeCamHtml(p.id)
+      : '';
+    const sooVesselHtml = p.id === 'soo-locks' && Array.isArray(CFG.vesselLinks)
+      ? `
+        <div class="data-card" style="margin-top:8px;">
+          <div class="card-head">
+            <h3 class="card-title"><span class="exp-icon ic-ship">${window.UP_ICONS ? window.UP_ICONS.svg('ship', 14) : ''}</span>Vessels &amp; Soo Locks Passage</h3>
+          </div>
+          <div class="popup-links" style="margin-top:0;">
+            ${CFG.vesselLinks.filter((v) => STORE.safeHref(v.url)).map((v) => `<a class="popup-link" href="${esc(v.url)}" target="_blank" rel="noopener noreferrer">${esc(v.label)} ↗</a>`).join('')}
+          </div>
+        </div>
+      `
       : '';
     const catIcon = window.UP_ICONS
       ? `<span class="popup-type-icon">${window.UP_ICONS.svg(p.category, 13)}</span>`
@@ -1348,7 +1469,8 @@
         <span class="fact-chip">Best for: ${esc(p.bestFor)}</span>
         <span class="fact-chip">${esc(p.driveFromIshpeming)} from Ishpeming</span>
       </div>
-      ${nearbyCams}
+      ${exactCamHtml}
+      ${sooVesselHtml}
       <div class="data-card" style="margin-top:8px;">
         <div class="card-head">
           <h3 class="card-title"><span class="chip-dot dot-daylight"></span>Daylight here today</h3>
@@ -1368,7 +1490,7 @@
       </div>
       <div class="detail-actions">
         <button id="detail-fly-btn" class="primary-btn" type="button">Center on map</button>
-        <a class="official-link" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">${esc(p.linkLabel)} ↗</a>
+        <a class="official-link" href="${esc(STORE.safeHref(p.url))}" target="_blank" rel="noopener noreferrer">${esc(p.linkLabel)} ↗</a>
       </div>
     `;
 
@@ -1385,6 +1507,7 @@
     document.getElementById('sheet').classList.add('detail-open');
     document.getElementById('tabs-view').classList.add('hidden');
     document.getElementById('place-detail-view').classList.remove('hidden');
+    triggerPanelEnter(detailEl);
 
     const sheetBody = document.getElementById('sheet-body');
     if (sheetBody) sheetBody.scrollTop = 0;
@@ -1396,11 +1519,11 @@
 
   function renderStatusFooter() {
     const el = document.getElementById('data-status-list');
-    const names = ['aurora', 'weather', 'radar', 'alerts', 'rivers', 'buoys', 'daylight', 'labels'];
+    const names = ['aurora', 'weather', 'radar', 'alerts', 'rivers', 'buoys', 'daylight', 'labels', 'cams'];
     el.innerHTML = names
       .map((name) => {
-        if (name === 'labels') {
-          return `<span class="status-chip ${layerState.labels ? 'ok' : 'off'}">labels: ${layerState.labels ? 'on' : 'off'}</span>`;
+        if (name === 'labels' || name === 'cams') {
+          return `<span class="status-chip ${layerState[name] ? 'ok' : 'off'}">${name}: ${layerState[name] ? 'on' : 'off'}</span>`;
         }
         const st = LYR[name] && LYR[name].getState ? LYR[name].getState() : { status: 'idle' };
         let cls = 'status-chip';
@@ -1471,11 +1594,16 @@
       LYR.daylight.refresh().then(onLayerDone(renderSkyTab)),
       LYR.aurora.refresh().then(onLayerDone(renderSkyTab)),
       LYR.weather.refresh().then(onLayerDone(renderSkyTab)),
-      LYR.alerts.refresh().then(onLayerDone(renderAlertsTab)),
+      LYR.alerts.refresh().then(onLayerDone(() => {
+        renderAlertsTab();
+        renderWaterTab();
+        window.UP_NATURE?.refreshPopup();
+      })),
       LYR.rivers.refresh().then(onLayerDone(renderWaterTab))
     ];
     if (layerState.radar) tasks.push(LYR.radar.refresh().then(onLayerDone(() => {})));
     if (layerState.buoys) tasks.push(LYR.buoys.refresh().then(onLayerDone(renderWaterTab)));
+    if (LYR.marine && LYR.marine.refresh) tasks.push(LYR.marine.refresh().then(onLayerDone(renderWaterTab)));
 
     await Promise.allSettled(tasks);
 
@@ -1519,6 +1647,23 @@
         scheduleWeatherRelayout(0);
       });
     }
+    if (LYR.marine && LYR.marine.init) {
+      LYR.marine.init(map, {
+        focusCell: (bounds) => {
+          const snap = window.innerHeight >= 800 ? 'half' : 'peek';
+          if (!isSidePanelMode()) setSheetSnap(snap);
+          const pad = getVisiblePadding(snap);
+          map.closePopup();
+          map.fitBounds(bounds, {
+            paddingTopLeft: pad.topLeft, paddingBottomRight: pad.bottomRight,
+            maxZoom: 13, animate: false
+          });
+        },
+        onUpdate: () => {
+          renderWaterTab();
+        }
+      });
+    }
     initSheetDrag();
     initLayerChips();
     initTabs();
@@ -1542,8 +1687,11 @@
       }
     });
 
+    document.body.classList.toggle('page-hidden', document.hidden);
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible') {
+      const hidden = document.visibilityState !== 'visible';
+      document.body.classList.toggle('page-hidden', hidden);
+      if (!hidden) {
         startVisiblePolling();
         refreshAll(false);
       } else {
@@ -1586,6 +1734,10 @@
         'ic-bch': 'beach',
         'ic-lh': 'lighthouse',
         'ic-cam': 'cam',
+        'ic-ice': 'ice',
+        'ic-pres': 'preserve',
+        'ic-wreck': 'wreck',
+        'ic-ship': 'ship',
         'ic-drv': 'drive',
         'ic-hist': 'history'
       };
@@ -1618,6 +1770,13 @@
 
     if (window.UP_MEDIA && window.UP_MEDIA.init) {
       window.UP_MEDIA.init(map, {
+        initialCamsVisible: !!layerState.cams,
+        onCamsChange: (visible) => {
+          layerState.cams = !!visible;
+          STORE.saveLayerState(layerState);
+          syncChipUI();
+          renderStatusFooter();
+        },
         onDataReady: (kind) => {
           if (kind === 'cams' && placesSearchQuery.trim()) renderPlacesList();
           if (window.UP_NATURE) window.UP_NATURE.refreshPopup();
@@ -1675,7 +1834,11 @@
       exploreAllOff.addEventListener('click', () => {
         if (window.UP_NATURE) window.UP_NATURE.setAll(false);
         if (window.UP_MEDIA && window.UP_MEDIA.setAllOff) window.UP_MEDIA.setAllOff();
+        if (layerState.buoys) toggleMainLayer('buoys');
+        if (LYR.marine && LYR.marine.setAllOff) LYR.marine.setAllOff();
         syncExploreChips();
+        syncChipUI();
+        renderStatusFooter();
       });
     }
     document.querySelectorAll('.explore-chip[data-nature]').forEach((btn) => {

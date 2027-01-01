@@ -1,55 +1,107 @@
-/* UP Live Map — Daylight & Night Terminator Layer (computed in-page) */
+/* UP Live Map — Daylight & Soft Twilight Terminator Layer (computed in-page) */
 window.UP_LAYERS = window.UP_LAYERS || {};
 
 window.UP_LAYERS.daylight = (function () {
   let map = null;
   let layerGroup = null;
+  let nightPoly = null;
+  let outerBand = null;
+  let midBand = null;
+  let goldEdge = null;
+  let minuteTimer = null;
   let state = {
     status: 'ok',
     updatedAt: null,
     visible: true
   };
 
+  function isReducedMotion() {
+    return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+
+  function ensurePaths() {
+    if (!layerGroup || nightPoly) return;
+    // Deep navy night-side shading (keeps satellite imagery crisp & legible)
+    nightPoly = L.polygon([], {
+      color: 'transparent',
+      fillColor: '#050b1c',
+      fillOpacity: 0.25,
+      interactive: false
+    }).addTo(layerGroup);
+
+    // Wide soft deep-violet twilight transition band
+    outerBand = L.polyline([], {
+      color: '#6366f1',
+      weight: 18,
+      opacity: 0.14,
+      lineCap: 'round',
+      lineJoin: 'round',
+      interactive: false
+    }).addTo(layerGroup);
+
+    // Mid violet-amber twilight glow
+    midBand = L.polyline([], {
+      color: '#a78bfa',
+      weight: 7,
+      opacity: 0.22,
+      lineCap: 'round',
+      lineJoin: 'round',
+      interactive: false
+    }).addTo(layerGroup);
+
+    // Thin warm-gold twilight boundary (solid, calm — moves naturally every minute)
+    goldEdge = L.polyline([], {
+      color: '#fcd34d',
+      weight: 1.6,
+      opacity: 0.68,
+      lineCap: 'round',
+      lineJoin: 'round',
+      interactive: false
+    }).addTo(layerGroup);
+  }
+
   function draw() {
     if (!layerGroup) return;
-    layerGroup.clearLayers();
-    if (!state.visible) return;
+    if (!state.visible || document.hidden || document.body.classList.contains('map-moving')) return;
+    ensurePaths();
 
     const { line, polygon } = window.UP_DAYLIGHT.getTerminatorGeometry(new Date());
-
-    // Subtle night-side shading (keeps satellite imagery bright & legible)
-    L.polygon(polygon, {
-      color: 'transparent',
-      fillColor: '#040916',
-      fillOpacity: 0.24,
-      interactive: false
-    }).addTo(layerGroup);
-
-    // Subtle outer violet-teal glow along the terminator
-    L.polyline(line, {
-      color: '#a78bfa',
-      weight: 9,
-      opacity: 0.22,
-      interactive: false
-    }).addTo(layerGroup);
-
-    // Crisp glowing terminator line
-    L.polyline(line, {
-      color: '#fcd34d',
-      weight: 2,
-      opacity: 0.72,
-      dashArray: '6 6',
-      interactive: false
-    }).addTo(layerGroup);
-
+    nightPoly.setLatLngs(polygon);
+    outerBand.setLatLngs(line);
+    midBand.setLatLngs(line);
+    goldEdge.setLatLngs(line);
     state.updatedAt = Date.now();
+  }
+
+  function syncMinuteTimer() {
+    if (minuteTimer) {
+      clearInterval(minuteTimer);
+      minuteTimer = null;
+    }
+    if (!state.visible || document.visibilityState !== 'visible' || isReducedMotion()) return;
+    minuteTimer = setInterval(() => {
+      if (state.visible && document.visibilityState === 'visible') {
+        draw();
+      } else {
+        syncMinuteTimer();
+      }
+    }, 60000);
   }
 
   function init(leafletMap) {
     map = leafletMap;
+    map.on('moveend', () => {
+      if (!state.updatedAt || Date.now() - state.updatedAt >= 60000) draw();
+    });
+    window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', syncMinuteTimer);
     layerGroup = L.layerGroup();
     if (state.visible) layerGroup.addTo(map);
     draw();
+    syncMinuteTimer();
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && state.visible) draw();
+      syncMinuteTimer();
+    });
   }
 
   function setVisible(visible) {
@@ -57,7 +109,8 @@ window.UP_LAYERS.daylight = (function () {
     if (!map || !layerGroup) return;
     if (visible && !map.hasLayer(layerGroup)) layerGroup.addTo(map);
     if (!visible && map.hasLayer(layerGroup)) map.removeLayer(layerGroup);
-    draw();
+    if (visible) draw();
+    syncMinuteTimer();
   }
 
   async function refresh() {

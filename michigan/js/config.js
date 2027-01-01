@@ -49,14 +49,88 @@ window.UP_CONFIG = {
     '04067500'  // Menominee River near McAllister, WI/MI
   ],
 
-  // Curated active Lake Superior GLOS Seagull buoys for /api/v2/obs-latest
-  // Removed unused empty datasets (136, 65, 64, 66). Units in v2/obs-latest: wave (m), water (K), wind (m/s)
+  // Curated Great Lakes GLOS Seagull buoys for /api/v2/obs-latest
+  // Units in v2/obs-latest: wave (m), water (K), wind (m/s), airTemp (K)
   glosBuoys: [
-    { id: 140, name: 'Grand Marais', lat: 46.6957, lon: -86.0038, orgId: 'SPOT-1361', params: { wave: 2287, water: 2286, wind: 2290 } },
-    { id: 172, name: 'Munising', lat: 46.5703, lon: -86.5682, orgId: 'SPOT-1362', params: { wave: 3018, water: 3017, wind: 3021 } },
-    { id: 632, name: 'East Superior', lat: 47.5880, lon: -86.5880, orgId: 'SPOT-31300C', params: { wave: 9456, water: 9904, wind: 9459 } },
-    { id: 692, name: 'Crisp Point', lat: 46.7757, lon: -85.2645, orgId: 'SPOT-33251C', params: { wave: 10284, water: 10289, wind: 10293 } },
-    { id: 139, name: 'Marquette', lat: 46.5983, lon: -87.3720, orgId: 'SPOT-1360', params: { wave: 2279, water: 2278, wind: 2282 } }
+    { id: 140, name: 'Grand Marais', lake: 'superior', lat: 46.6957, lon: -86.0038, orgId: 'SPOT-1361', params: { wave: 2287, water: 2286, wind: 2290 } },
+    { id: 172, name: 'Munising', lake: 'superior', lat: 46.5703, lon: -86.5682, orgId: 'SPOT-1362', params: { wave: 3018, water: 3017, wind: 3021 } },
+    { id: 632, name: 'East Superior', lake: 'superior', lat: 47.5880, lon: -86.5880, orgId: 'SPOT-31300C', ndbcId: '45213', params: { wave: 9456, water: 9904, wind: 9459 } },
+    { id: 692, name: 'Crisp Point', lake: 'superior', lat: 46.7757, lon: -85.2645, orgId: 'SPOT-33251C', params: { wave: 10284, water: 10289, wind: 10293 } },
+    { id: 139, name: 'Marquette', lake: 'superior', lat: 46.5983, lon: -87.3720, orgId: 'SPOT-1360', params: { wave: 2279, water: 2278, wind: 2282 } },
+    { id: 633, name: 'North Lake Huron', lake: 'huron', lat: 45.3515, lon: -82.8450, orgId: 'SPOT-31302C', params: { wave: 9463, water: 9902, wind: 9466 } },
+    { id: 11, name: 'Spectacle Reef', lake: 'huron', lat: 45.7730, lon: -84.1370, orgId: 'GLOS-11', params: { airTemp: 13 } }
+  ],
+
+  // NWS coastal shore stations (active year-round, filling winter & northern Lake Michigan gaps)
+  coastalStations: [
+    { id: 'MCGM4', name: 'Marquette C.G.', lake: 'superior', lat: 46.5500, lon: -87.3800, ndbcId: 'MCGM4' },
+    { id: 'KP53', name: 'Munising Lakeshore', lake: 'superior', lat: 46.4100, lon: -86.6500 },
+    { id: 'PNLM4', name: 'Port Inland', lake: 'michigan', lat: 45.9680, lon: -85.8690, ndbcId: 'PNLM4' },
+    { id: 'NABM4', name: 'Naubinway', lake: 'michigan', lat: 46.0880, lon: -85.4480, ndbcId: 'NABM4' },
+    { id: 'MACM4', name: 'Mackinaw City', lake: 'huron', lat: 45.7800, lon: -84.7300, ndbcId: 'MACM4' }
+  ],
+
+  // Fixed NWS marine gridpoints & nearshore forecast offices per Great Lake (no /points lookup)
+  // gridCell lists Leaflet [lat, lon] corners from each fixed NWS gridUrl polygon.
+  marineLakes: {
+    superior: {
+      id: 'superior',
+      label: 'Superior',
+      fullName: 'Lake Superior',
+      zonePrefix: 'LSZ',
+      gridLocation: '46.63°N 87.35°W',
+      gridUrl: 'https://api.weather.gov/gridpoints/MQT/154,75',
+      gridCell: [[46.6306, -87.3536], [46.6516, -87.3519], [46.6528, -87.3826], [46.6317, -87.3843]],
+      nshOffice: 'MQT',
+      center: [46.9, -86.8],
+      zoom: 7
+    },
+    michigan: {
+      id: 'michigan',
+      label: 'Michigan',
+      fullName: 'Northern Lake Michigan',
+      zonePrefix: 'LMZ',
+      gridLocation: '45.93°N 85.85°W',
+      gridUrl: 'https://api.weather.gov/gridpoints/APX/17,101',
+      gridCell: [[45.9296, -85.8509], [45.9508, -85.8488], [45.9522, -85.8793], [45.931, -85.8813]],
+      nshOffice: 'APX',
+      center: [45.85, -86.1],
+      zoom: 8
+    },
+    huron: {
+      id: 'huron',
+      label: 'Huron',
+      fullName: 'Northern Lake Huron & Straits',
+      zonePrefix: 'LHZ',
+      gridLocation: '45.84°N 84.09°W',
+      gridUrl: 'https://api.weather.gov/gridpoints/DTX/17,194',
+      gridCell: [[45.8386, -84.0861], [45.8597, -84.0836], [45.8614, -84.114], [45.8403, -84.1164]],
+      nshOffice: 'APX',
+      center: [45.85, -84.2],
+      zoom: 8
+    }
+  },
+
+  // Verified CHS IWLS Canadian water-level gauges near Sault Ste. Marie (supplement while NOAA CO-OPS is offline)
+  canadaWaterLevels: [
+    { id: '5cebf1e43d0f4a073c4bc385', code: '10920', name: 'Gros Cap (Whitefish Bay)', lake: 'superior', lat: 46.5291, lon: -84.5863, igldOffsetM: 183.2 },
+    { id: '5cebf1e43d0f4a073c4bc387', code: '10980', name: 'Sault Ste. Marie (Above Locks)', lake: 'superior', lat: 46.5123, lon: -84.3672 }
+  ],
+
+  // External NOAA CO-OPS US water-level station pages (live API skipped due to verified HTTP 504 outage)
+  noaaWaterLevelLinks: [
+    { id: '9099018', name: 'Marquette C.G.', lake: 'superior', url: 'https://tidesandcurrents.noaa.gov/stationhome.html?id=9099018' },
+    { id: '9076070', name: 'Sault Ste. Marie (SW Pier)', lake: 'superior', url: 'https://tidesandcurrents.noaa.gov/stationhome.html?id=9076070' },
+    { id: '9087096', name: 'Port Inland', lake: 'michigan', url: 'https://tidesandcurrents.noaa.gov/stationhome.html?id=9087096' },
+    { id: '9075080', name: 'Mackinaw City', lake: 'huron', url: 'https://tidesandcurrents.noaa.gov/stationhome.html?id=9075080' }
+  ],
+
+  // External vessel tracking & Soo Locks links (link-only per MARITIME.md)
+  vesselLinks: [
+    { label: 'BoatNerd Vessel Map', url: 'https://ais.boatnerd.com/passage' },
+    { label: 'BoatNerd Passages', url: 'https://www.boatnerd.com/vessel-passage/' },
+    { label: 'LCA Soo Locks', url: 'https://lcaships.com/programs/infrastructure/soo-locks/' },
+    { label: 'MarineTraffic', url: 'https://www.marinetraffic.com/' }
   ],
 
   // Evergreen seasonal tips keyed to month (0 = Jan .. 11 = Dec)
@@ -89,12 +163,13 @@ window.UP_CONFIG = {
     'MIZ009', 'MIZ010', 'MIZ011', 'MIZ012', 'MIZ013', 'MIZ014', 'MIZ015',
     'MIZ084', 'MIZ085', 'MIZ086', 'MIZ087', 'MIZ088', 'MIZ095', 'MIZ096', 'MIZ097', 'MIZ098'
   ],
-  // Great Lakes marine zones surrounding the U.P.
+  // Great Lakes marine zones surrounding the U.P. (includes LSZ321 Whitefish Bay & LSZ322 St. Marys River)
   upMarineZones: [
-    // Lake Superior (central & eastern, Keweenaw, Whitefish Bay)
+    // Lake Superior (central & eastern, Keweenaw, Whitefish Bay, St. Marys River)
     'LSZ162', 'LSZ240', 'LSZ241', 'LSZ242', 'LSZ243', 'LSZ244', 'LSZ245',
     'LSZ246', 'LSZ247', 'LSZ248', 'LSZ249', 'LSZ250', 'LSZ251',
     'LSZ261', 'LSZ262', 'LSZ263', 'LSZ264', 'LSZ265', 'LSZ266', 'LSZ267',
+    'LSZ321', 'LSZ322',
     // Northern Lake Michigan & Green Bay
     'LMZ221', 'LMZ248', 'LMZ250', 'LMZ261', 'LMZ323', 'LMZ341', 'LMZ342', 'LMZ344',
     // St. Marys River & Northern Lake Huron / Straits

@@ -2,12 +2,12 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self' upmap:; script-src 'self' upmap:; style-src 'self' upmap: 'unsafe-inline'; img-src 'self' upmap: data: blob: https://server.arcgisonline.com https://tilecache.rainviewer.com https://api.rainviewer.com https://gibs.earthdata.nasa.gov; connect-src 'self' upmap: https://api.open-meteo.com https://api.rainviewer.com https://tilecache.rainviewer.com https://api.weather.gov https://waterservices.usgs.gov https://seagull-api.glos.org https://services.swpc.noaa.gov https://server.arcgisonline.com; font-src 'self' upmap: data:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' upmap:; script-src 'self' upmap:; style-src 'self' upmap: 'unsafe-inline'; img-src 'self' upmap: data: blob: https://server.arcgisonline.com https://tilecache.rainviewer.com https://gibs.earthdata.nasa.gov; connect-src 'self' upmap: https://api.open-meteo.com https://api.rainviewer.com https://api.weather.gov https://waterservices.usgs.gov https://seagull-api.glos.org https://services.swpc.noaa.gov https://mapservices.weather.noaa.gov https://api-iwls.dfo-mpo.gc.ca; font-src 'self' upmap: data:; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#070b14" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="description" content="UP Live Map — a night-mode mission-control map of Michigan's Upper Peninsula with live aurora, weather, radar, NWS alerts, USGS rivers, Lake Superior buoys, and solar daylight." />
+  <meta name="description" content="UP Live Map — a night-mode mission-control map of Michigan's Upper Peninsula with live aurora, weather, radar, NWS alerts, USGS rivers, Great Lakes conditions, cameras, and solar daylight." />
   <title>UP Live Map — Michigan's Upper Peninsula</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23070b14'/%3E%3Ccircle cx='16' cy='16' r='8' fill='none' stroke='%232dd4bf' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23a78bfa'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css" />
@@ -53,6 +53,10 @@
           <span class="chip-dot dot-weather" aria-hidden="true"></span>
           <span>Weather</span>
         </button>
+        <button class="chip-btn chip-cams" type="button" data-layer="cams" aria-pressed="false">
+          <span class="exp-icon ic-cam" aria-hidden="true"></span>
+          <span>Cams</span>
+        </button>
         <button class="chip-btn" type="button" data-layer="radar" aria-pressed="false">
           <span class="chip-dot dot-radar" aria-hidden="true"></span>
           <span>Radar</span>
@@ -96,15 +100,25 @@
       </div>
     </div>
 
-    <!-- Collapsible Explore Panel (8 Static Nature Layers + Legend) -->
-    <section id="explore-panel" class="explore-panel hidden" role="region" aria-label="Explore U.P. natural features">
+    <!-- Collapsible Layers & Explore Panel (Marine, Nature, NASA Earth + Legend) -->
+    <section id="explore-panel" class="explore-panel hidden" role="region" aria-label="Explore U.P. marine and natural layers">
       <div class="explore-head">
-        <span class="explore-title">Explore U.P. Nature</span>
+        <span class="explore-title">Layers &amp; Explore</span>
         <div class="explore-head-actions">
           <button id="explore-all-off-btn" class="mini-btn" type="button">All off</button>
-          <button id="explore-close-btn" class="mini-btn" type="button" aria-label="Close Explore panel">Done</button>
+          <button id="explore-close-btn" class="mini-btn" type="button" aria-label="Close Layers &amp; Explore panel">Done</button>
         </div>
       </div>
+      <div class="explore-subhead explore-subhead-first">Marine</div>
+      <div class="explore-grid" id="marine-toggles">
+        <button class="explore-chip" type="button" data-layer="buoys" aria-pressed="false"><span class="chip-dot dot-buoys" aria-hidden="true"></span>Lake obs</button>
+        <button class="explore-chip" type="button" data-marine="ice" aria-pressed="false"><span class="exp-icon ic-ice"></span>Ice cover</button>
+        <button class="explore-chip" type="button" data-marine="preserves" aria-pressed="false"><span class="exp-icon ic-pres"></span>Preserves</button>
+        <button class="explore-chip" type="button" data-marine="wrecks" aria-pressed="false"><span class="exp-icon ic-wreck"></span>Shipwrecks</button>
+        <button class="explore-chip" type="button" data-nature="lighthouses" aria-pressed="false"><span class="exp-icon ic-lh"></span>Lighthouses</button>
+      </div>
+      <div id="marine-status" class="marine-note-line" role="status" hidden></div>
+      <div class="explore-subhead">Explore U.P. Nature</div>
       <div class="explore-grid" id="explore-toggles">
         <button class="explore-chip" type="button" data-nature="waterfalls" aria-pressed="true"><span class="exp-icon ic-wf"></span>Waterfalls</button>
         <button class="explore-chip" type="button" data-nature="rivers" aria-pressed="true"><span class="exp-icon ic-rv"></span>River courses</button>
@@ -113,8 +127,6 @@
         <button class="explore-chip" type="button" data-nature="scenic" aria-pressed="true"><span class="exp-icon ic-sc"></span>Scenic</button>
         <button class="explore-chip" type="button" data-nature="parks" aria-pressed="false"><span class="exp-icon ic-pk"></span>Parks</button>
         <button class="explore-chip" type="button" data-nature="beaches" aria-pressed="false"><span class="exp-icon ic-bch"></span>Beaches</button>
-        <button class="explore-chip" type="button" data-nature="lighthouses" aria-pressed="false"><span class="exp-icon ic-lh"></span>Lighthouses</button>
-        <button class="explore-chip" type="button" data-cams="true" aria-pressed="false"><span class="exp-icon ic-cam"></span>Live cams</button>
       </div>
       <div class="explore-subhead">NASA Earth</div>
       <div class="explore-grid" id="gibs-toggles">
@@ -146,7 +158,10 @@
         <span class="legend-item"><span class="exp-icon ic-lh"></span>Lighthouse</span>
         <span class="legend-item"><span class="exp-icon ic-hist"></span>History</span>
         <span class="legend-item"><span class="exp-icon ic-drv"></span>Drive</span>
-        <span class="legend-item"><span class="exp-icon ic-cam"></span>Live cam</span>
+        <span class="legend-item"><span class="exp-icon ic-cam"></span>Cams</span>
+        <span class="legend-item"><span class="exp-icon ic-ice"></span>Ice</span>
+        <span class="legend-item"><span class="exp-icon ic-pres"></span>Preserve</span>
+        <span class="legend-item"><span class="exp-icon ic-wreck"></span>Wreck</span>
       </div>
     </section>
 
@@ -216,7 +231,7 @@
           </section>
 
           <section id="panel-places" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-places" hidden>
-            <input id="place-search-input" class="place-search-input" type="search" placeholder="Search places, waterfalls, lakes, trails…" aria-label="Search places and natural features" />
+            <input id="place-search-input" class="place-search-input" type="search" placeholder="Search places, cams, waterfalls, lakes…" aria-label="Search places, cameras and natural features" />
             <div id="search-status" role="status" aria-atomic="true"></div>
             <button id="retry-search" class="mini-btn hidden" type="button">Retry full search</button>
             <div class="place-filters" role="group" aria-label="Filter places by category">
@@ -251,7 +266,7 @@
         <footer class="sheet-footer">
           <div class="data-status-list" id="data-status-list" aria-label="Feed freshness status"></div>
           <p class="credits-line">
-            Tiles: Esri · Data: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">&copy; OpenStreetMap contributors</a>, Michigan DNR, NOAA SWPC, Open-Meteo, RainViewer, NWS, USGS, GLOS Seagull · Map: Leaflet 1.9.4
+            Tiles: Esri · Data: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">&copy; OpenStreetMap contributors</a>, Michigan DNR &amp; MUPC, NOAA SWPC/NWS/USNIC, Open-Meteo, RainViewer, USGS, GLOS Seagull, CHS IWLS · Map: Leaflet 1.9.4
           </p>
         </footer>
       </div>
@@ -273,6 +288,7 @@
   <script src="js/layers/alerts.js"></script>
   <script src="js/layers/rivers.js"></script>
   <script src="js/layers/buoys.js"></script>
+  <script src="js/layers/marine.js"></script>
   <script src="js/layers/daylightLayer.js"></script>
   <script src="js/tonight.js"></script>
   <script src="js/app.js"></script>

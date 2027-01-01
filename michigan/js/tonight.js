@@ -34,7 +34,7 @@ window.UP_TONIGHT = (function () {
     });
     if (severeAlert) {
       return {
-        badge: `${severeAlert.severity} Alert`,
+        badge: `${alerts.status === 'offline' ? 'Saved · ' : ''}${severeAlert.severity} Alert`,
         badgeClass: 'badge-alert',
         title: severeAlert.event,
         desc: `${severeAlert.areaDesc}. ${severeAlert.headline || 'Check the Alerts tab for full details and timing.'}`,
@@ -63,7 +63,7 @@ window.UP_TONIGHT = (function () {
     }
 
     // 3. Lake Superior wave readout using real thresholds (<1 ft calm, 1–3 ft moderate, >3 ft rough)
-    const activeWaves = (buoys && buoys.buoys || []).filter((b) => b.fresh && b.waveFt != null);
+    const activeWaves = (buoys && buoys.buoys || []).filter((b) => buoys.visible && b.fresh && b.waveFt != null);
     if (activeWaves.length) {
       activeWaves.sort((a, b) => a.waveFt - b.waveFt);
       const best = activeWaves[0];

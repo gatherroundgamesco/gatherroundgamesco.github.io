@@ -14,6 +14,65 @@ window.UP_LAYERS.alerts = (function () {
     visible: true
   };
 
+  const BEACH_HAZARD_EVENTS = new Set([
+    'beach hazards statement',
+    'rip current statement',
+    'high surf advisory',
+    'high surf warning',
+    'rip current advisory',
+    'high rip risk'
+  ]);
+
+  function pointInRing(lon, lat, ring) {
+    let inside = false;
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      const xi = ring[i][0], yi = ring[i][1];
+      const xj = ring[j][0], yj = ring[j][1];
+      const intersect = ((yi > lat) !== (yj > lat)) && (lon < ((xj - xi) * (lat - yi)) / (yj - yi + 1e-12) + xi);
+      if (intersect) inside = !inside;
+    }
+    return inside;
+  }
+
+  function pointInGeom(lon, lat, geom) {
+    if (!geom || !geom.coordinates) return false;
+    const checkPoly = (rings) => {
+      if (!rings.length || !pointInRing(lon, lat, rings[0])) return false;
+      for (let h = 1; h < rings.length; h++) {
+        if (pointInRing(lon, lat, rings[h])) return false;
+      }
+      return true;
+    };
+    if (geom.type === 'Polygon') return checkPoly(geom.coordinates);
+    if (geom.type === 'MultiPolygon') {
+      for (let i = 0; i < geom.coordinates.length; i++) {
+        if (checkPoly(geom.coordinates[i])) return true;
+      }
+    }
+    return false;
+  }
+
+  function getMarineAlerts(zonePrefix) {
+    const pfx = zonePrefix ? String(zonePrefix).toUpperCase() : '';
+    return (state.alerts || []).filter((a) => {
+      const ugcs = Array.isArray(a.ugc) ? a.ugc : [];
+      if (pfx) return ugcs.some((c) => String(c).toUpperCase().startsWith(pfx));
+      return ugcs.some((c) => /^(LSZ|LMZ|LHZ)/i.test(String(c)));
+    });
+  }
+
+  function getBeachAlerts() {
+    return (state.alerts || []).filter((a) => BEACH_HAZARD_EVENTS.has(String(a.event || '').toLowerCase()));
+  }
+
+  function getBeachAlertsAt(lat, lon) {
+    if (typeof lat !== 'number' || typeof lon !== 'number') return [];
+    return getBeachAlerts().filter((a) => {
+      const geoms = Array.isArray(a.geometries) ? a.geometries : [];
+      return geoms.some((g) => pointInGeom(lon, lat, g));
+    });
+  }
+
   function severityColor(sev) {
     switch (String(sev || '').toLowerCase()) {
       case 'extreme': return '#f87171';
@@ -57,12 +116,10 @@ window.UP_LAYERS.alerts = (function () {
 
   async function fetchZoneGeometry(zoneUrl) {
     const cached = window.UP_STORE.loadZoneShape(zoneUrl);
-    if (cached) return cached;
+    if (window.UP_STORE.validPolygon(cached)) return cached;
     try {
-      const res = await fetch(zoneUrl);
-      if (!res.ok) return null;
-      const geo = await res.json();
-      if (geo && geo.geometry) {
+      const geo = await window.UP_STORE.fetchJson(zoneUrl, 5000);
+      if (window.UP_STORE.validPolygon(geo.geometry)) {
         window.UP_STORE.saveZoneShape(zoneUrl, geo.geometry);
         return geo.geometry;
       }
@@ -82,7 +139,7 @@ window.UP_LAYERS.alerts = (function () {
       const color = severityColor(a.severity);
       const geoms = a.geometries || [];
       geoms.forEach((geom) => {
-        if (!geom) return;
+        if (!window.UP_STORE.validPolygon(geom)) return;
         const gLayer = L.geoJSON(geom, {
           style: {
             color,
@@ -93,7 +150,7 @@ window.UP_LAYERS.alerts = (function () {
           }
         });
         gLayer.bindPopup(`
-          <div class="popup-title">${esc(a.event)}</div>
+          <div class="popup-title">${state.status === 'offline' ? 'Saved · ' : ''}${esc(a.event)}</div>
           <div class="popup-sub">${esc(a.severity)} · ${esc(a.areaDesc)}</div>
           ${a.headline ? `<div class="popup-sub" style="margin-top:6px;">${esc(a.headline)}</div>` : ''}
         `);
@@ -117,15 +174,10 @@ window.UP_LAYERS.alerts = (function () {
   }
 
   async function safeFetchJson(url) {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 9000);
     try {
-      const res = await fetch(url, { signal: controller.signal });
-      clearTimeout(timer);
-      if (!res.ok) return { ok: false, data: null };
-      return { ok: true, data: await res.json() };
+      const data = await window.UP_STORE.fetchJson(url);
+      return { ok: Array.isArray(data.features) && data.features.every((f) => f?.properties), data };
     } catch {
-      clearTimeout(timer);
       return { ok: false, data: null };
     }
   }
@@ -145,10 +197,11 @@ window.UP_LAYERS.alerts = (function () {
       const cached = window.UP_STORE.loadCache('alerts');
       state.failedFeeds = failed;
       if (cached && Array.isArray(cached.payload)) {
-        state.alerts = cached.payload;
+        state.alerts = cached.payload.filter((a) => !a.expires || Date.parse(a.expires) > Date.now());
         state.updatedAt = cached.updatedAt;
         state.status = 'offline';
       } else {
+        state.alerts = [];
         state.status = 'unavailable';
       }
       renderAlertShapes();
@@ -170,18 +223,22 @@ window.UP_LAYERS.alerts = (function () {
     for (const f of rawFeatures) {
       const p = f.properties || {};
       const geometries = [];
-      if (f.geometry) {
+      if (p.expires && Date.parse(p.expires) <= Date.now()) continue;
+      if (window.UP_STORE.validPolygon(f.geometry)) {
         geometries.push(f.geometry);
       } else if (Array.isArray(p.affectedZones)) {
         const relevantUrls = p.affectedZones.filter((u) => {
           const code = zoneCodeFromUrl(u);
-          return !code || allowed.zones.has(code) || allowed.counties.has(code);
+          return /^https:\/\/api\.weather\.gov\/zones\/(forecast|county|marine|public)\/[A-Z]{3}\d{3}$/.test(u) &&
+            (allowed.zones.has(code) || allowed.counties.has(code));
         });
         const fetched = await Promise.all(relevantUrls.map(fetchZoneGeometry));
         fetched.forEach((g) => {
           if (g) geometries.push(g);
         });
       }
+      const geocodes = p.geocode || {};
+      const ugc = Array.isArray(geocodes.UGC) ? geocodes.UGC.map(String) : [];
       alerts.push({
         id: f.id || p.id,
         event: p.event || 'Weather Alert',
@@ -191,6 +248,7 @@ window.UP_LAYERS.alerts = (function () {
         description: p.description || '',
         areaDesc: p.areaDesc || 'Upper Peninsula',
         expires: p.expires || null,
+        ugc,
         geometries
       });
     }
@@ -217,6 +275,9 @@ window.UP_LAYERS.alerts = (function () {
     init,
     setVisible,
     refresh,
+    getMarineAlerts,
+    getBeachAlerts,
+    getBeachAlertsAt,
     getState: () => state
   };
 })();

@@ -1,23 +1,30 @@
 {
-  "generatedAt": "2026-12-31T23:16:06-05:00",
-  "about": "Public webcams in and near Michigan's Upper Peninsula, checked on Dec 31, 2026 around 11:12 PM ET. All are link-only: open pageUrl in a new tab. Do not embed images or streams, and do not hotlink imageUrl; imageUrl is recorded only as the verification source.",
+  "generatedAt": "2027-01-01T01:40:35-05:00",
+  "about": "Public webcams in and near Michigan's Upper Peninsula, checked Jan 1, 2027 (ET). All are link-only: open pageUrl in a new tab. Do not embed images or streams, and do not hotlink imageUrl; imageUrl is recorded only as the verification source.",
   "embedPolicy": "link-only for every cam. Embedding permission was not confirmed for any owner, and the site CSP sets frame-src none.",
   "counts": {
-    "total": 68,
-    "mdot": 39,
-    "other": 29,
+    "total": 113,
+    "mdot": 40,
+    "other": 73,
     "byCategory": {
-      "road": 39,
-      "bridge": 5,
-      "harbor": 4,
-      "ski": 6,
-      "town": 2,
-      "island": 8,
+      "road": 41,
+      "bridge": 9,
+      "harbor": 12,
+      "ski": 9,
+      "town": 23,
+      "island": 9,
       "overlook": 1,
-      "lake": 2,
-      "sky": 1
+      "lake": 5,
+      "sky": 2,
+      "trail": 2
     },
-    "dropped": 9
+    "dropped": 9,
+    "kept": 68,
+    "removed": 0,
+    "new": 45,
+    "video": 59,
+    "still": 54,
+    "correctedLinks": 23
   },
   "cams": [
     {
@@ -34,14 +41,27 @@
       "county": "Chippewa County",
       "embed": "link-only",
       "verified": {
-        "checkedAt": "2026-12-31 11:12 PM ET",
-        "http": "200 image/jpeg 29194",
+        "checkedAt": "2027-01-01 01:24 AM ET",
+        "http": "200 image/jpeg",
         "imageSize": [
           720,
           480
         ],
-        "imageLastModified": "2026-12-31 11:08 PM ET",
-        "visualCheck": "shows a road scene"
+        "imageLastModified": "2027-01-01 1:19 AM ET",
+        "evidence": "Image HTTP 200, 720x480; Last-Modified 2027-01-01 1:19 AM ET. Night road view; MDOT orientation: Traffic closest to camera is traveling north."
+      },
+      "link_status": "correct",
+      "status": "working",
+      "kind": "still",
+      "verified_at": "2027-01-01 01:24 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "existing",
+      "link_check": {
+        "pageUrl": "https://mdotjboss.state.mi.us/MiDrive/map?cameras=true&lat=46.48075&lon=-84.353594444&zoom=15&id=756",
+        "result": "correct",
+        "evidence": "Mi Drive link selects camera 756. MDOT record: \"Ashmun St @ 12th Ave\", 46.48075, -84.353594; camera ID, coordinates and image match."
       }
     },
     {
@@ -58,14 +78,27 @@
       "county": "Mackinac County",
       "embed": "link-only",
       "verified": {
-        "checkedAt": "2026-12-31 11:12 PM ET",
-        "http": "200 image/jpeg 20057",
+        "checkedAt": "2027-01-01 01:24 AM ET",
+        "http": "200 image/jpeg",
         "imageSize": [
           720,
           480
         ],
-        "imageLastModified": "2026-12-31 11:07 PM ET",
-        "visualCheck": "shows a road scene"
+        "imageLastModified": "2027-01-01 1:14 AM ET",
+        "evidence": "Image HTTP 200, 720x480; Last-Modified 2027-01-01 1:14 AM ET. Night road view; MDOT orientation: Traffic closest to camera is traveling north."
+      },
+      "link_status": "correct",
+      "status": "working",
+      "kind": "still",
+      "verified_at": "2027-01-01 01:24 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "existing",
+      "link_check": {
+        "pageUrl": "https://mdotjboss.state.mi.us/MiDrive/map?cameras=true&lat=45.89735&lon=-84.74475&zoom=15&id=711",
+        "result": "correct",
+        "evidence": "Mi Drive link selects camera 711. MDOT record: \"I-75 @ South of Castle Rock Rd\", 45.89735, -84.744750; camera ID, coordinates and image match."
       }
     },
     {
@@ -82,14 +115,27 @@
       "county": "Chippewa County",
       "embed": "link-only",
       "verified": {
-        "checkedAt": "2026-12-31 11:12 PM ET",
-        "http": "200 image/jpeg 52249",
+        "checkedAt": "2027-01-01 01:24 AM ET",
+        "http": "200 image/jpeg",
         "imageSize": [
           720,
           480
         ],
-        "imageLastModified": "2026-12-31 11:07 PM ET",
-        "visualCheck": "shows a road scene"
+        "imageLastModified": "2027-01-01 1:24 AM ET",
+        "evidence": "Image HTTP 200, 720x480; Last-Modified 2027-01-01 1:24 AM ET. Night road view; MDOT orientation: Traffic closest to camera is traveling north."
+      },
+      "link_status": "correct",
+      "status": "working",
+      "kind": "still",
+      "verified_at": "2027-01-01 01:24 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "existing",
+      "link_check": {
+        "pageUrl": "https://mdotjboss.state.mi.us/MiDrive/map?cameras=true&lat=46.18625&lon=-84.56087&zoom=15&id=709",
+        "result": "correct",
+        "evidence": "Mi Drive link selects camera 709. MDOT record: \"I-75 @ South of M-48 overpass\", 46.18625, -84.560870; camera ID, coordinates and image match."
       }
     },
     {
@@ -106,14 +152,27 @@
       "county": "Chippewa County",
       "embed": "link-only",
       "verified": {
-        "checkedAt": "2026-12-31 11:12 PM ET",
-        "http": "200 image/jpeg 48146",
+        "checkedAt": "2027-01-01 01:24 AM ET",
+        "http": "200 image/jpeg",
         "imageSize": [
           640,
           480
         ],
-        "imageLastModified": "2026-12-31 11:02 PM ET",
-        "visualCheck": "shows a road scene"
+        "imageLastModified": "2027-01-01 1:20 AM ET",
+        "evidence": "Image HTTP 200, 640x480; Last-Modified 2027-01-01 1:20 AM ET. Night road view; MDOT orientation: Traffic closest to camera is traveling north."
+      },
+      "link_status": "correct",
+      "status": "working",
+      "kind": "still",
+      "verified_at": "2027-01-01 01:24 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "existing",
+      "link_check": {
+        "pageUrl": "https://mdotjboss.state.mi.us/MiDrive/map?cameras=true&lat=46.6004223&lon=-85.2238924&zoom=15&id=2067",
+        "result": "correct",
+        "evidence": "Mi Drive link selects camera 2067. MDOT record: \"M-123 @ Luce/Chippewa County Line\", 46.60042, -85.223892; camera ID, coordinates and image match."
       }
     },
     {
@@ -130,14 +189,27 @@
       "county": "Mackinac County",
       "embed": "link-only",
       "verified": {
-        "checkedAt": "2026-12-31 11:12 PM ET",
-        "http": "200 image/jpeg 40598",
+        "checkedAt": "2027-01-01 01:24 AM ET",
+        "http": "200 image/jpeg",
         "imageSize": [
           800,
           450
         ],
-        "imageLastModified": "2026-12-31 11:01 PM ET",
-        "visualCheck": "shows a road scene"
+        "imageLastModified": "2027-01-01 1:13 AM ET",
+        "evidence": "Image HTTP 200, 800x450; Last-Modified 2027-01-01 1:13 AM ET. Night road view; MDOT orientation: Traffic closest to camera is traveling west."
+      },
+      "link_status": "correct",
+      "status": "working",
+      "kind": "still",
+      "verified_at": "2027-01-01 01:24 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "existing",
+      "link_check": {
+        "pageUrl": "https://mdotjboss.state.mi.us/MiDrive/map?cameras=true&lat=45.999565&lon=-84.3634561&zoom=15&id=2065",
+        "result": "correct",
+        "evidence": "Mi Drive link selects camera 2065. MDOT record: \"M-134 @ M-129\", 45.99956, -84.363456; camera ID, coordinates and image match."
       }
     },
     {
@@ -154,14 +226,27 @@
       "county": "Houghton County",
       "embed": "link-only",
       "verified": {
-        "checkedAt": "2026-12-31 11:12 PM ET",
-        "http": "200 image/jpeg 25804",
+        "checkedAt": "2027-01-01 01:24 AM ET",
+        "http": "200 image/jpeg",
         "imageSize": [
           720,
           480
         ],
-        "imageLastModified": "2026-12-31 11:08 PM ET",
-        "visualCheck": "shows a road scene"
+        "imageLastModified": "2027-01-01 1:08 AM ET",
+        "evidence": "Image HTTP 200, 720x480; Last-Modified 2027-01-01 1:08 AM ET. Night road view; MDOT orientation: View from intersection camera."
+      },
+      "link_status": "correct",
+      "status": "working",
+      "kind": "still",
+      "verified_at": "2027-01-01 01:24 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "existing",
+      "link_check": {
+        "pageUrl": "https://mdotjboss.state.mi.us/MiDrive/map?cameras=true&lat=46.88494&lon=-88.8637&zoom=15&id=712",
+        "result": "correct",
+        "evidence": "Mi Drive link selects camera 712. MDOT record: \"M-26 @ Poyhonen Rd\", 46.88494, -88.863700; camera ID, coordinates and image match."
       }
     },
     {
@@ -178,14 +263,27 @@
       "county": "Baraga County",
       "embed": "link-only",
       "verified": {
-        "checkedAt": "2026-12-31 11:12 PM ET",
-        "http": "200 image/jpeg 23183",
+        "checkedAt": "2027-01-01 01:24 AM ET",
+        "http": "200 image/jpeg",
         "imageSize": [
           720,
           480
         ],
-        "imageLastModified": "2026-12-31 10:58 PM ET",
-        "visualCheck": "shows a road scene"
+        "imageLastModified": "2027-01-01 1:20 AM ET",
+        "evidence": "Image HTTP 200, 720x480; Last-Modified 2027-01-01 1:20 AM ET. Night road view; MDOT orientation: View from intersection camera."
+      },
+      "link_status": "correct",
+      "status": "working",
+      "kind": "still",
+      "verified_at": "2027-01-01 01:24 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "existing",
+      "link_check": {
+        "pageUrl": "https://mdotjboss.state.mi.us/MiDrive/map?cameras=true&lat=46.53887&lon=-88.12978&zoom=15&id=708",
+        "result": "correct",
+        "evidence": "Mi Drive link selects camera 708. MDOT record: \"M-28 @ Baraga Marquette Co Rd Imperial Heights Rd\", 46.53887, -88.129780; camera ID, coordinates and image match."
       }
     },
     {
@@ -202,14 +300,27 @@
       "county": "Alger County",
       "embed": "link-only",
       "verified": {
-        "checkedAt": "2026-12-31 11:12 PM ET",
-        "http": "200 image/jpeg 61372",
+        "checkedAt": "2027-01-01 01:24 AM ET",
+        "http": "200 image/jpeg",
         "imageSize": [
           800,
           450
         ],
-        "imageLastModified": "2026-12-31 11:02 PM ET",
-        "visualCheck": "shows a road scene"
+        "imageLastModified": "2027-01-01 1:15 AM ET",
+        "evidence": "Image HTTP 200, 800x450; Last-Modified 2027-01-01 1:15 AM ET. Night road view; MDOT orientation: View from intersection camera."
+      },
+      "link_status": "correct",
+      "status": "working",
+      "kind": "still",
+      "verified_at": "2027-01-01 01:24 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "existing",
+      "link_check": {
+        "pageUrl": "https://mdotjboss.state.mi.us/MiDrive/map?cameras=true&lat=46.432622&lon=-86.837976&zoom=15&id=700",
+        "result": "correct",
+        "evidence": "Mi Drive link selects camera 700. MDOT record: \"M-28 @ Forest Lake Road\", 46.43262, -86.837976; camera ID, coordinates and image match."
       }
     },
     {
@@ -226,14 +337,27 @@
       "county": "Houghton County",
       "embed": "link-only",
       "verified": {
-        "checkedAt": "2026-12-31 11:12 PM ET",
-        "http": "200 image/jpeg 48503",
+        "checkedAt": "2027-01-01 01:24 AM ET",
+        "http": "200 image/jpeg",
         "imageSize": [
           800,
           450
         ],
-        "imageLastModified": "2026-12-31 11:05 PM ET",
-        "visualCheck": "shows a road scene"
+        "imageLastModified": "2027-01-01 1:18 AM ET",
+        "evidence": "Image HTTP 200, 800x450; Last-Modified 2027-01-01 1:18 AM ET. Night road view; MDOT orientation: View from intersection camera."
+      },
+      "link_status": "correct",
+      "status": "working",
+      "kind": "still",
+      "verified_at": "2027-01-01 01:24 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "existing",
+      "link_check": {
+        "pageUrl": "https://mdotjboss.state.mi.us/MiDrive/map?cameras=true&lat=46.47888&lon=-88.99046&zoom=15&id=748",
+        "result": "correct",
+        "evidence": "Mi Drive link selects camera 748. MDOT record: \"M-28 @ Houghton/Ontonagon County Line\", 46.47888, -88.990460; camera ID, coordinates and image match."
       }
     },
     {
@@ -250,14 +374,27 @@
       "county": "Marquette County",
       "embed": "link-only",
       "verified": {
-        "checkedAt": "2026-12-31 11:12 PM ET",
-        "http": "200 image/jpeg 19911",
+        "checkedAt": "2027-01-01 01:24 AM ET",
+        "http": "200 image/jpeg",
         "imageSize": [
           720,
           480
         ],
-        "imageLastModified": "2026-12-31 11:04 PM ET",
-        "visualCheck": "shows a road scene"
+        "imageLastModified": "2027-01-01 1:20 AM ET",
+        "evidence": "Image HTTP 200, 720x480; Last-Modified 2027-01-01 1:20 AM ET. Night road view; MDOT orientation: Traffic closest to camera is traveling west."
+      },
+      "link_status": "correct",
+      "status": "working",
+      "kind": "still",
+      "verified_at": "2027-01-01 01:24 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "existing",
+      "link_check": {
+        "pageUrl": "https://mdotjboss.state.mi.us/MiDrive/map?cameras=true&lat=46.48812&lon=-87.23149&zoom=15&id=707",
+        "result": "correct",
+        "evidence": "Mi Drive link selects camera 707. MDOT record: \"M-28 @ MDOT Roadside Park\", 46.48812, -87.231490; camera ID, coordinates and image match."
       }
     },
     {
@@ -274,14 +411,27 @@
       "county": "Schoolcraft County",
       "embed": "link-only",
       "verified": {
-        "checkedAt": "2026-12-31 11:12 PM ET",
-        "http": "200 image/jpeg 16621",
+        "checkedAt": "2027-01-01 01:24 AM ET",
+        "http": "200 image/jpeg",
         "imageSize": [
           720,
           480
         ],
-        "imageLastModified": "2026-12-31 11:10 PM ET",
-        "visualCheck": "shows a road scene"
+        "imageLastModified": "2027-01-01 1:18 AM ET",
+        "evidence": "Image HTTP 200, 720x480; Last-Modified 2027-01-01 1:18 AM ET. Night road view; MDOT orientation: Traffic closest to camera is traveling west."
+      },
+      "link_status": "correct",
+      "status": "working",
+      "kind": "still",
+      "verified_at": "2027-01-01 01:24 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "existing",
+      "link_check": {
+        "pageUrl": "https://mdotjboss.state.mi.us/MiDrive/map?cameras=true&lat=46.34538&lon=-86.03578&zoom=15&id=710",
+        "result": "correct",
+        "evidence": "Mi Drive link selects camera 710. MDOT record: \"M-28 @ Seney Rest Area\", 46.34538, -86.035780; camera ID, coordinates and image match."
       }
     },
     {
@@ -298,14 +448,28 @@
       "county": "Chippewa County",
       "embed": "link-only",
       "verified": {
-        "checkedAt": "2026-12-31 11:12 PM ET",
-        "http": "200 image/jpeg 50121",
+        "checkedAt": "2027-01-01 01:24 AM ET",
+        "http": "200 image/jpeg",
         "imageSize": [
           752,
           480
         ],
-        "imageLastModified": "2026-12-31 11:08 PM ET",
-        "visualCheck": "shows a road scene"
+        "imageLastModified": "2027-01-01 1:18 AM ET",
+        "evidence": "Image HTTP 200, 752x480; Last-Modified 2027-01-01 1:18 AM ET. Night road view; MDOT orientation: Traffic closest to camera is traveling west. Very dark at night, but the timestamp was current."
+      },
+      "note": "Night image is very dark; the image was updating when checked.",
+      "link_status": "correct",
+      "status": "working",
+      "kind": "still",
+      "verified_at": "2027-01-01 01:24 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "existing",
+      "link_check": {
+        "pageUrl": "https://mdotjboss.state.mi.us/MiDrive/map?cameras=true&lat=46.37466667&lon=-84.4344333&zoom=15&id=752",
+        "result": "correct",
+        "evidence": "Mi Drive link selects camera 752. MDOT record: \"M-28 @ Soo Line\", 46.37467, -84.434433; camera ID, coordinates and image match."
       }
     },
     {
@@ -322,14 +486,28 @@
       "county": "Luce County",
       "embed": "link-only",
       "verified": {
-        "checkedAt": "2026-12-31 11:12 PM ET",
-        "http": "200 image/jpeg 17136",
+        "checkedAt": "2027-01-01 01:24 AM ET",
+        "http": "200 image/jpeg",
         "imageSize": [
           720,
           480
         ],
-        "imageLastModified": "2026-12-31 11:11 PM ET",
-        "visualCheck": "shows a road scene"
+        "imageLastModified": "2027-01-01 1:23 AM ET",
+        "evidence": "Image HTTP 200, 720x480; Last-Modified 2027-01-01 1:23 AM ET. Night road view; MDOT orientation: Traffic closest to camera is traveling west. Very dark at night, but the timestamp was current."
+      },
+      "note": "Night image is very dark; the image was updating when checked.",
+      "link_status": "correct",
+      "status": "working",
+      "kind": "still",
+      "verified_at": "2027-01-01 01:24 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "existing",
+      "link_check": {
+        "pageUrl": "https://mdotjboss.state.mi.us/MiDrive/map?cameras=true&lat=46.303776&lon=-85.2600123&zoom=15&id=2066",
+        "result": "correct",
+        "evidence": "Mi Drive link selects camera 2066. MDOT record: \"M-28 @ CR 381\", 46.30378, -85.260012; camera ID, coordinates and image match."
       }
     },
     {
@@ -346,14 +524,27 @@
       "county": "Marquette County",
       "embed": "link-only",
       "verified": {
-        "checkedAt": "2026-12-31 11:12 PM ET",
-        "http": "200 image/jpeg 16350",
+        "checkedAt": "2027-01-01 01:24 AM ET",
+        "http": "200 image/jpeg",
         "imageSize": [
           720,
           480
         ],
-        "imageLastModified": "2026-12-31 10:59 PM ET",
-        "visualCheck": "shows a road scene"
+        "imageLastModified": "2027-01-01 1:21 AM ET",
+        "evidence": "Image HTTP 200, 720x480; Last-Modified 2027-01-01 1:21 AM ET. Night road view; MDOT orientation: "
+      },
+      "link_status": "correct",
+      "status": "working",
+      "kind": "still",
+      "verified_at": "2027-01-01 01:24 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "existing",
+      "link_check": {
+        "pageUrl": "https://mdotjboss.state.mi.us/MiDrive/map?cameras=true&lat=46.27616&lon=-87.41586&zoom=15&id=706",
+        "result": "correct",
+        "evidence": "Mi Drive link selects camera 706. MDOT record: \"M-35 @ M-553\", 46.27616, -87.415860; camera ID, coordinates and image match."
       }
     },
     {
@@ -370,14 +561,27 @@
       "county": "Ontonagon County",
       "embed": "link-only",
       "verified": {
-        "checkedAt": "2026-12-31 11:12 PM ET",
-        "http": "200 image/jpeg 37348",
+        "checkedAt": "2027-01-01 01:24 AM ET",
+        "http": "200 image/jpeg",
         "imageSize": [
           800,
           450
         ],
-        "imageLastModified": "2026-12-31 11:08 PM ET",
-        "visualCheck": "shows a road scene"
+        "imageLastModified": "2027-01-01 1:21 AM ET",
+        "evidence": "Image HTTP 200, 800x450; Last-Modified 2027-01-01 1:21 AM ET. Night road view; MDOT orientation: Traffic closest to camera is traveling east."
+      },
+      "link_status": "correct",
+      "status": "working",
+      "kind": "still",
+      "verified_at": "2027-01-01 01:24 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "existing",
+      "link_check": {
+        "pageUrl": "https://mdotjboss.state.mi.us/MiDrive/map?cameras=true&lat=46.765808&lon=-88.945183&zoom=15&id=739",
+        "result": "correct",
+        "evidence": "Mi Drive link selects camera 739. MDOT record: \"M-38 @ Houghton/Ontonagon County Line\", 46.76581, -88.945183; camera ID, coordinates and image match."
       }
     },
     {
@@ -394,14 +598,27 @@
       "county": "Chippewa County",
       "embed": "link-only",
       "verified": {
-        "checkedAt": "2026-12-31 11:12 PM ET",
-        "http": "200 image/jpeg 23591",
+        "checkedAt": "2027-01-01 01:24 AM ET",
+        "http": "200 image/jpeg",
         "imageSize": [
           720,
           480
         ],
-        "imageLastModified": "2026-12-31 11:09 PM ET",
-        "visualCheck": "shows a road scene"
+        "imageLastModified": "2027-01-01 1:23 AM ET",
+        "evidence": "Image HTTP 200, 720x480; Last-Modified 2027-01-01 1:23 AM ET. Night road view; MDOT orientation: Traffic closest to camera is traveling east."
+      },
+      "link_status": "correct",
+      "status": "working",
+      "kind": "still",
+      "verified_at": "2027-01-01 01:24 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "existing",
+      "link_check": {
+        "pageUrl": "https://mdotjboss.state.mi.us/MiDrive/map?cameras=true&lat=45.972335&lon=-84.085493&zoom=15&id=2071",
+        "result": "correct",
+        "evidence": "Mi Drive link selects camera 2071. MDOT record: \"M-48 @ M-134\", 45.97234, -84.085493; camera ID, coordinates and image match."
       }
     },
     {
@@ -418,14 +635,27 @@
       "county": "Ontonagon County",
       "embed": "link-only",
       "verified": {
-        "checkedAt": "2026-12-31 11:12 PM ET",
-        "http": "200 image/jpeg 21965",
+        "checkedAt": "2027-01-01 01:24 AM ET",
+        "http": "200 image/jpeg",
         "imageSize": [
           720,
           480
         ],
-        "imageLastModified": "2026-12-31 11:04 PM ET",
-        "visualCheck": "shows a road scene"
+        "imageLastModified": "2027-01-01 1:12 AM ET",
+        "evidence": "Image HTTP 200, 720x480; Last-Modified 2027-01-01 1:12 AM ET. Night road view; MDOT orientation: Traffic closest to camera is traveling south."
+      },
+      "link_status": "correct",
+      "status": "working",
+      "kind": "still",
+      "verified_at": "2027-01-01 01:24 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "existing",
+      "link_check": {
+        "pageUrl": "https://mdotjboss.state.mi.us/MiDrive/map?cameras=true&lat=46.8668812&lon=-89.3144803&zoom=15&id=2069",
+        "result": "correct",
+        "evidence": "Mi Drive link selects camera 2069. MDOT record: \"M-64 @ US-45\", 46.86688, -89.314480; camera ID, coordinates and image match."
       }
     },
     {
@@ -442,14 +672,28 @@
       "county": "Ontonagon County",
       "embed": "link-only",
       "verified": {
-        "checkedAt": "2026-12-31 11:12 PM ET",
-        "http": "200 image/jpeg 43324",
+        "checkedAt": "2027-01-01 01:24 AM ET",
+        "http": "200 image/jpeg",
         "imageSize": [
           720,
           480
         ],
-        "imageLastModified": "2026-12-31 09:51 PM ET",
-        "visualCheck": "shows a road scene"
+        "imageLastModified": "2026-12-31 11:51 PM ET",
+        "evidence": "Image HTTP 200, 720x480; Last-Modified 2026-12-31 11:51 PM ET. Night road view; MDOT orientation: Traffic closest to camera is traveling south. This camera updates hourly; successive hourly images were observed."
+      },
+      "note": "Updates about once an hour.",
+      "link_status": "correct",
+      "status": "working",
+      "kind": "still",
+      "verified_at": "2027-01-01 01:24 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "existing",
+      "link_check": {
+        "pageUrl": "https://mdotjboss.state.mi.us/MiDrive/map?cameras=true&lat=46.830185&lon=-89.568176&zoom=15&id=2063",
+        "result": "correct",
+        "evidence": "Mi Drive link selects camera 2063. MDOT record: \"M-64 @ 107th Engineers Memorial Highway\", 46.83019, -89.568176; camera ID, coordinates and image match."
       }
     },
     {
@@ -466,14 +710,27 @@
       "county": "Ontonagon County",
       "embed": "link-only",
       "verified": {
-        "checkedAt": "2026-12-31 11:12 PM ET",
-        "http": "200 image/jpeg 58776",
+        "checkedAt": "2027-01-01 01:24 AM ET",
+        "http": "200 image/jpeg",
         "imageSize": [
           752,
           480
         ],
-        "imageLastModified": "2026-12-31 11:04 PM ET",
-        "visualCheck": "shows a road scene"
+        "imageLastModified": "2027-01-01 1:13 AM ET",
+        "evidence": "Image HTTP 200, 752x480; Last-Modified 2027-01-01 1:13 AM ET. Night road view; MDOT orientation: Traffic closest to camera is traveling north."
+      },
+      "link_status": "correct",
+      "status": "working",
+      "kind": "still",
+      "verified_at": "2027-01-01 01:24 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "existing",
+      "link_check": {
+        "pageUrl": "https://mdotjboss.state.mi.us/MiDrive/map?cameras=true&lat=46.548778&lon=-89.625556&zoom=15&id=2057",
+        "result": "correct",
+        "evidence": "Mi Drive link selects camera 2057. MDOT record: \"M-64 @ County Park Rd\", 46.54878, -89.625556; camera ID, coordinates and image match."
       }
     },
     {
@@ -490,14 +747,27 @@
       "county": "Schoolcraft County",
       "embed": "link-only",
       "verified": {
-        "checkedAt": "2026-12-31 11:12 PM ET",
-        "http": "200 image/jpeg 32653",
+        "checkedAt": "2027-01-01 01:24 AM ET",
+        "http": "200 image/jpeg",
         "imageSize": [
           800,
           450
         ],
-        "imageLastModified": "2026-12-31 10:59 PM ET",
-        "visualCheck": "shows a road scene"
+        "imageLastModified": "2027-01-01 1:14 AM ET",
+        "evidence": "Image HTTP 200, 800x450; Last-Modified 2027-01-01 1:14 AM ET. Night road view; MDOT orientation: Traffic closest to camera is traveling south."
+      },
+      "link_status": "correct",
+      "status": "working",
+      "kind": "still",
+      "verified_at": "2027-01-01 01:24 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "existing",
+      "link_check": {
+        "pageUrl": "https://mdotjboss.state.mi.us/MiDrive/map?cameras=true&lat=46.332253&lon=-86.465874&zoom=15&id=2070",
+        "result": "correct",
+        "evidence": "Mi Drive link selects camera 2070. MDOT record: \"M-94 @ Alger/Schoolcraft County Line\", 46.33225, -86.465874; camera ID, coordinates and image match."
       }
     },
     {
@@ -514,14 +784,28 @@
       "county": "Marquette County",
       "embed": "link-only",
       "verified": {
-        "checkedAt": "2026-12-31 11:12 PM ET",
-        "http": "200 image/jpeg 49342",
+        "checkedAt": "2027-01-01 01:24 AM ET",
+        "http": "200 image/jpeg",
         "imageSize": [
           752,
           480
         ],
-        "imageLastModified": "2026-12-31 11:05 PM ET",
-        "visualCheck": "shows a road scene"
+        "imageLastModified": "2027-01-01 1:20 AM ET",
+        "evidence": "Image HTTP 200, 752x480; Last-Modified 2027-01-01 1:20 AM ET. Night road view; MDOT orientation: Traffic closest to camera is traveling north. Very dark at night, but the timestamp was current."
+      },
+      "note": "Night image is very dark; the image was updating when checked.",
+      "link_status": "correct",
+      "status": "working",
+      "kind": "still",
+      "verified_at": "2027-01-01 01:24 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "existing",
+      "link_check": {
+        "pageUrl": "https://mdotjboss.state.mi.us/MiDrive/map?cameras=true&lat=46.25009&lon=-88.01069&zoom=15&id=741",
+        "result": "correct",
+        "evidence": "Mi Drive link selects camera 741. MDOT record: \"M-95 @ Marquette/Dickinson County Line\", 46.25009, -88.010690; camera ID, coordinates and image match."
       }
     },
     {
@@ -538,14 +822,27 @@
       "county": "Schoolcraft County",
       "embed": "link-only",
       "verified": {
-        "checkedAt": "2026-12-31 11:12 PM ET",
-        "http": "200 image/jpeg 36259",
+        "checkedAt": "2027-01-01 01:24 AM ET",
+        "http": "200 image/jpeg",
         "imageSize": [
           800,
           450
         ],
-        "imageLastModified": "2026-12-31 11:03 PM ET",
-        "visualCheck": "shows a road scene"
+        "imageLastModified": "2027-01-01 1:13 AM ET",
+        "evidence": "Image HTTP 200, 800x450; Last-Modified 2027-01-01 1:13 AM ET. Night road view; MDOT orientation: Traffic closest to camera is traveling west."
+      },
+      "link_status": "correct",
+      "status": "working",
+      "kind": "still",
+      "verified_at": "2027-01-01 01:24 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "existing",
+      "link_check": {
+        "pageUrl": "https://mdotjboss.state.mi.us/MiDrive/map?cameras=true&lat=45.9096&lon=-86.48062&zoom=15&id=702",
+        "result": "correct",
+        "evidence": "Mi Drive link selects camera 702. MDOT record: \"US-2 @ County Road 442\", 45.90960, -86.480620; camera ID, coordinates and image match."
       }
     },
     {
@@ -562,14 +859,28 @@
       "county": "Mackinac County",
       "embed": "link-only",
       "verified": {
-        "checkedAt": "2026-12-31 11:12 PM ET",
-        "http": "200 image/jpeg 15402",
+        "checkedAt": "2027-01-01 01:24 AM ET",
+        "http": "200 image/jpeg",
         "imageSize": [
           720,
           480
         ],
-        "imageLastModified": "2026-12-31 10:58 PM ET",
-        "visualCheck": "shows a road scene"
+        "imageLastModified": "2027-01-01 1:23 AM ET",
+        "evidence": "Image HTTP 200, 720x480; Last-Modified 2027-01-01 1:23 AM ET. Night road view; MDOT orientation: Traffic closest to camera is traveling east. Very dark at night, but the timestamp was current."
+      },
+      "note": "Night image is very dark; the image was updating when checked.",
+      "link_status": "correct",
+      "status": "working",
+      "kind": "still",
+      "verified_at": "2027-01-01 01:24 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "existing",
+      "link_check": {
+        "pageUrl": "https://mdotjboss.state.mi.us/MiDrive/map?cameras=true&lat=46.044362373672&lon=-85.1242317555532&zoom=15&id=699",
+        "result": "correct",
+        "evidence": "Mi Drive link selects camera 699. MDOT record: \"US-2 @ Cut River Bridge\", 46.04436, -85.124232; camera ID, coordinates and image match."
       }
     },
     {
@@ -586,14 +897,27 @@
       "county": "Iron County",
       "embed": "link-only",
       "verified": {
-        "checkedAt": "2026-12-31 11:12 PM ET",
-        "http": "200 image/jpeg 16896",
+        "checkedAt": "2027-01-01 01:24 AM ET",
+        "http": "200 image/jpeg",
         "imageSize": [
           720,
           480
         ],
-        "imageLastModified": "2026-12-31 11:06 PM ET",
-        "visualCheck": "shows a road scene"
+        "imageLastModified": "2027-01-01 1:23 AM ET",
+        "evidence": "Image HTTP 200, 720x480; Last-Modified 2027-01-01 1:23 AM ET. Night road view; MDOT orientation: Traffic closest to camera is traveling west."
+      },
+      "link_status": "correct",
+      "status": "working",
+      "kind": "still",
+      "verified_at": "2027-01-01 01:24 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "existing",
+      "link_check": {
+        "pageUrl": "https://mdotjboss.state.mi.us/MiDrive/map?cameras=true&lat=46.16046&lon=-88.87984&zoom=15&id=705",
+        "result": "correct",
+        "evidence": "Mi Drive link selects camera 705. MDOT record: \"US-2 @ FFH 16\", 46.16046, -88.879840; camera ID, coordinates and image match."
       }
     },
     {
@@ -610,14 +934,28 @@
       "county": "Mackinac County",
       "embed": "link-only",
       "verified": {
-        "checkedAt": "2026-12-31 11:12 PM ET",
-        "http": "200 image/jpeg 27930",
+        "checkedAt": "2027-01-01 01:24 AM ET",
+        "http": "200 image/jpeg",
         "imageSize": [
           720,
           480
         ],
-        "imageLastModified": "2026-12-31 11:10 PM ET",
-        "visualCheck": "shows a road scene"
+        "imageLastModified": "2027-01-01 12:55 AM ET",
+        "evidence": "Image HTTP 200, 720x480; Last-Modified 2027-01-01 12:55 AM ET. Night road view; MDOT orientation: Traffic closest to camera is traveling east. Very dark at night, but the timestamp was current."
+      },
+      "note": "Night image is very dark; the image was updating when checked.",
+      "link_status": "correct",
+      "status": "working",
+      "kind": "still",
+      "verified_at": "2027-01-01 01:24 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "existing",
+      "link_check": {
+        "pageUrl": "https://mdotjboss.state.mi.us/MiDrive/map?cameras=true&lat=46.10089&lon=-85.6178&zoom=15&id=703",
+        "result": "correct",
+        "evidence": "Mi Drive link selects camera 703. MDOT record: \"US-2 @ Greenwald Road, West of M-117\", 46.10089, -85.617800; camera ID, coordinates and image match."
       }
     },
     {
@@ -634,14 +972,27 @@
       "county": "Mackinac County",
       "embed": "link-only",
       "verified": {
-        "checkedAt": "2026-12-31 11:12 PM ET",
-        "http": "200 image/jpeg 15789",
+        "checkedAt": "2027-01-01 01:24 AM ET",
+        "http": "200 image/jpeg",
         "imageSize": [
           720,
           480
         ],
-        "imageLastModified": "2026-12-31 11:11 PM ET",
-        "visualCheck": "shows a road scene"
+        "imageLastModified": "2027-01-01 1:12 AM ET",
+        "evidence": "Image HTTP 200, 720x480; Last-Modified 2027-01-01 1:12 AM ET. Night road view; MDOT orientation: Traffic closest to camera is traveling east."
+      },
+      "link_status": "correct",
+      "status": "working",
+      "kind": "still",
+      "verified_at": "2027-01-01 01:24 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "existing",
+      "link_check": {
+        "pageUrl": "https://mdotjboss.state.mi.us/MiDrive/map?cameras=true&lat=46.00841&lon=-85.00555&zoom=15&id=701",
+        "result": "correct",
+        "evidence": "Mi Drive link selects camera 701. MDOT record: \"US-2 @ Wildwood Ln\", 46.00841, -85.005550; camera ID, coordinates and image match."
       }
     },
     {
@@ -658,14 +1009,28 @@
       "county": "Menominee County",
       "embed": "link-only",
       "verified": {
-        "checkedAt": "2026-12-31 11:12 PM ET",
-        "http": "200 image/jpeg 16574",
+        "checkedAt": "2027-01-01 01:24 AM ET",
+        "http": "200 image/jpeg",
         "imageSize": [
           720,
           480
         ],
-        "imageLastModified": "2026-12-31 11:11 PM ET",
-        "visualCheck": "shows a road scene"
+        "imageLastModified": "2027-01-01 1:22 AM ET",
+        "evidence": "Image HTTP 200, 720x480; Last-Modified 2027-01-01 1:22 AM ET. Night road view; MDOT orientation: Traffic closest to camera is traveling west. Very dark at night, but the timestamp was current."
+      },
+      "note": "Night image is very dark; the image was updating when checked.",
+      "link_status": "correct",
+      "status": "working",
+      "kind": "still",
+      "verified_at": "2027-01-01 01:24 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "existing",
+      "link_check": {
+        "pageUrl": "https://mdotjboss.state.mi.us/MiDrive/map?cameras=true&lat=45.751889&lon=-87.6825&zoom=15&id=2056",
+        "result": "correct",
+        "evidence": "Mi Drive link selects camera 2056. MDOT record: \"US-2 @ 44 Rd\", 45.75189, -87.682500; camera ID, coordinates and image match."
       }
     },
     {
@@ -682,14 +1047,27 @@
       "county": "Schoolcraft County",
       "embed": "link-only",
       "verified": {
-        "checkedAt": "2026-12-31 11:12 PM ET",
-        "http": "200 image/jpeg 36646",
+        "checkedAt": "2027-01-01 01:24 AM ET",
+        "http": "200 image/jpeg",
         "imageSize": [
           720,
           480
         ],
-        "imageLastModified": "2026-12-31 11:02 PM ET",
-        "visualCheck": "shows a road scene"
+        "imageLastModified": "2027-01-01 1:15 AM ET",
+        "evidence": "Image HTTP 200, 720x480; Last-Modified 2027-01-01 1:15 AM ET. Night road view; MDOT orientation: Traffic closest to camera is traveling west."
+      },
+      "link_status": "correct",
+      "status": "working",
+      "kind": "still",
+      "verified_at": "2027-01-01 01:24 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "existing",
+      "link_check": {
+        "pageUrl": "https://mdotjboss.state.mi.us/MiDrive/map?cameras=true&lat=45.96703814&lon=-86.2026985&zoom=15&id=751",
+        "result": "correct",
+        "evidence": "Mi Drive link selects camera 751. MDOT record: \"US-2 @ Tannery Rd\", 45.96704, -86.202698; camera ID, coordinates and image match."
       }
     },
     {
@@ -706,14 +1084,27 @@
       "county": "Delta County",
       "embed": "link-only",
       "verified": {
-        "checkedAt": "2026-12-31 11:12 PM ET",
-        "http": "200 image/jpeg 28897",
+        "checkedAt": "2027-01-01 01:24 AM ET",
+        "http": "200 image/jpeg",
         "imageSize": [
           720,
           480
         ],
-        "imageLastModified": "2026-12-31 11:08 PM ET",
-        "visualCheck": "shows a road scene"
+        "imageLastModified": "2027-01-01 1:17 AM ET",
+        "evidence": "Image HTTP 200, 720x480; Last-Modified 2027-01-01 1:17 AM ET. Night road view; MDOT orientation: Traffic closest to camera is traveling west."
+      },
+      "link_status": "correct",
+      "status": "working",
+      "kind": "still",
+      "verified_at": "2027-01-01 01:24 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "existing",
+      "link_check": {
+        "pageUrl": "https://mdotjboss.state.mi.us/MiDrive/map?cameras=true&lat=45.92616712&lon=-86.9832563&zoom=15&id=743",
+        "result": "correct",
+        "evidence": "Mi Drive link selects camera 743. MDOT record: \"US-2 @ Rapid River\", 45.92617, -86.983256; camera ID, coordinates and image match."
       }
     },
     {
@@ -730,14 +1121,27 @@
       "county": "Gogebic County",
       "embed": "link-only",
       "verified": {
-        "checkedAt": "2026-12-31 11:12 PM ET",
-        "http": "200 image/jpeg 27035",
+        "checkedAt": "2027-01-01 01:24 AM ET",
+        "http": "200 image/jpeg",
         "imageSize": [
           720,
           480
         ],
-        "imageLastModified": "2026-12-31 11:06 PM ET",
-        "visualCheck": "shows a road scene"
+        "imageLastModified": "2027-01-01 1:23 AM ET",
+        "evidence": "Image HTTP 200, 720x480; Last-Modified 2027-01-01 1:23 AM ET. Night road view; MDOT orientation: Traffic closest to camera is traveling north."
+      },
+      "link_status": "correct",
+      "status": "working",
+      "kind": "still",
+      "verified_at": "2027-01-01 01:24 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "existing",
+      "link_check": {
+        "pageUrl": "https://mdotjboss.state.mi.us/MiDrive/map?cameras=true&lat=46.2629766&lon=-89.1781828&zoom=15&id=2064",
+        "result": "correct",
+        "evidence": "Mi Drive link selects camera 2064. MDOT record: \"US-2 @ US-45\", 46.26298, -89.178183; camera ID, coordinates and image match."
       }
     },
     {
@@ -754,14 +1158,27 @@
       "county": "Gogebic County",
       "embed": "link-only",
       "verified": {
-        "checkedAt": "2026-12-31 11:12 PM ET",
-        "http": "200 image/jpeg 40776",
+        "checkedAt": "2027-01-01 01:24 AM ET",
+        "http": "200 image/jpeg",
         "imageSize": [
           640,
           480
         ],
-        "imageLastModified": "2026-12-31 11:00 PM ET",
-        "visualCheck": "shows a road scene"
+        "imageLastModified": "2027-01-01 1:15 AM ET",
+        "evidence": "Image HTTP 200, 640x480; Last-Modified 2027-01-01 1:15 AM ET. Night road view; MDOT orientation: Traffic closest to camera is traveling west."
+      },
+      "link_status": "correct",
+      "status": "working",
+      "kind": "still",
+      "verified_at": "2027-01-01 01:24 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "existing",
+      "link_check": {
+        "pageUrl": "https://mdotjboss.state.mi.us/MiDrive/map?cameras=true&lat=46.47727&lon=-89.95193&zoom=15&id=737",
+        "result": "correct",
+        "evidence": "Mi Drive link selects camera 737. MDOT record: \"US-2 @ M-28\", 46.47727, -89.951930; camera ID, coordinates and image match."
       }
     },
     {
@@ -778,14 +1195,27 @@
       "county": "Schoolcraft County",
       "embed": "link-only",
       "verified": {
-        "checkedAt": "2026-12-31 11:12 PM ET",
-        "http": "200 image/jpeg 52510",
+        "checkedAt": "2027-01-01 01:24 AM ET",
+        "http": "200 image/jpeg",
         "imageSize": [
           640,
           480
         ],
-        "imageLastModified": "2026-12-31 11:00 PM ET",
-        "visualCheck": "shows a road scene"
+        "imageLastModified": "2027-01-01 1:15 AM ET",
+        "evidence": "Image HTTP 200, 640x480; Last-Modified 2027-01-01 1:15 AM ET. Night road view; MDOT orientation: Traffic closest to camera is traveling east."
+      },
+      "link_status": "correct",
+      "status": "working",
+      "kind": "still",
+      "verified_at": "2027-01-01 01:24 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "existing",
+      "link_check": {
+        "pageUrl": "https://mdotjboss.state.mi.us/MiDrive/map?cameras=true&lat=46.10059192&lon=-85.9267168&zoom=15&id=747",
+        "result": "correct",
+        "evidence": "Mi Drive link selects camera 747. MDOT record: \"US-2 @ M-77\", 46.10059, -85.926717; camera ID, coordinates and image match."
       }
     },
     {
@@ -802,14 +1232,27 @@
       "county": "Keweenaw County",
       "embed": "link-only",
       "verified": {
-        "checkedAt": "2026-12-31 11:12 PM ET",
-        "http": "200 image/jpeg 49456",
+        "checkedAt": "2027-01-01 01:24 AM ET",
+        "http": "200 image/jpeg",
         "imageSize": [
           800,
           450
         ],
-        "imageLastModified": "2026-12-31 11:09 PM ET",
-        "visualCheck": "shows a road scene"
+        "imageLastModified": "2027-01-01 1:14 AM ET",
+        "evidence": "Image HTTP 200, 800x450; Last-Modified 2027-01-01 1:14 AM ET. Night road view; MDOT orientation: Traffic closest to camera is traveling north."
+      },
+      "link_status": "correct",
+      "status": "working",
+      "kind": "still",
+      "verified_at": "2027-01-01 01:24 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "existing",
+      "link_check": {
+        "pageUrl": "https://mdotjboss.state.mi.us/MiDrive/map?cameras=true&lat=47.3887845&lon=-88.277475&zoom=15&id=2068",
+        "result": "correct",
+        "evidence": "Mi Drive link selects camera 2068. MDOT record: \"US-41 @ M-26\", 47.38878, -88.277475; camera ID, coordinates and image match."
       }
     },
     {
@@ -826,14 +1269,27 @@
       "county": "Delta County",
       "embed": "link-only",
       "verified": {
-        "checkedAt": "2026-12-31 11:12 PM ET",
-        "http": "200 image/jpeg 20177",
+        "checkedAt": "2027-01-01 01:24 AM ET",
+        "http": "200 image/jpeg",
         "imageSize": [
           720,
           480
         ],
-        "imageLastModified": "2026-12-31 11:05 PM ET",
-        "visualCheck": "shows a road scene"
+        "imageLastModified": "2027-01-01 1:12 AM ET",
+        "evidence": "Image HTTP 200, 720x480; Last-Modified 2027-01-01 1:12 AM ET. Night road view; MDOT orientation: Traffic closest to camera is traveling north."
+      },
+      "link_status": "correct",
+      "status": "working",
+      "kind": "still",
+      "verified_at": "2027-01-01 01:24 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "existing",
+      "link_check": {
+        "pageUrl": "https://mdotjboss.state.mi.us/MiDrive/map?cameras=true&lat=45.794878&lon=-87.07607&zoom=15&id=704",
+        "result": "correct",
+        "evidence": "Mi Drive link selects camera 704. MDOT record: \"US-41 @ Northeast of the Escanaba River\", 45.79488, -87.076070; camera ID, coordinates and image match."
       }
     },
     {
@@ -850,14 +1306,27 @@
       "county": "Houghton County",
       "embed": "link-only",
       "verified": {
-        "checkedAt": "2026-12-31 11:12 PM ET",
-        "http": "200 image/jpeg 33339",
+        "checkedAt": "2027-01-01 01:24 AM ET",
+        "http": "200 image/jpeg",
         "imageSize": [
           640,
           480
         ],
-        "imageLastModified": "2026-12-31 11:00 PM ET",
-        "visualCheck": "shows a road scene"
+        "imageLastModified": "2027-01-01 1:15 AM ET",
+        "evidence": "Image HTTP 200, 640x480; Last-Modified 2027-01-01 1:15 AM ET. Night road view; MDOT orientation: Traffic closest to camera is traveling south."
+      },
+      "link_status": "correct",
+      "status": "working",
+      "kind": "still",
+      "verified_at": "2027-01-01 01:24 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "existing",
+      "link_check": {
+        "pageUrl": "https://mdotjboss.state.mi.us/MiDrive/map?cameras=true&lat=47.21913&lon=-88.458&zoom=15&id=740",
+        "result": "correct",
+        "evidence": "Mi Drive link selects camera 740. MDOT record: \"US-41 @ Store St\", 47.21913, -88.458000; camera ID, coordinates and image match."
       }
     },
     {
@@ -874,14 +1343,27 @@
       "county": "Marquette County",
       "embed": "link-only",
       "verified": {
-        "checkedAt": "2026-12-31 11:12 PM ET",
-        "http": "200 image/jpeg 21406",
+        "checkedAt": "2027-01-01 01:24 AM ET",
+        "http": "200 image/jpeg",
         "imageSize": [
           720,
           480
         ],
-        "imageLastModified": "2026-12-31 11:00 PM ET",
-        "visualCheck": "shows a road scene"
+        "imageLastModified": "2027-01-01 1:17 AM ET",
+        "evidence": "Image HTTP 200, 720x480; Last-Modified 2027-01-01 1:17 AM ET. Night road view; MDOT orientation: Traffic closest to camera is traveling east. Brighter than most night views, but the timestamp was current."
+      },
+      "link_status": "correct",
+      "status": "working",
+      "kind": "still",
+      "verified_at": "2027-01-01 01:24 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "existing",
+      "link_check": {
+        "pageUrl": "https://mdotjboss.state.mi.us/MiDrive/map?cameras=true&lat=46.534641&lon=-87.527814&zoom=15&id=750",
+        "result": "correct",
+        "evidence": "Mi Drive link selects camera 750. MDOT record: \"US-41 @ Negaunee\", 46.53464, -87.527814; camera ID, coordinates and image match."
       }
     },
     {
@@ -898,14 +1380,27 @@
       "county": "Houghton County",
       "embed": "link-only",
       "verified": {
-        "checkedAt": "2026-12-31 11:12 PM ET",
-        "http": "200 image/jpeg 30538",
+        "checkedAt": "2027-01-01 01:24 AM ET",
+        "http": "200 image/jpeg",
         "imageSize": [
           720,
           480
         ],
-        "imageLastModified": "2026-12-31 11:09 PM ET",
-        "visualCheck": "shows a road scene"
+        "imageLastModified": "2027-01-01 1:17 AM ET",
+        "evidence": "Image HTTP 200, 720x480; Last-Modified 2027-01-01 1:17 AM ET. Night road view; MDOT orientation: Traffic closest to camera is traveling south."
+      },
+      "link_status": "correct",
+      "status": "working",
+      "kind": "still",
+      "verified_at": "2027-01-01 01:24 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "existing",
+      "link_check": {
+        "pageUrl": "https://mdotjboss.state.mi.us/MiDrive/map?cameras=true&lat=46.95345&lon=-88.45303&zoom=15&id=749",
+        "result": "correct",
+        "evidence": "Mi Drive link selects camera 749. MDOT record: \"US-41 @ Houghton/Baraga County Line\", 46.95345, -88.453030; camera ID, coordinates and image match."
       }
     },
     {
@@ -922,14 +1417,27 @@
       "county": "Delta County",
       "embed": "link-only",
       "verified": {
-        "checkedAt": "2026-12-31 11:12 PM ET",
-        "http": "200 image/jpeg 28823",
+        "checkedAt": "2027-01-01 01:24 AM ET",
+        "http": "200 image/jpeg",
         "imageSize": [
           704,
           480
         ],
-        "imageLastModified": "2026-12-31 11:06 PM ET",
-        "visualCheck": "shows a road scene"
+        "imageLastModified": "2027-01-01 1:18 AM ET",
+        "evidence": "Image HTTP 200, 704x480; Last-Modified 2027-01-01 1:18 AM ET. Night road view; MDOT orientation: View from intersection camera."
+      },
+      "link_status": "correct",
+      "status": "working",
+      "kind": "still",
+      "verified_at": "2027-01-01 01:24 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "existing",
+      "link_check": {
+        "pageUrl": "https://mdotjboss.state.mi.us/MiDrive/map?cameras=true&lat=46.15847333&lon=-86.9799746&zoom=15&id=744",
+        "result": "correct",
+        "evidence": "Mi Drive link selects camera 744. MDOT record: \"US-41 @ Trenary\", 46.15847, -86.979975; camera ID, coordinates and image match."
       }
     },
     {
@@ -946,14 +1454,27 @@
       "county": "Ontonagon County",
       "embed": "link-only",
       "verified": {
-        "checkedAt": "2026-12-31 11:12 PM ET",
-        "http": "200 image/jpeg 37513",
+        "checkedAt": "2027-01-01 01:24 AM ET",
+        "http": "200 image/jpeg",
         "imageSize": [
           640,
           480
         ],
-        "imageLastModified": "2026-12-31 11:00 PM ET",
-        "visualCheck": "shows a road scene"
+        "imageLastModified": "2027-01-01 1:15 AM ET",
+        "evidence": "Image HTTP 200, 640x480; Last-Modified 2027-01-01 1:15 AM ET. Night road view; MDOT orientation: Traffic closest to camera is traveling north."
+      },
+      "link_status": "correct",
+      "status": "working",
+      "kind": "still",
+      "verified_at": "2027-01-01 01:24 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "existing",
+      "link_check": {
+        "pageUrl": "https://mdotjboss.state.mi.us/MiDrive/map?cameras=true&lat=46.72489&lon=-89.150894&zoom=15&id=738",
+        "result": "correct",
+        "evidence": "Mi Drive link selects camera 738. MDOT record: \"US-45 @ M-26\", 46.72489, -89.150894; camera ID, coordinates and image match."
       }
     },
     {
@@ -964,16 +1485,36 @@
       "lon": -84.727,
       "coordSource": "approximate",
       "owner": "Mackinac Bridge Authority",
-      "pageUrl": "https://www.mackinacbridge.org/fares-traffic/bridge-cam/",
+      "pageUrl": "https://www.mackinacbridge.org/fares-traffic/bridge-cam/#cam1",
       "imageUrl": "https://www.mackinacbridge.org/wp-content/camimages/MacBridge_image1_medium.jpg",
       "embed": "link-only",
       "verified": {
-        "checkedAt": "2026-12-31 11:13 PM ET",
+        "checkedAt": "2027-01-01 01:24 AM ET",
         "http": "200 image/jpeg",
-        "imageLastModified": "2026-12-31 11:12 PM ET",
-        "visualCheck": "night view of the lit bridge"
+        "imageSize": [
+          3840,
+          2160
+        ],
+        "imageLastModified": "2027-01-01 1:23 AM ET",
+        "evidence": "Image HTTP 200, 3840x2160; Last-Modified 2027-01-01 1:23 AM ET. Timestamped still image of the named Mackinac Bridge or St. Ignace location."
       },
-      "note": "Coordinates are approximate. Still image refreshes about every 60 seconds."
+      "note": "Coordinates are approximate. Still image refreshes about every 60 seconds.",
+      "originalPageUrl": "https://www.mackinacbridge.org/fares-traffic/bridge-cam/",
+      "link_status": "wrong link",
+      "correctedUrl": "https://www.mackinacbridge.org/fares-traffic/bridge-cam/#cam1",
+      "link_problem": "Previous URL opened the shared bridge camera page without selecting this camera.",
+      "status": "working",
+      "kind": "still",
+      "verified_at": "2027-01-01 01:24 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "existing",
+      "link_check": {
+        "pageUrl": "https://www.mackinacbridge.org/fares-traffic/bridge-cam/#cam1",
+        "result": "correct",
+        "evidence": "Mackinac Bridge Authority caption: \"Camera #1 from Administration building looking south\". Anchor #cam1 is on the matching image."
+      }
     },
     {
       "id": "bridge-2",
@@ -983,16 +1524,36 @@
       "lon": -84.722,
       "coordSource": "approximate",
       "owner": "Mackinac Bridge Authority",
-      "pageUrl": "https://www.mackinacbridge.org/fares-traffic/bridge-cam/",
+      "pageUrl": "https://www.mackinacbridge.org/fares-traffic/bridge-cam/#cam2",
       "imageUrl": "https://www.mackinacbridge.org/wp-content/camimages/MacBridge_image2_large.jpg",
       "embed": "link-only",
       "verified": {
-        "checkedAt": "2026-12-31 11:13 PM ET",
+        "checkedAt": "2027-01-01 01:24 AM ET",
         "http": "200 image/jpeg",
-        "imageLastModified": "2026-12-31 11:12 PM ET",
-        "visualCheck": "night view of the lit bridge"
+        "imageSize": [
+          1920,
+          1080
+        ],
+        "imageLastModified": "2027-01-01 1:23 AM ET",
+        "evidence": "Image HTTP 200, 1920x1080; Last-Modified 2027-01-01 1:23 AM ET. Timestamped still image of the named Mackinac Bridge or St. Ignace location."
       },
-      "note": "Coordinates are approximate. Still image refreshes about every 60 seconds."
+      "note": "Coordinates are approximate. Still image refreshes about every 60 seconds.",
+      "originalPageUrl": "https://www.mackinacbridge.org/fares-traffic/bridge-cam/",
+      "link_status": "wrong link",
+      "correctedUrl": "https://www.mackinacbridge.org/fares-traffic/bridge-cam/#cam2",
+      "link_problem": "Previous URL opened the shared bridge camera page without selecting this camera.",
+      "status": "working",
+      "kind": "still",
+      "verified_at": "2027-01-01 01:24 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "existing",
+      "link_check": {
+        "pageUrl": "https://www.mackinacbridge.org/fares-traffic/bridge-cam/#cam2",
+        "result": "correct",
+        "evidence": "Mackinac Bridge Authority caption: \"Camera #2 from dock in St. Ignace looking south\". Anchor #cam2 is on the matching image."
+      }
     },
     {
       "id": "bridge-3",
@@ -1002,16 +1563,36 @@
       "lon": -84.718,
       "coordSource": "approximate",
       "owner": "Mackinac Bridge Authority",
-      "pageUrl": "https://www.mackinacbridge.org/fares-traffic/bridge-cam/",
+      "pageUrl": "https://www.mackinacbridge.org/fares-traffic/bridge-cam/#cam3",
       "imageUrl": "https://www.mackinacbridge.org/wp-content/camimages/MacBridge_image3_medium.jpg",
       "embed": "link-only",
       "verified": {
-        "checkedAt": "2026-12-31 11:13 PM ET",
+        "checkedAt": "2027-01-01 01:24 AM ET",
         "http": "200 image/jpeg",
-        "imageLastModified": "2026-12-31 11:12 PM ET",
-        "visualCheck": "night view of the lit bridge"
+        "imageSize": [
+          1920,
+          1080
+        ],
+        "imageLastModified": "2027-01-01 1:23 AM ET",
+        "evidence": "Image HTTP 200, 1920x1080; Last-Modified 2027-01-01 1:23 AM ET. Timestamped still image of the named Mackinac Bridge or St. Ignace location."
       },
-      "note": "Coordinates are approximate. Still image refreshes about every 60 seconds."
+      "note": "Coordinates are approximate. Still image refreshes about every 60 seconds.",
+      "originalPageUrl": "https://www.mackinacbridge.org/fares-traffic/bridge-cam/",
+      "link_status": "wrong link",
+      "correctedUrl": "https://www.mackinacbridge.org/fares-traffic/bridge-cam/#cam3",
+      "link_problem": "Previous URL opened the shared bridge camera page without selecting this camera.",
+      "status": "working",
+      "kind": "still",
+      "verified_at": "2027-01-01 01:24 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "existing",
+      "link_check": {
+        "pageUrl": "https://www.mackinacbridge.org/fares-traffic/bridge-cam/#cam3",
+        "result": "correct",
+        "evidence": "Mackinac Bridge Authority caption: \"Camera #3 from Bridge View Park in St. Ignace looking south\". Anchor #cam3 is on the matching image."
+      }
     },
     {
       "id": "bridge-4",
@@ -1021,16 +1602,36 @@
       "lon": -84.727,
       "coordSource": "approximate",
       "owner": "Mackinac Bridge Authority",
-      "pageUrl": "https://www.mackinacbridge.org/fares-traffic/bridge-cam/",
+      "pageUrl": "https://www.mackinacbridge.org/fares-traffic/bridge-cam/#cam4",
       "imageUrl": "https://www.mackinacbridge.org/wp-content/camimages/MacBridge_image4_medium.jpg",
       "embed": "link-only",
       "verified": {
-        "checkedAt": "2026-12-31 11:13 PM ET",
+        "checkedAt": "2027-01-01 01:24 AM ET",
         "http": "200 image/jpeg",
-        "imageLastModified": "2026-12-31 11:12 PM ET",
-        "visualCheck": "night view of the lit bridge"
+        "imageSize": [
+          1920,
+          1080
+        ],
+        "imageLastModified": "2027-01-01 1:23 AM ET",
+        "evidence": "Image HTTP 200, 1920x1080; Last-Modified 2027-01-01 1:23 AM ET. Timestamped still image of the named Mackinac Bridge or St. Ignace location."
       },
-      "note": "Coordinates are approximate. Still image refreshes about every 60 seconds."
+      "note": "Coordinates are approximate. Still image refreshes about every 60 seconds.",
+      "originalPageUrl": "https://www.mackinacbridge.org/fares-traffic/bridge-cam/",
+      "link_status": "wrong link",
+      "correctedUrl": "https://www.mackinacbridge.org/fares-traffic/bridge-cam/#cam4",
+      "link_problem": "Previous URL opened the shared bridge camera page without selecting this camera.",
+      "status": "working",
+      "kind": "still",
+      "verified_at": "2027-01-01 01:24 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "existing",
+      "link_check": {
+        "pageUrl": "https://www.mackinacbridge.org/fares-traffic/bridge-cam/#cam4",
+        "result": "correct",
+        "evidence": "Mackinac Bridge Authority caption: \"Camera #4 from Mackinaw City looking north\". Anchor #cam4 is on the matching image. Browser check confirmed the page scrolls to this image."
+      }
     },
     {
       "id": "bridge-5",
@@ -1040,16 +1641,36 @@
       "lon": -84.728,
       "coordSource": "approximate",
       "owner": "Mackinac Bridge Authority",
-      "pageUrl": "https://www.mackinacbridge.org/fares-traffic/bridge-cam/",
+      "pageUrl": "https://www.mackinacbridge.org/fares-traffic/bridge-cam/#cam5",
       "imageUrl": "https://www.mackinacbridge.org/wp-content/camimages/MacBridge_image5_large.jpg",
       "embed": "link-only",
       "verified": {
-        "checkedAt": "2026-12-31 11:13 PM ET",
+        "checkedAt": "2027-01-01 01:24 AM ET",
         "http": "200 image/jpeg",
-        "imageLastModified": "2026-12-31 11:12 PM ET",
-        "visualCheck": "night view of the lit bridge"
+        "imageSize": [
+          1920,
+          1080
+        ],
+        "imageLastModified": "2027-01-01 1:23 AM ET",
+        "evidence": "Image HTTP 200, 1920x1080; Last-Modified 2027-01-01 1:23 AM ET. Timestamped still image of the named Mackinac Bridge or St. Ignace location."
       },
-      "note": "Coordinates are approximate. Still image refreshes about every 60 seconds."
+      "note": "Coordinates are approximate. Still image refreshes about every 60 seconds.",
+      "originalPageUrl": "https://www.mackinacbridge.org/fares-traffic/bridge-cam/",
+      "link_status": "wrong link",
+      "correctedUrl": "https://www.mackinacbridge.org/fares-traffic/bridge-cam/#cam5",
+      "link_problem": "Previous URL opened the shared bridge camera page without selecting this camera.",
+      "status": "working",
+      "kind": "still",
+      "verified_at": "2027-01-01 01:24 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "existing",
+      "link_check": {
+        "pageUrl": "https://www.mackinacbridge.org/fares-traffic/bridge-cam/#cam5",
+        "result": "correct",
+        "evidence": "Mackinac Bridge Authority caption: \"Camera #5 St. Ignace I-75/US-2 looking south\". Anchor #cam5 is on the matching image."
+      }
     },
     {
       "id": "mtu-lift-bridge",
@@ -1063,12 +1684,30 @@
       "imageUrl": "https://www.mtu.edu/mtu_resources/php/webcams/cache/lift-bridge.jpg",
       "embed": "link-only",
       "verified": {
-        "checkedAt": "2026-12-31 11:13 PM ET",
+        "checkedAt": "2027-01-01 01:26 AM ET",
         "http": "200 image/jpeg",
-        "imageLastModified": "2026-12-31 11:13 PM ET",
-        "visualCheck": "shows a night scene"
+        "imageSize": [
+          1920,
+          1080
+        ],
+        "imageLastModified": "2027-01-01 1:24 AM ET",
+        "streamCheck": "Michigan Tech HLS HTTP 200; 3 live segments; video segment HTTP 200 (2486488 bytes). Image HTTP 200, 1920x1080; Last-Modified 2027-01-01 1:24 AM ET."
       },
-      "note": "Coordinates are approximate."
+      "note": "Coordinates are approximate.",
+      "view": "View of Portage Lake Lift Bridge from the Michigan Tech Lakeshore Center in Houghton.",
+      "link_status": "correct",
+      "status": "working",
+      "kind": "video",
+      "verified_at": "2027-01-01 01:26 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "existing",
+      "link_check": {
+        "pageUrl": "https://www.mtu.edu/webcams/bridge/",
+        "result": "correct",
+        "evidence": "Dedicated Michigan Tech page title \"Lift Bridge—Streaming | Webcams\". View of Portage Lake Lift Bridge from the Michigan Tech Lakeshore Center in Houghton."
+      }
     },
     {
       "id": "mtu-keweenaw-waterway-west-via-glrc",
@@ -1082,12 +1721,30 @@
       "imageUrl": "https://www.mtu.edu/mtu_resources/php/webcams/cache/keweenaw-waterway-west-via-glrc.jpg",
       "embed": "link-only",
       "verified": {
-        "checkedAt": "2026-12-31 11:13 PM ET",
+        "checkedAt": "2027-01-01 01:26 AM ET",
         "http": "200 image/jpeg",
-        "imageLastModified": "2026-12-31 11:13 PM ET",
-        "visualCheck": "shows a night scene"
+        "imageSize": [
+          1920,
+          1080
+        ],
+        "imageLastModified": "2027-01-01 1:24 AM ET",
+        "streamCheck": "Michigan Tech HLS HTTP 200; 3 live segments; video segment HTTP 200 (2076460 bytes). Image HTTP 200, 1920x1080; Last-Modified 2027-01-01 1:24 AM ET."
       },
-      "note": "Coordinates are approximate."
+      "note": "Coordinates are approximate.",
+      "view": "A view of the Keweenaw Waterway looking west from the Great Lakes Research Center .",
+      "link_status": "correct",
+      "status": "working",
+      "kind": "video",
+      "verified_at": "2027-01-01 01:26 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "existing",
+      "link_check": {
+        "pageUrl": "https://www.mtu.edu/webcams/glrc-west/",
+        "result": "correct",
+        "evidence": "Dedicated Michigan Tech page title \"Keweenaw Waterway via GLRC—Streaming | Webcams\". A view of the Keweenaw Waterway looking west from the Great Lakes Research Center ."
+      }
     },
     {
       "id": "mtu-mont-ripley",
@@ -1097,35 +1754,81 @@
       "lon": -88.548,
       "coordSource": "approximate",
       "owner": "Michigan Technological University",
-      "pageUrl": "https://www.mtu.edu/webcams/",
+      "pageUrl": "https://www.mtu.edu/webcams/ripley/",
       "imageUrl": "https://www.mtu.edu/mtu_resources/php/webcams/cache/mont-ripley.jpg",
       "embed": "link-only",
       "verified": {
-        "checkedAt": "2026-12-31 11:13 PM ET",
+        "checkedAt": "2027-01-01 01:26 AM ET",
         "http": "200 image/jpeg",
-        "imageLastModified": "2026-12-31 11:13 PM ET",
-        "visualCheck": "shows a night scene"
+        "imageSize": [
+          1920,
+          1080
+        ],
+        "imageLastModified": "2027-01-01 1:24 AM ET",
+        "streamCheck": "Michigan Tech HLS HTTP 200; 3 live segments; video segment HTTP 200 (2589888 bytes). Image HTTP 200, 1920x1080; Last-Modified 2027-01-01 1:24 AM ET."
       },
-      "note": "Coordinates are approximate."
+      "note": "Coordinates are approximate.",
+      "originalPageUrl": "https://www.mtu.edu/webcams/",
+      "link_status": "wrong link",
+      "correctedUrl": "https://www.mtu.edu/webcams/ripley/",
+      "link_problem": "Previous URL opened the Michigan Tech webcam index instead of the named camera.",
+      "view": "View of the Mont Ripley Ski Area .",
+      "status": "working",
+      "kind": "video",
+      "verified_at": "2027-01-01 01:26 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "existing",
+      "link_check": {
+        "pageUrl": "https://www.mtu.edu/webcams/ripley/",
+        "result": "correct",
+        "evidence": "Dedicated Michigan Tech page title \"Mont Ripley—Streaming | Webcams\". View of the Mont Ripley Ski Area ."
+      }
     },
     {
       "id": "mtu-ski-hill",
-      "name": "Michigan Tech Ski Hill cam",
+      "name": "Mont Ripley ski hill cam from the chalet",
       "category": "ski",
-      "lat": 47.11,
-      "lon": -88.556,
-      "coordSource": "approximate",
+      "lat": 47.1265,
+      "lon": -88.548,
+      "coordSource": "approximate; Michigan Tech identifies this as the Mont Ripley chalet view",
       "owner": "Michigan Technological University",
-      "pageUrl": "https://www.mtu.edu/webcams/",
+      "pageUrl": "https://www.mtu.edu/webcams/ski-hill/",
       "imageUrl": "https://www.mtu.edu/mtu_resources/php/webcams/cache/ski-hill.jpg",
       "embed": "link-only",
       "verified": {
-        "checkedAt": "2026-12-31 11:13 PM ET",
+        "checkedAt": "2027-01-01 01:26 AM ET",
         "http": "200 image/jpeg",
-        "imageLastModified": "2026-12-31 11:13 PM ET",
-        "visualCheck": "shows a night scene"
+        "imageSize": [
+          1920,
+          1080
+        ],
+        "imageLastModified": "2027-01-01 1:24 AM ET",
+        "streamCheck": "Michigan Tech HLS HTTP 200; 3 live segments; video segment HTTP 200 (944324 bytes). Image HTTP 200, 1920x1080; Last-Modified 2027-01-01 1:24 AM ET."
       },
-      "note": "Coordinates are approximate."
+      "note": "Coordinates are approximate. Location corrected from Houghton to Mont Ripley based on Michigan Tech's description.",
+      "originalPageUrl": "https://www.mtu.edu/webcams/",
+      "link_status": "wrong link",
+      "correctedUrl": "https://www.mtu.edu/webcams/ski-hill/",
+      "link_problem": "Previous URL opened the Michigan Tech webcam index instead of the named camera.",
+      "view": "View from the chalet of the Mont Ripley Ski Area .",
+      "originalCoordinates": {
+        "lat": 47.11,
+        "lon": -88.556
+      },
+      "status": "working",
+      "kind": "video",
+      "verified_at": "2027-01-01 01:26 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "existing",
+      "link_check": {
+        "pageUrl": "https://www.mtu.edu/webcams/ski-hill/",
+        "result": "correct",
+        "evidence": "Dedicated Michigan Tech page title \"Ski Hill—Streaming | Webcams\". View from the chalet of the Mont Ripley Ski Area ."
+      }
     },
     {
       "id": "mtu-campus-aerial",
@@ -1139,12 +1842,30 @@
       "imageUrl": "https://www.mtu.edu/mtu_resources/php/webcams/cache/campus-aerial.jpg",
       "embed": "link-only",
       "verified": {
-        "checkedAt": "2026-12-31 11:13 PM ET",
+        "checkedAt": "2027-01-01 01:26 AM ET",
         "http": "200 image/jpeg",
-        "imageLastModified": "2026-12-31 11:13 PM ET",
-        "visualCheck": "shows a night scene"
+        "imageSize": [
+          1920,
+          1080
+        ],
+        "imageLastModified": "2027-01-01 1:24 AM ET",
+        "streamCheck": "Michigan Tech HLS HTTP 200; 3 live segments; video segment HTTP 200 (1989040 bytes). Image HTTP 200, 1920x1080; Last-Modified 2027-01-01 1:24 AM ET."
       },
-      "note": "Coordinates are approximate."
+      "note": "Coordinates are approximate.",
+      "view": "A view of campus from the R. L. Smith Building looking east.",
+      "link_status": "correct",
+      "status": "working",
+      "kind": "video",
+      "verified_at": "2027-01-01 01:26 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "existing",
+      "link_check": {
+        "pageUrl": "https://www.mtu.edu/webcams/campus/",
+        "result": "correct",
+        "evidence": "Dedicated Michigan Tech page title \"Campus Aerial—Streaming | Webcams\". A view of campus from the R. L. Smith Building looking east."
+      }
     },
     {
       "id": "mtu-college-avenue-view",
@@ -1154,16 +1875,37 @@
       "lon": -88.569,
       "coordSource": "approximate",
       "owner": "Michigan Technological University",
-      "pageUrl": "https://www.mtu.edu/webcams/",
+      "pageUrl": "https://www.mtu.edu/webcams/view/",
       "imageUrl": "https://www.mtu.edu/mtu_resources/php/webcams/cache/college-avenue-view.jpg",
       "embed": "link-only",
       "verified": {
-        "checkedAt": "2026-12-31 11:13 PM ET",
+        "checkedAt": "2027-01-01 01:26 AM ET",
         "http": "200 image/jpeg",
-        "imageLastModified": "2026-12-31 11:13 PM ET",
-        "visualCheck": "shows a night scene"
+        "imageSize": [
+          1280,
+          720
+        ],
+        "imageLastModified": "2027-01-01 1:24 AM ET",
+        "streamCheck": "Michigan Tech HLS HTTP 200; 3 live segments; video segment HTTP 200 (4691540 bytes). Image HTTP 200, 1280x720; Last-Modified 2027-01-01 1:24 AM ET."
       },
-      "note": "Coordinates are approximate."
+      "note": "Coordinates are approximate.",
+      "originalPageUrl": "https://www.mtu.edu/webcams/",
+      "link_status": "wrong link",
+      "correctedUrl": "https://www.mtu.edu/webcams/view/",
+      "link_problem": "Previous URL opened the Michigan Tech webcam index instead of the named camera.",
+      "view": "Looking west toward College Avenue and the Portage Lake Lift Bridge.",
+      "status": "working",
+      "kind": "video",
+      "verified_at": "2027-01-01 01:26 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "existing",
+      "link_check": {
+        "pageUrl": "https://www.mtu.edu/webcams/view/",
+        "result": "correct",
+        "evidence": "Dedicated Michigan Tech page title \"College Avenue View—Streaming | Webcams\". Looking west toward College Avenue and the Portage Lake Lift Bridge."
+      }
     },
     {
       "id": "isro-mottmain",
@@ -1173,16 +1915,36 @@
       "lon": -88.549,
       "coordSource": "approximate",
       "owner": "National Park Service, Isle Royale National Park",
-      "pageUrl": "https://www.nps.gov/isro/learn/photosmultimedia/webcams.htm",
+      "pageUrl": "https://www.nps.gov/media/webcam/view.htm?id=FB2B5F92-E9F6-6BE9-6DD9CEE73DB0E31C&r=/isro/learn/photosmultimedia/webcams.htm",
       "imageUrl": "https://www.nps.gov/webcams-isro/mottmain.jpg",
       "embed": "link-only",
       "verified": {
-        "checkedAt": "2026-12-31 11:13 PM ET",
+        "checkedAt": "2027-01-01 01:31 AM ET",
         "http": "200 image/jpeg",
-        "imageLastModified": "2026-12-31 about 11:07-11:13 PM ET",
-        "visualCheck": "dark night frame with visible shoreline or horizon; image timestamp Dec 31, 2026"
+        "imageSize": [
+          1920,
+          1080
+        ],
+        "imageLastModified": "2027-01-01 1:19 AM ET",
+        "evidence": "Image HTTP 200, 1920x1080; Last-Modified 2027-01-01 1:19 AM ET. Current NPS still image of this Isle Royale view; dark night scene."
       },
-      "note": "Coordinates are approximate. NPS says these solar-powered cams update only a few times a day in winter."
+      "note": "Coordinates are approximate. NPS says these solar-powered cams update only a few times a day in winter.",
+      "originalPageUrl": "https://www.nps.gov/isro/learn/photosmultimedia/webcams.htm",
+      "link_status": "wrong link",
+      "correctedUrl": "https://www.nps.gov/media/webcam/view.htm?id=FB2B5F92-E9F6-6BE9-6DD9CEE73DB0E31C&r=/isro/learn/photosmultimedia/webcams.htm",
+      "link_problem": "Previous URL opened the Isle Royale list of webcams.",
+      "status": "working",
+      "kind": "still",
+      "verified_at": "2027-01-01 01:31 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "existing",
+      "link_check": {
+        "pageUrl": "https://www.nps.gov/media/webcam/view.htm?id=FB2B5F92-E9F6-6BE9-6DD9CEE73DB0E31C&r=/isro/learn/photosmultimedia/webcams.htm",
+        "result": "correct",
+        "evidence": "NPS individual page heading \"Mott Island Dock\"; displays the same image, mottmain.jpg."
+      }
     },
     {
       "id": "isro-mottsw",
@@ -1192,16 +1954,36 @@
       "lon": -88.552,
       "coordSource": "approximate",
       "owner": "National Park Service, Isle Royale National Park",
-      "pageUrl": "https://www.nps.gov/isro/learn/photosmultimedia/webcams.htm",
+      "pageUrl": "https://www.nps.gov/media/webcam/view.htm?id=AB97D925-E45D-295C-F7C13BBDC35AF9E5&r=/isro/learn/photosmultimedia/webcams.htm",
       "imageUrl": "https://www.nps.gov/webcams-isro/mottsw.jpg",
       "embed": "link-only",
       "verified": {
-        "checkedAt": "2026-12-31 11:13 PM ET",
+        "checkedAt": "2027-01-01 01:31 AM ET",
         "http": "200 image/jpeg",
-        "imageLastModified": "2026-12-31 about 11:07-11:13 PM ET",
-        "visualCheck": "dark night frame with visible shoreline or horizon; image timestamp Dec 31, 2026"
+        "imageSize": [
+          1920,
+          1080
+        ],
+        "imageLastModified": "2027-01-01 1:24 AM ET",
+        "evidence": "Image HTTP 200, 1920x1080; Last-Modified 2027-01-01 1:24 AM ET. Current NPS still image of this Isle Royale view; dark night scene."
       },
-      "note": "Coordinates are approximate. NPS says these solar-powered cams update only a few times a day in winter."
+      "note": "Coordinates are approximate. NPS says these solar-powered cams update only a few times a day in winter.",
+      "originalPageUrl": "https://www.nps.gov/isro/learn/photosmultimedia/webcams.htm",
+      "link_status": "wrong link",
+      "correctedUrl": "https://www.nps.gov/media/webcam/view.htm?id=AB97D925-E45D-295C-F7C13BBDC35AF9E5&r=/isro/learn/photosmultimedia/webcams.htm",
+      "link_problem": "Previous URL opened the Isle Royale list of webcams.",
+      "status": "working",
+      "kind": "still",
+      "verified_at": "2027-01-01 01:31 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "existing",
+      "link_check": {
+        "pageUrl": "https://www.nps.gov/media/webcam/view.htm?id=AB97D925-E45D-295C-F7C13BBDC35AF9E5&r=/isro/learn/photosmultimedia/webcams.htm",
+        "result": "correct",
+        "evidence": "NPS individual page heading \"Mott Island Southwest Webcam\"; displays the same image, mottsw.jpg."
+      }
     },
     {
       "id": "isro-greenstoneridgesw",
@@ -1211,16 +1993,36 @@
       "lon": -88.642,
       "coordSource": "approximate",
       "owner": "National Park Service, Isle Royale National Park",
-      "pageUrl": "https://www.nps.gov/isro/learn/photosmultimedia/webcams.htm",
+      "pageUrl": "https://www.nps.gov/media/webcam/view.htm?id=0EE1CA55-EE60-AA3D-094562D38610B700&r=/isro/learn/photosmultimedia/webcams.htm",
       "imageUrl": "https://www.nps.gov/webcams-isro/GreenstoneRidgeSW.jpg",
       "embed": "link-only",
       "verified": {
-        "checkedAt": "2026-12-31 11:13 PM ET",
+        "checkedAt": "2027-01-01 01:31 AM ET",
         "http": "200 image/jpeg",
-        "imageLastModified": "2026-12-31 about 11:07-11:13 PM ET",
-        "visualCheck": "dark night frame with visible shoreline or horizon; image timestamp Dec 31, 2026"
+        "imageSize": [
+          1920,
+          1080
+        ],
+        "imageLastModified": "2027-01-01 1:24 AM ET",
+        "evidence": "Image HTTP 200, 1920x1080; Last-Modified 2027-01-01 1:24 AM ET. Current NPS still image of this Isle Royale view; dark night scene."
       },
-      "note": "Coordinates are approximate. NPS says these solar-powered cams update only a few times a day in winter."
+      "note": "Coordinates are approximate. NPS says these solar-powered cams update only a few times a day in winter.",
+      "originalPageUrl": "https://www.nps.gov/isro/learn/photosmultimedia/webcams.htm",
+      "link_status": "wrong link",
+      "correctedUrl": "https://www.nps.gov/media/webcam/view.htm?id=0EE1CA55-EE60-AA3D-094562D38610B700&r=/isro/learn/photosmultimedia/webcams.htm",
+      "link_problem": "Previous URL opened the Isle Royale list of webcams.",
+      "status": "working",
+      "kind": "still",
+      "verified_at": "2027-01-01 01:31 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "existing",
+      "link_check": {
+        "pageUrl": "https://www.nps.gov/media/webcam/view.htm?id=0EE1CA55-EE60-AA3D-094562D38610B700&r=/isro/learn/photosmultimedia/webcams.htm",
+        "result": "correct",
+        "evidence": "NPS individual page heading \"Greenstone Ridge Southwest Webcam\"; displays the same image, GreenstoneRidgeSW.jpg."
+      }
     },
     {
       "id": "isro-greenstoneridgene",
@@ -1230,16 +2032,36 @@
       "lon": -88.642,
       "coordSource": "approximate",
       "owner": "National Park Service, Isle Royale National Park",
-      "pageUrl": "https://www.nps.gov/isro/learn/photosmultimedia/webcams.htm",
+      "pageUrl": "https://www.nps.gov/media/webcam/view.htm?id=A4B08269-BE8A-67B6-5AA047AB05CE4814&r=/isro/learn/photosmultimedia/webcams.htm",
       "imageUrl": "https://www.nps.gov/webcams-isro/greenstoneridgene.jpg",
       "embed": "link-only",
       "verified": {
-        "checkedAt": "2026-12-31 11:13 PM ET",
+        "checkedAt": "2027-01-01 01:31 AM ET",
         "http": "200 image/jpeg",
-        "imageLastModified": "2026-12-31 about 11:07-11:13 PM ET",
-        "visualCheck": "dark night frame with visible shoreline or horizon; image timestamp Dec 31, 2026"
+        "imageSize": [
+          1920,
+          1080
+        ],
+        "imageLastModified": "2027-01-01 1:24 AM ET",
+        "evidence": "Image HTTP 200, 1920x1080; Last-Modified 2027-01-01 1:24 AM ET. Current NPS still image of this Isle Royale view; dark night scene."
       },
-      "note": "Coordinates are approximate. NPS says these solar-powered cams update only a few times a day in winter."
+      "note": "Coordinates are approximate. NPS says these solar-powered cams update only a few times a day in winter.",
+      "originalPageUrl": "https://www.nps.gov/isro/learn/photosmultimedia/webcams.htm",
+      "link_status": "wrong link",
+      "correctedUrl": "https://www.nps.gov/media/webcam/view.htm?id=A4B08269-BE8A-67B6-5AA047AB05CE4814&r=/isro/learn/photosmultimedia/webcams.htm",
+      "link_problem": "Previous URL opened the Isle Royale list of webcams.",
+      "status": "working",
+      "kind": "still",
+      "verified_at": "2027-01-01 01:31 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "existing",
+      "link_check": {
+        "pageUrl": "https://www.nps.gov/media/webcam/view.htm?id=A4B08269-BE8A-67B6-5AA047AB05CE4814&r=/isro/learn/photosmultimedia/webcams.htm",
+        "result": "correct",
+        "evidence": "NPS individual page heading \"Greenstone Ridge Northeast Webcam\"; displays the same image, greenstoneridgene.jpg."
+      }
     },
     {
       "id": "isro-northshore",
@@ -1249,16 +2071,36 @@
       "lon": -88.642,
       "coordSource": "approximate",
       "owner": "National Park Service, Isle Royale National Park",
-      "pageUrl": "https://www.nps.gov/isro/learn/photosmultimedia/webcams.htm",
+      "pageUrl": "https://www.nps.gov/media/webcam/view.htm?id=A3720AFA-E940-6127-6902E95ED431184B&r=/isro/learn/photosmultimedia/webcams.htm",
       "imageUrl": "https://www.nps.gov/webcams-isro/northshore.jpg",
       "embed": "link-only",
       "verified": {
-        "checkedAt": "2026-12-31 11:13 PM ET",
+        "checkedAt": "2027-01-01 01:31 AM ET",
         "http": "200 image/jpeg",
-        "imageLastModified": "2026-12-31 about 11:07-11:13 PM ET",
-        "visualCheck": "dark night frame with visible shoreline or horizon; image timestamp Dec 31, 2026"
+        "imageSize": [
+          1920,
+          1080
+        ],
+        "imageLastModified": "2027-01-01 1:21 AM ET",
+        "evidence": "Image HTTP 200, 1920x1080; Last-Modified 2027-01-01 1:21 AM ET. Current NPS still image of this Isle Royale view; dark night scene."
       },
-      "note": "Coordinates are approximate. NPS says these solar-powered cams update only a few times a day in winter."
+      "note": "Coordinates are approximate. NPS says these solar-powered cams update only a few times a day in winter.",
+      "originalPageUrl": "https://www.nps.gov/isro/learn/photosmultimedia/webcams.htm",
+      "link_status": "wrong link",
+      "correctedUrl": "https://www.nps.gov/media/webcam/view.htm?id=A3720AFA-E940-6127-6902E95ED431184B&r=/isro/learn/photosmultimedia/webcams.htm",
+      "link_problem": "Previous URL opened the Isle Royale list of webcams.",
+      "status": "working",
+      "kind": "still",
+      "verified_at": "2027-01-01 01:31 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "existing",
+      "link_check": {
+        "pageUrl": "https://www.nps.gov/media/webcam/view.htm?id=A3720AFA-E940-6127-6902E95ED431184B&r=/isro/learn/photosmultimedia/webcams.htm",
+        "result": "correct",
+        "evidence": "NPS individual page heading \"North Shore Webcam\"; displays the same image, northshore.jpg."
+      }
     },
     {
       "id": "isro-beaverisland",
@@ -1268,16 +2110,36 @@
       "lon": -88.58,
       "coordSource": "approximate",
       "owner": "National Park Service, Isle Royale National Park",
-      "pageUrl": "https://www.nps.gov/isro/learn/photosmultimedia/webcams.htm",
+      "pageUrl": "https://www.nps.gov/media/webcam/view.htm?id=1FA1D65E-9013-4606-8D53-83EC0B7C167C&r=/isro/learn/photosmultimedia/webcams.htm",
       "imageUrl": "https://www.nps.gov/webcams-isro/beaverisland.jpg",
       "embed": "link-only",
       "verified": {
-        "checkedAt": "2026-12-31 11:13 PM ET",
+        "checkedAt": "2027-01-01 01:31 AM ET",
         "http": "200 image/jpeg",
-        "imageLastModified": "2026-12-31 about 11:07-11:13 PM ET",
-        "visualCheck": "dark night frame with visible shoreline or horizon; image timestamp Dec 31, 2026"
+        "imageSize": [
+          1920,
+          1080
+        ],
+        "imageLastModified": "2027-01-01 1:24 AM ET",
+        "evidence": "Image HTTP 200, 1920x1080; Last-Modified 2027-01-01 1:24 AM ET. Current NPS still image of this Isle Royale view; dark night scene."
       },
-      "note": "Coordinates are approximate. NPS says these solar-powered cams update only a few times a day in winter."
+      "note": "Coordinates are approximate. NPS says these solar-powered cams update only a few times a day in winter.",
+      "originalPageUrl": "https://www.nps.gov/isro/learn/photosmultimedia/webcams.htm",
+      "link_status": "wrong link",
+      "correctedUrl": "https://www.nps.gov/media/webcam/view.htm?id=1FA1D65E-9013-4606-8D53-83EC0B7C167C&r=/isro/learn/photosmultimedia/webcams.htm",
+      "link_problem": "Previous URL opened the Isle Royale list of webcams.",
+      "status": "working",
+      "kind": "still",
+      "verified_at": "2027-01-01 01:31 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "existing",
+      "link_check": {
+        "pageUrl": "https://www.nps.gov/media/webcam/view.htm?id=1FA1D65E-9013-4606-8D53-83EC0B7C167C&r=/isro/learn/photosmultimedia/webcams.htm",
+        "result": "correct",
+        "evidence": "NPS individual page heading \"Beaver Island Webcam\"; displays the same image, beaverisland.jpg."
+      }
     },
     {
       "id": "isro-middleislands",
@@ -1287,16 +2149,36 @@
       "lon": -88.57,
       "coordSource": "approximate",
       "owner": "National Park Service, Isle Royale National Park",
-      "pageUrl": "https://www.nps.gov/isro/learn/photosmultimedia/webcams.htm",
+      "pageUrl": "https://www.nps.gov/media/webcam/view.htm?id=A3F24CFE-E4F1-7EB2-F802285F953253C2&r=/isro/learn/photosmultimedia/webcams.htm",
       "imageUrl": "https://www.nps.gov/webcams-isro/middleislands.jpg",
       "embed": "link-only",
       "verified": {
-        "checkedAt": "2026-12-31 11:13 PM ET",
+        "checkedAt": "2027-01-01 01:31 AM ET",
         "http": "200 image/jpeg",
-        "imageLastModified": "2026-12-31 about 11:07-11:13 PM ET",
-        "visualCheck": "dark night frame with visible shoreline or horizon; image timestamp Dec 31, 2026"
+        "imageSize": [
+          1920,
+          1080
+        ],
+        "imageLastModified": "2027-01-01 1:19 AM ET",
+        "evidence": "Image HTTP 200, 1920x1080; Last-Modified 2027-01-01 1:19 AM ET. Current NPS still image of this Isle Royale view; dark night scene."
       },
-      "note": "Coordinates are approximate. NPS says these solar-powered cams update only a few times a day in winter."
+      "note": "Coordinates are approximate. NPS says these solar-powered cams update only a few times a day in winter.",
+      "originalPageUrl": "https://www.nps.gov/isro/learn/photosmultimedia/webcams.htm",
+      "link_status": "wrong link",
+      "correctedUrl": "https://www.nps.gov/media/webcam/view.htm?id=A3F24CFE-E4F1-7EB2-F802285F953253C2&r=/isro/learn/photosmultimedia/webcams.htm",
+      "link_problem": "Previous URL opened the Isle Royale list of webcams.",
+      "status": "working",
+      "kind": "still",
+      "verified_at": "2027-01-01 01:31 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "existing",
+      "link_check": {
+        "pageUrl": "https://www.nps.gov/media/webcam/view.htm?id=A3F24CFE-E4F1-7EB2-F802285F953253C2&r=/isro/learn/photosmultimedia/webcams.htm",
+        "result": "correct",
+        "evidence": "NPS individual page heading \"Middle Islands Passage Webcam\"; displays the same image, middleislands.jpg."
+      }
     },
     {
       "id": "isro-washcreek",
@@ -1306,16 +2188,36 @@
       "lon": -89.1,
       "coordSource": "approximate",
       "owner": "National Park Service, Isle Royale National Park",
-      "pageUrl": "https://www.nps.gov/isro/learn/photosmultimedia/webcams.htm",
+      "pageUrl": "https://www.nps.gov/webcams-isro/washcreek.jpg",
       "imageUrl": "https://www.nps.gov/webcams-isro/washcreek.jpg",
       "embed": "link-only",
       "verified": {
-        "checkedAt": "2026-12-31 11:13 PM ET",
+        "checkedAt": "2027-01-01 01:24 AM ET",
         "http": "200 image/jpeg",
-        "imageLastModified": "2026-12-31 about 11:07-11:13 PM ET",
-        "visualCheck": "dark night frame with visible shoreline or horizon; image timestamp Dec 31, 2026"
+        "imageSize": [
+          1920,
+          1080
+        ],
+        "imageLastModified": "2027-01-01 1:24 AM ET",
+        "evidence": "Image HTTP 200, 1920x1080; Last-Modified 2027-01-01 1:24 AM ET. Current NPS still image of Washington Creek at night."
       },
-      "note": "Coordinates are approximate. NPS says these solar-powered cams update only a few times a day in winter."
+      "note": "Coordinates are approximate. NPS says these solar-powered cams update only a few times a day in winter. Opens the current NPS image directly; reload to refresh.",
+      "originalPageUrl": "https://www.nps.gov/isro/learn/photosmultimedia/webcams.htm",
+      "link_status": "wrong link",
+      "correctedUrl": "https://www.nps.gov/webcams-isro/washcreek.jpg",
+      "link_problem": "Previous URL opened the Isle Royale webcam list. NPS has no matching current detail page: its Windigo detail page shows a different, stale image.",
+      "status": "working",
+      "kind": "still",
+      "verified_at": "2027-01-01 01:24 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "existing",
+      "link_check": {
+        "pageUrl": "https://www.nps.gov/webcams-isro/washcreek.jpg",
+        "result": "correct",
+        "evidence": "NPS Isle Royale webcam page labels washcreek.jpg as \"Washington Creek Webcam\". The new link opens only that official current image, confirmed in the browser."
+      }
     },
     {
       "id": "mqt-mountain",
@@ -1329,11 +2231,23 @@
       "imageUrl": "https://g1.ipcamlive.com/player/player.php?alias=67be1a94393b8",
       "embed": "link-only",
       "verified": {
-        "checkedAt": "2026-12-31 11:13 PM ET",
-        "http": "200 text/html",
-        "streamCheck": "ipcamlive player reports available = 1"
+        "checkedAt": "2027-01-01 01:29 AM ET",
+        "streamCheck": "IPcamLive reports available; HLS HTTP 200 with 5 live segments. Snapshot Last-Modified 2027-01-01 1:29 AM ET."
       },
-      "note": "Coordinates are approximate. Live video stream."
+      "note": "Coordinates are approximate. Live video stream.",
+      "link_status": "correct",
+      "status": "working",
+      "kind": "video",
+      "verified_at": "2027-01-01 01:29 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "existing",
+      "link_check": {
+        "pageUrl": "https://www.marquettemountain.com/winter/live-trail-camera/",
+        "result": "correct",
+        "evidence": "Marquette Mountain Resort page heading \"Live Marquette Mountain Trail Camera\"; embeds the same player (67be1a94393b8). View shows a dark, snowy ski slope with lights."
+      }
     },
     {
       "id": "nmu-mt-mesnard",
@@ -1347,12 +2261,24 @@
       "imageUrl": null,
       "embed": "link-only",
       "verified": {
-        "checkedAt": "2026-12-31 11:13 PM ET",
-        "http": "200 text/html",
-        "streamCheck": "page loads a WebRTC video player; video frames not captured"
+        "checkedAt": "2027-01-01 01:29 AM ET",
+        "streamCheck": "Image HTTP 200, 1920x1080; Last-Modified 2027-01-01 1:29 AM ET. Current NMU snapshot shows Mount Marquette / Mt Mesnard. The camera page provides WebRTC video; video playback itself was not captured in the headless browser."
       },
-      "note": "Coordinates are approximate. Page is served over http, so open it in a new tab rather than embedding.",
-      "insecure": true
+      "note": "Coordinates are approximate. HTTP only; HTTPS fails because the certificate does not match this host. Current snapshot verified, but video playback was not captured.",
+      "insecure": true,
+      "link_status": "correct",
+      "status": "working",
+      "kind": "video",
+      "verified_at": "2027-01-01 01:29 AM ET",
+      "place_id": null,
+      "https": false,
+      "access": "public, no login or payment",
+      "source": "existing",
+      "link_check": {
+        "pageUrl": "http://livecam.nmu.edu/2/",
+        "result": "correct",
+        "evidence": "Dedicated NMU page http://livecam.nmu.edu/2/ has heading \"Mt Mesnard\" and identifies Northern Michigan University in Marquette."
+      }
     },
     {
       "id": "swp-lake-superior",
@@ -1361,16 +2287,32 @@
       "lat": 46.548,
       "lon": -87.39,
       "coordSource": "approximate",
-      "owner": "Superior Watershed Partnership, listed by Travel Marquette",
-      "pageUrl": "https://www.travelmarquette.com/plan/webcams/",
-      "imageUrl": "https://www.youtube.com/watch?v=zZNO2VD_bOA",
+      "owner": "Superior Watershed Partnership",
+      "pageUrl": "https://www.youtube.com/channel/UC5g2caPEqFMgb54wSAJnJ_A/live",
+      "imageUrl": "https://www.youtube.com/channel/UC5g2caPEqFMgb54wSAJnJ_A/live",
       "embed": "link-only",
       "verified": {
-        "checkedAt": "2026-12-31 11:13 PM ET",
-        "http": "200 (YouTube oEmbed)",
-        "streamCheck": "YouTube live thumbnail dated 2026-12-31 11:57 shows the Lake Superior shore"
+        "checkedAt": "2027-01-01 01:40 AM ET",
+        "streamCheck": "Owner channel /live URL resolved to public YouTube video 0LGh5Zjycqk; YouTube reported isLive=true and playability OK on Jan 1, 2027."
       },
-      "note": "Coordinates are approximate. Link goes to the Travel Marquette webcams page, which links this stream."
+      "note": "Coordinates are approximate. Opens the owner's current YouTube live stream; individual stream IDs change.",
+      "originalPageUrl": "https://www.travelmarquette.com/plan/webcams/",
+      "link_status": "wrong link",
+      "correctedUrl": "https://www.youtube.com/channel/UC5g2caPEqFMgb54wSAJnJ_A/live",
+      "link_problem": "Previous Travel Marquette webcam list linked to YouTube zZNO2VD_bOA, an ended and unplayable stream. The owner now streams the same camera on a newer video.",
+      "originalImageUrl": "https://www.youtube.com/watch?v=zZNO2VD_bOA",
+      "status": "working",
+      "kind": "video",
+      "verified_at": "2027-01-01 01:40 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "existing",
+      "link_check": {
+        "pageUrl": "https://www.youtube.com/channel/UC5g2caPEqFMgb54wSAJnJ_A/live",
+        "result": "correct",
+        "evidence": "Superior Watershed Partnership owns this channel. The current live video is titled \"Superior Watershed Partnership Live Stream.\" The observed view is the Marquette shoreline of Lake Superior."
+      }
     },
     {
       "id": "whitefish-point",
@@ -1384,11 +2326,26 @@
       "imageUrl": "https://api.wetmet.net/widgets/stream/frame.php?uid=517473f4aa3f2cef3f2294101c913688",
       "embed": "link-only",
       "verified": {
-        "checkedAt": "2026-12-31 11:13 PM ET",
-        "http": "200 text/html",
-        "streamCheck": "HLS playlist returned 200, 1280x720"
+        "checkedAt": "2027-01-01 01:24 AM ET",
+        "streamCheck": "Public WetMet HLS video played successfully in the earlier check. Current snapshot Last-Modified 2027-01-01 1:24 AM ET."
       },
-      "note": "Live video stream."
+      "note": "Live video stream.",
+      "link_status": "correct",
+      "status": "working",
+      "kind": "video",
+      "verified_at": "2027-01-01 01:24 AM ET",
+      "place_id": "whitefish-point",
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "existing",
+      "link_check": {
+        "pageUrl": "https://shipwreckmuseum.com/about/live-weather-cam/",
+        "result": "correct",
+        "evidence": "Museum page heading \"Live Weather Cam at Whitefish Point\"; embeds the matching WetMet player. View shows the Whitefish Point lighthouse and station buildings."
+      },
+      "also_place_ids": [
+        "lh-way-977088351"
+      ]
     },
     {
       "id": "soo-downbound",
@@ -1398,15 +2355,30 @@
       "lon": -84.352,
       "coordSource": "approximate",
       "owner": "Famous Soo Locks Boat Tours",
-      "pageUrl": "https://famoussoolocks.com/live-webcams/",
+      "pageUrl": "https://www.ipcamlive.com/downbound",
       "imageUrl": "https://g1.ipcamlive.com/player/player.php?alias=downbound",
       "embed": "link-only",
       "verified": {
-        "checkedAt": "2026-12-31 11:13 PM ET",
-        "http": "200 text/html",
-        "streamCheck": "ipcamlive player reports available = 1"
+        "checkedAt": "2027-01-01 01:29 AM ET",
+        "streamCheck": "IPcamLive reports available; HLS HTTP 200 with 5 live segments. Snapshot Last-Modified 2027-01-01 1:28 AM ET."
       },
-      "note": "Coordinates are approximate."
+      "note": "Coordinates are approximate.",
+      "originalPageUrl": "https://famoussoolocks.com/live-webcams/",
+      "link_status": "wrong link",
+      "correctedUrl": "https://www.ipcamlive.com/downbound",
+      "link_problem": "Previous URL opened the Famous Soo Locks Boat Tours list of several webcams.",
+      "status": "working",
+      "kind": "video",
+      "verified_at": "2027-01-01 01:29 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "existing",
+      "link_check": {
+        "pageUrl": "https://www.ipcamlive.com/downbound",
+        "result": "correct",
+        "evidence": "Individual IPcamLive page title \"Downbound - IPCamLive.com\". Same player is listed by Famous Soo Locks Boat Tours. View shows the St. Marys River at Sault Ste. Marie."
+      }
     },
     {
       "id": "soo-upbound",
@@ -1416,15 +2388,30 @@
       "lon": -84.356,
       "coordSource": "approximate",
       "owner": "Famous Soo Locks Boat Tours",
-      "pageUrl": "https://famoussoolocks.com/live-webcams/",
+      "pageUrl": "https://www.ipcamlive.com/upbound",
       "imageUrl": "https://g1.ipcamlive.com/player/player.php?alias=upbound",
       "embed": "link-only",
       "verified": {
-        "checkedAt": "2026-12-31 11:13 PM ET",
-        "http": "200 text/html",
-        "streamCheck": "ipcamlive player reports available = 1"
+        "checkedAt": "2027-01-01 01:29 AM ET",
+        "streamCheck": "IPcamLive reports available; HLS HTTP 200 with 5 live segments. Snapshot Last-Modified 2027-01-01 1:28 AM ET."
       },
-      "note": "Coordinates are approximate."
+      "note": "Coordinates are approximate.",
+      "originalPageUrl": "https://famoussoolocks.com/live-webcams/",
+      "link_status": "wrong link",
+      "correctedUrl": "https://www.ipcamlive.com/upbound",
+      "link_problem": "Previous URL opened the Famous Soo Locks Boat Tours list of several webcams.",
+      "status": "working",
+      "kind": "video",
+      "verified_at": "2027-01-01 01:29 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "existing",
+      "link_check": {
+        "pageUrl": "https://www.ipcamlive.com/upbound",
+        "result": "correct",
+        "evidence": "Individual IPcamLive page title \"Upbound - IPCamLive.com\". Same player is listed by Famous Soo Locks Boat Tours. View shows the St. Marys River at Sault Ste. Marie with the Famous Boat Tours overlay."
+      }
     },
     {
       "id": "kml-allsky",
@@ -1434,16 +2421,36 @@
       "lon": -87.883,
       "coordSource": "approximate",
       "owner": "Keweenaw Mountain Lodge",
-      "pageUrl": "https://keweenawmountainlodge.com/about/webcams/",
+      "pageUrl": "https://keweenawmountainlodge.com/activities/stargazing/all-sky-web-camera/",
       "imageUrl": "https://keweenawmountainlodge.com/kmlsky/image.jpg",
       "embed": "link-only",
       "verified": {
-        "checkedAt": "2026-12-31 11:13 PM ET",
+        "checkedAt": "2027-01-01 01:26 AM ET",
         "http": "200 image/jpeg",
-        "imageLastModified": "2026-12-31 11:12 PM ET",
-        "visualCheck": "fisheye night sky image"
+        "imageSize": [
+          3096,
+          2080
+        ],
+        "imageLastModified": "2027-01-01 1:24 AM ET",
+        "evidence": "Image HTTP 200, 3096x2080; Last-Modified 2027-01-01 1:24 AM ET. Page returned HTTP 403 initially and HTTP 200 with a browser user agent."
       },
-      "note": "Coordinates are approximate. All-sky camera, best for clouds and aurora."
+      "note": "Coordinates are approximate. All-sky camera, best for clouds and aurora.",
+      "originalPageUrl": "https://keweenawmountainlodge.com/about/webcams/",
+      "link_status": "wrong link",
+      "correctedUrl": "https://keweenawmountainlodge.com/activities/stargazing/all-sky-web-camera/",
+      "link_problem": "Previous URL opened the lodge's Cameras and Weather list.",
+      "status": "working",
+      "kind": "still",
+      "verified_at": "2027-01-01 01:26 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "existing",
+      "link_check": {
+        "pageUrl": "https://keweenawmountainlodge.com/activities/stargazing/all-sky-web-camera/",
+        "result": "correct",
+        "evidence": "Lodge page title \"All-Sky Web Camera – Keweenaw Mountain Lodge\"; heading \"All-Sky Web Camera\"; contains the same kmlsky/image.jpg, looking up at the sky over the lodge near Copper Harbor."
+      }
     },
     {
       "id": "powderhorn-3",
@@ -1453,15 +2460,30 @@
       "lon": -90.093,
       "coordSource": "approximate",
       "owner": "Big Powderhorn Mountain Resort",
-      "pageUrl": "https://bigpowderhorn.net/webcams/",
+      "pageUrl": "https://live.bigpowderhornmountain.com/base-view.html",
       "imageUrl": "https://www.twitch.tv/bigpowderhorn3",
       "embed": "link-only",
       "verified": {
-        "checkedAt": "2026-12-31 11:13 PM ET",
-        "http": "200 image/jpeg (Twitch live preview)",
-        "streamCheck": "Twitch preview image shows the slope with a timestamp"
+        "checkedAt": "2027-01-01 01:31 AM ET",
+        "streamCheck": "Twitch channel bigpowderhorn3 was live; its preview showed the current snowy resort view."
       },
-      "note": "Coordinates are approximate. Twitch stream."
+      "note": "Coordinates are approximate. Twitch stream.",
+      "originalPageUrl": "https://bigpowderhorn.net/webcams/",
+      "link_status": "wrong link",
+      "correctedUrl": "https://live.bigpowderhornmountain.com/base-view.html",
+      "link_problem": "Previous URL opened Big Powderhorn's list of webcams.",
+      "status": "working",
+      "kind": "video",
+      "verified_at": "2027-01-01 01:31 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "existing",
+      "link_check": {
+        "pageUrl": "https://live.bigpowderhornmountain.com/base-view.html",
+        "result": "correct",
+        "evidence": "Resort page title \"Big Powderhorn Base View Webcam | Live Base Area Camera\"; embeds Twitch channel bigpowderhorn3, the same camera as the previous resort listing."
+      }
     },
     {
       "id": "powderhorn-2",
@@ -1471,15 +2493,30 @@
       "lon": -90.093,
       "coordSource": "approximate",
       "owner": "Big Powderhorn Mountain Resort",
-      "pageUrl": "https://bigpowderhorn.net/webcams/",
+      "pageUrl": "https://live.bigpowderhornmountain.com/lower-smoke.html",
       "imageUrl": "https://www.twitch.tv/bigpowderhorn2",
       "embed": "link-only",
       "verified": {
-        "checkedAt": "2026-12-31 11:13 PM ET",
-        "http": "200 image/jpeg (Twitch live preview)",
-        "streamCheck": "Twitch preview image shows the slope with a timestamp"
+        "checkedAt": "2027-01-01 01:31 AM ET",
+        "streamCheck": "Twitch channel bigpowderhorn2 was live; its preview showed the current snowy resort view."
       },
-      "note": "Coordinates are approximate. Twitch stream."
+      "note": "Coordinates are approximate. Twitch stream.",
+      "originalPageUrl": "https://bigpowderhorn.net/webcams/",
+      "link_status": "wrong link",
+      "correctedUrl": "https://live.bigpowderhornmountain.com/lower-smoke.html",
+      "link_problem": "Previous URL opened Big Powderhorn's list of webcams.",
+      "status": "working",
+      "kind": "video",
+      "verified_at": "2027-01-01 01:31 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "existing",
+      "link_check": {
+        "pageUrl": "https://live.bigpowderhornmountain.com/lower-smoke.html",
+        "result": "correct",
+        "evidence": "Resort page title \"Big Powderhorn Lower Smoke Webcam | Live Trail Camera\"; embeds Twitch channel bigpowderhorn2, the same camera as the previous resort listing."
+      }
     },
     {
       "id": "powderhorn-1",
@@ -1489,15 +2526,1549 @@
       "lon": -90.093,
       "coordSource": "approximate",
       "owner": "Big Powderhorn Mountain Resort",
-      "pageUrl": "https://bigpowderhorn.net/webcams/",
+      "pageUrl": "https://live.bigpowderhornmountain.com/summit.html",
       "imageUrl": "https://www.twitch.tv/bigpowderhorn1",
       "embed": "link-only",
       "verified": {
-        "checkedAt": "2026-12-31 11:13 PM ET",
-        "http": "200 image/jpeg (Twitch live preview)",
-        "streamCheck": "Twitch preview image shows the slope with a timestamp"
+        "checkedAt": "2027-01-01 01:31 AM ET",
+        "streamCheck": "Twitch channel bigpowderhorn1 was live; its preview showed the current snowy resort view."
       },
-      "note": "Coordinates are approximate. Twitch stream."
+      "note": "Coordinates are approximate. Twitch stream.",
+      "originalPageUrl": "https://bigpowderhorn.net/webcams/",
+      "link_status": "wrong link",
+      "correctedUrl": "https://live.bigpowderhornmountain.com/summit.html",
+      "link_problem": "Previous URL opened Big Powderhorn's list of webcams.",
+      "status": "working",
+      "kind": "video",
+      "verified_at": "2027-01-01 01:31 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "existing",
+      "link_check": {
+        "pageUrl": "https://live.bigpowderhornmountain.com/summit.html",
+        "result": "correct",
+        "evidence": "Resort page title \"Big Powderhorn Summit Webcam | Live from the Top of Lift 4\"; embeds Twitch channel bigpowderhorn1, the same camera as the previous resort listing."
+      }
+    },
+    {
+      "id": "mtu-plaza",
+      "name": "Michigan Tech Husky Plaza, Houghton",
+      "category": "town",
+      "lat": 47.119,
+      "lon": -88.5463,
+      "coordSource": "approximate",
+      "owner": "Michigan Technological University",
+      "pageUrl": "https://www.mtu.edu/webcams/plaza/",
+      "imageUrl": "https://www.mtu.edu/mtu_resources/php/webcams/cache/husky-plaza.jpg",
+      "view": "Our nine-foot-tall 1,600 pound Husky statue stands on a 19-ton Baraga County boulder that is 1.8 billion years old. More than 1,000 personalized engraved stones surround the statue. Husky Plaza is made possible by the generosity of Michigan Tech alumni and friends. (Husky Statue by Hanlon Sculpture Studio)",
+      "county": "Houghton County",
+      "note": "Coordinates are approximate. Live video stream.",
+      "link_status": "correct",
+      "status": "working",
+      "kind": "video",
+      "verified_at": "2027-01-01 01:36 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "new",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2027-01-01 01:36 AM ET",
+        "http": "200 image/jpeg",
+        "imageSize": [
+          1920,
+          1080
+        ],
+        "imageLastModified": "2027-01-01 1:36 AM ET",
+        "streamCheck": "Michigan Tech HLS HTTP 200; 3 live segments; video segment HTTP 200 (1970992 bytes). Image HTTP 200, 1920x1080; Last-Modified 2027-01-01 1:36 AM ET."
+      },
+      "link_check": {
+        "pageUrl": "https://www.mtu.edu/webcams/plaza/",
+        "result": "correct",
+        "evidence": "Dedicated Michigan Tech page title \"Husky Plaza—Streaming | Webcams\". Our nine-foot-tall 1,600 pound Husky statue stands on a 19-ton Baraga County boulder that is 1.8 billion years old. More than 1,000 personalized engraved stones surround the statue. Husky Plaza is made possible by the generosity of Michigan Tech alumni and friends. (Husky Statue by Hanlon Sculpture Studio)"
+      }
+    },
+    {
+      "id": "mtu-mid-campus",
+      "name": "Michigan Tech mid-campus mall, Houghton",
+      "category": "town",
+      "lat": 47.1185,
+      "lon": -88.545,
+      "coordSource": "approximate",
+      "owner": "Michigan Technological University",
+      "pageUrl": "https://www.mtu.edu/webcams/mid-campus/",
+      "imageUrl": "https://www.mtu.edu/mtu_resources/php/webcams/cache/mid-campus.jpg",
+      "view": "View of the center of the campus mall from Rekhi Hall looking northwest.",
+      "county": "Houghton County",
+      "note": "Coordinates are approximate. Live video stream.",
+      "link_status": "correct",
+      "status": "working",
+      "kind": "video",
+      "verified_at": "2027-01-01 01:32 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "new",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2027-01-01 01:32 AM ET",
+        "http": "200 image/jpeg",
+        "imageSize": [
+          1920,
+          1080
+        ],
+        "imageLastModified": "2027-01-01 1:32 AM ET",
+        "streamCheck": "Michigan Tech HLS HTTP 200; 3 live segments; video segment HTTP 200 (5074684 bytes). Image HTTP 200, 1920x1080; Last-Modified 2027-01-01 1:32 AM ET."
+      },
+      "link_check": {
+        "pageUrl": "https://www.mtu.edu/webcams/mid-campus/",
+        "result": "correct",
+        "evidence": "Dedicated Michigan Tech page title \"Mid-Campus—Streaming | Webcams\". View of the center of the campus mall from Rekhi Hall looking northwest."
+      }
+    },
+    {
+      "id": "mtu-walker",
+      "name": "Michigan Tech Walker Lawn, Houghton",
+      "category": "town",
+      "lat": 47.1203,
+      "lon": -88.544,
+      "coordSource": "approximate",
+      "owner": "Michigan Technological University",
+      "pageUrl": "https://www.mtu.edu/webcams/walker/",
+      "imageUrl": "https://www.mtu.edu/mtu_resources/php/webcams/cache/walker-lawn.jpg",
+      "view": "Overlooking the lawn in front of the Walker Arts and Humanities Center.",
+      "county": "Houghton County",
+      "note": "Coordinates are approximate. Live video stream.",
+      "link_status": "correct",
+      "status": "working",
+      "kind": "video",
+      "verified_at": "2027-01-01 01:32 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "new",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2027-01-01 01:32 AM ET",
+        "http": "200 image/jpeg",
+        "imageSize": [
+          1280,
+          720
+        ],
+        "imageLastModified": "2027-01-01 1:32 AM ET",
+        "streamCheck": "Michigan Tech HLS HTTP 200; 3 live segments; video segment HTTP 200 (4808288 bytes). Image HTTP 200, 1280x720; Last-Modified 2027-01-01 1:32 AM ET."
+      },
+      "link_check": {
+        "pageUrl": "https://www.mtu.edu/webcams/walker/",
+        "result": "correct",
+        "evidence": "Dedicated Michigan Tech page title \"Walker Lawn—Streaming | Webcams\". Overlooking the lawn in front of the Walker Arts and Humanities Center."
+      }
+    },
+    {
+      "id": "mtu-clock",
+      "name": "Michigan Tech Clock Tower, Houghton",
+      "category": "town",
+      "lat": 47.1195,
+      "lon": -88.5475,
+      "coordSource": "approximate",
+      "owner": "Michigan Technological University",
+      "pageUrl": "https://www.mtu.edu/webcams/clock/",
+      "imageUrl": "https://www.mtu.edu/mtu_resources/php/webcams/cache/clock-tower.jpg",
+      "view": "View the William J. Bernard Jr. Family Clock Tower webcam stream. The signature clock tower is surrounded by engraved pavers and benches .",
+      "county": "Houghton County",
+      "note": "Coordinates are approximate. Live video stream.",
+      "link_status": "correct",
+      "status": "working",
+      "kind": "video",
+      "verified_at": "2027-01-01 01:32 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "new",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2027-01-01 01:32 AM ET",
+        "http": "200 image/jpeg",
+        "imageSize": [
+          1920,
+          1080
+        ],
+        "imageLastModified": "2027-01-01 1:32 AM ET",
+        "streamCheck": "Michigan Tech HLS HTTP 200; 3 live segments; video segment HTTP 200 (1753100 bytes). Image HTTP 200, 1920x1080; Last-Modified 2027-01-01 1:32 AM ET."
+      },
+      "link_check": {
+        "pageUrl": "https://www.mtu.edu/webcams/clock/",
+        "result": "correct",
+        "evidence": "Dedicated Michigan Tech page title \"Clock Tower—Streaming | Webcams\". View the William J. Bernard Jr. Family Clock Tower webcam stream. The signature clock tower is surrounded by engraved pavers and benches ."
+      }
+    },
+    {
+      "id": "mtu-chang-park-center",
+      "name": "Michigan Tech Chang K. Park Center construction, Houghton",
+      "category": "town",
+      "lat": 47.1198,
+      "lon": -88.547,
+      "coordSource": "approximate",
+      "owner": "Michigan Technological University",
+      "pageUrl": "https://www.mtu.edu/webcams/chang-park-center/",
+      "imageUrl": "https://www.mtu.edu/mtu_resources/php/webcams/cache/chang-k-park-center-for-student-wellness-construction.jpg",
+      "view": "Construction of the Chang K. Park Center for Student Wellness , located between the Memorial Union and Administration buildings.",
+      "county": "Houghton County",
+      "note": "Coordinates are approximate. Live video stream.",
+      "link_status": "correct",
+      "status": "working",
+      "kind": "video",
+      "verified_at": "2027-01-01 01:32 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "new",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2027-01-01 01:32 AM ET",
+        "http": "200 image/jpeg",
+        "imageSize": [
+          1920,
+          1080
+        ],
+        "imageLastModified": "2027-01-01 1:32 AM ET",
+        "streamCheck": "Michigan Tech HLS HTTP 200; 3 live segments; video segment HTTP 200 (2483104 bytes). Image HTTP 200, 1920x1080; Last-Modified 2027-01-01 1:32 AM ET."
+      },
+      "link_check": {
+        "pageUrl": "https://www.mtu.edu/webcams/chang-park-center/",
+        "result": "correct",
+        "evidence": "Dedicated Michigan Tech page title \"Chang K. Park Center for Student Wellness Construction—Streaming | Webcams\". Construction of the Chang K. Park Center for Student Wellness , located between the Memorial Union and Administration buildings."
+      }
+    },
+    {
+      "id": "mtu-glrc-east",
+      "name": "Keweenaw Waterway east from the Great Lakes Research Center, Houghton",
+      "category": "harbor",
+      "lat": 47.118,
+      "lon": -88.548,
+      "coordSource": "approximate",
+      "owner": "Michigan Technological University",
+      "pageUrl": "https://www.mtu.edu/webcams/glrc-east/",
+      "imageUrl": "https://www.mtu.edu/mtu_resources/php/webcams/cache/keweenaw-waterway-east-via-glrc.jpg",
+      "view": "A view of the Keweenaw Waterway looking east from the Great Lakes Research Center .",
+      "county": "Houghton County",
+      "note": "Coordinates are approximate. Live video stream.",
+      "link_status": "correct",
+      "status": "working",
+      "kind": "video",
+      "verified_at": "2027-01-01 01:32 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "new",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2027-01-01 01:32 AM ET",
+        "http": "200 image/jpeg",
+        "imageSize": [
+          1920,
+          1080
+        ],
+        "imageLastModified": "2027-01-01 1:32 AM ET",
+        "streamCheck": "Michigan Tech HLS HTTP 200; 3 live segments; video segment HTTP 200 (513992 bytes). Image HTTP 200, 1920x1080; Last-Modified 2027-01-01 1:32 AM ET. Night frame is very dark; the video stream was serving segments."
+      },
+      "link_check": {
+        "pageUrl": "https://www.mtu.edu/webcams/glrc-east/",
+        "result": "correct",
+        "evidence": "Dedicated Michigan Tech page title \"Keweenaw Waterway East via GLRC—Streaming | Webcams\". A view of the Keweenaw Waterway looking east from the Great Lakes Research Center ."
+      }
+    },
+    {
+      "id": "mtu-falcon",
+      "name": "Michigan Tech Peregrine Falcon nesting box, Houghton",
+      "category": "town",
+      "lat": 47.1163,
+      "lon": -88.5458,
+      "coordSource": "approximate",
+      "owner": "Michigan Technological University",
+      "pageUrl": "https://www.mtu.edu/webcams/falcon/",
+      "imageUrl": "https://www.mtu.edu/mtu_resources/php/webcams/cache/peregrine-falcon.jpg",
+      "view": "Peregrine Falcon nesting box on top of the EERC.",
+      "county": "Houghton County",
+      "note": "Coordinates are approximate. Live video stream.",
+      "link_status": "correct",
+      "status": "working",
+      "kind": "video",
+      "verified_at": "2027-01-01 01:32 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "new",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2027-01-01 01:32 AM ET",
+        "http": "200 image/jpeg",
+        "imageSize": [
+          1280,
+          720
+        ],
+        "imageLastModified": "2027-01-01 1:32 AM ET",
+        "streamCheck": "Michigan Tech HLS HTTP 200; 3 live segments; video segment HTTP 200 (698984 bytes). Image HTTP 200, 1280x720; Last-Modified 2027-01-01 1:32 AM ET."
+      },
+      "link_check": {
+        "pageUrl": "https://www.mtu.edu/webcams/falcon/",
+        "result": "correct",
+        "evidence": "Dedicated Michigan Tech page title \"Peregrine Falcon Cam | Webcams\". Peregrine Falcon nesting box on top of the EERC."
+      }
+    },
+    {
+      "id": "mtu-trail1",
+      "name": "Michigan Tech Trails view 1, Houghton",
+      "category": "trail",
+      "lat": 47.124,
+      "lon": -88.548,
+      "coordSource": "approximate",
+      "owner": "Michigan Technological University",
+      "pageUrl": "https://www.mtu.edu/webcams/trail1/",
+      "imageUrl": "https://www.mtu.edu/mtu_resources/php/webcams/cache/tech-trails-view-1.jpg",
+      "view": "View of the Tech Trails near the waxing building looking south.",
+      "county": "Houghton County",
+      "note": "Coordinates are approximate. Live video stream.",
+      "link_status": "correct",
+      "status": "working",
+      "kind": "video",
+      "verified_at": "2027-01-01 01:32 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "new",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2027-01-01 01:32 AM ET",
+        "http": "200 image/jpeg",
+        "imageSize": [
+          1920,
+          1080
+        ],
+        "imageLastModified": "2027-01-01 1:32 AM ET",
+        "streamCheck": "Michigan Tech HLS HTTP 200; 3 live segments; video segment HTTP 200 (478460 bytes). Image HTTP 200, 1920x1080; Last-Modified 2027-01-01 1:32 AM ET."
+      },
+      "link_check": {
+        "pageUrl": "https://www.mtu.edu/webcams/trail1/",
+        "result": "correct",
+        "evidence": "Dedicated Michigan Tech page title \"Tech Trails View 1—Streaming | Webcams\". View of the Tech Trails near the waxing building looking south."
+      }
+    },
+    {
+      "id": "mtu-trail2",
+      "name": "Michigan Tech Trails view 2, Houghton",
+      "category": "trail",
+      "lat": 47.1242,
+      "lon": -88.5475,
+      "coordSource": "approximate",
+      "owner": "Michigan Technological University",
+      "pageUrl": "https://www.mtu.edu/webcams/trail2/",
+      "imageUrl": "https://www.mtu.edu/mtu_resources/php/webcams/cache/tech-trails-view-2.jpg",
+      "view": "View of the Tech Trails near the warming building.",
+      "county": "Houghton County",
+      "note": "Coordinates are approximate. Live video stream.",
+      "link_status": "correct",
+      "status": "working",
+      "kind": "video",
+      "verified_at": "2027-01-01 01:32 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "new",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2027-01-01 01:32 AM ET",
+        "http": "200 image/jpeg",
+        "imageSize": [
+          2592,
+          1944
+        ],
+        "imageLastModified": "2027-01-01 1:32 AM ET",
+        "streamCheck": "Michigan Tech HLS HTTP 200; 3 live segments; video segment HTTP 200 (241956 bytes). Image HTTP 200, 2592x1944; Last-Modified 2027-01-01 1:32 AM ET."
+      },
+      "link_check": {
+        "pageUrl": "https://www.mtu.edu/webcams/trail2/",
+        "result": "correct",
+        "evidence": "Dedicated Michigan Tech page title \"Tech Trails View 2—Streaming | Webcams\". View of the Tech Trails near the warming building."
+      }
+    },
+    {
+      "id": "mtu-sdc",
+      "name": "Michigan Tech SDC Multipurpose Room, Houghton",
+      "category": "town",
+      "lat": 47.119,
+      "lon": -88.543,
+      "coordSource": "approximate",
+      "owner": "Michigan Technological University",
+      "pageUrl": "https://www.mtu.edu/webcams/sdc/",
+      "imageUrl": "https://www.mtu.edu/mtu_resources/php/webcams/cache/sdc-multipurpose-room.jpg",
+      "view": "Multipurpose Room in the Student Development Complex",
+      "county": "Houghton County",
+      "note": "Coordinates are approximate. Live video stream.",
+      "link_status": "correct",
+      "status": "working",
+      "kind": "video",
+      "verified_at": "2027-01-01 01:32 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "new",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2027-01-01 01:32 AM ET",
+        "http": "200 image/jpeg",
+        "imageSize": [
+          1920,
+          720
+        ],
+        "imageLastModified": "2027-01-01 1:32 AM ET",
+        "streamCheck": "Michigan Tech HLS HTTP 200; 3 live segments; video segment HTTP 200 (841112 bytes). Image HTTP 200, 1920x720; Last-Modified 2027-01-01 1:32 AM ET."
+      },
+      "link_check": {
+        "pageUrl": "https://www.mtu.edu/webcams/sdc/",
+        "result": "correct",
+        "evidence": "Dedicated Michigan Tech page title \"SDC Multipurpose Room—Streaming | Webcams\". Multipurpose Room in the Student Development Complex"
+      }
+    },
+    {
+      "id": "wmta-drumm-ferry",
+      "name": "Drummond Island Ferry Dock",
+      "category": "harbor",
+      "lat": 46.0078,
+      "lon": -83.7386,
+      "coordSource": "approximate",
+      "owner": "West Michigan Tourist Association (WMTA)",
+      "pageUrl": "https://www.wmta.org/live-west-michigan-camera-gallery/drummond-island-ferry-dock-west-michigan-live-camera/",
+      "imageUrl": "https://api.wetmet.net/widgets/stream/frame.php?uid=881f22e2458a30ac72f38a76156f0976",
+      "view": "Drummond Island ferry dock at night, with waiting vehicles and lights",
+      "county": "Chippewa County",
+      "note": "Coordinates are approximate. Live video stream.",
+      "link_status": "correct",
+      "status": "working",
+      "kind": "video",
+      "verified_at": "2027-01-01 01:28 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "new",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2027-01-01 01:28 AM ET",
+        "streamCheck": "WetMet HLS playlist and video segment returned HTTP 200 from the Studio at 1:40 AM ET; current snapshot HTTP 200, Last-Modified 2027-01-01 1:20 AM ET."
+      },
+      "link_check": {
+        "pageUrl": "https://www.wmta.org/live-west-michigan-camera-gallery/drummond-island-ferry-dock-west-michigan-live-camera/",
+        "result": "correct",
+        "evidence": "Dedicated WMTA page title \"Drummond Island Ferry Dock | WMTA\"; heading \"Drummond Island Ferry Dock\". Drummond Island ferry dock at night, with waiting vehicles and lights."
+      }
+    },
+    {
+      "id": "wmta-drumm-whitney",
+      "name": "Drummond Island Whitney Bay",
+      "category": "lake",
+      "lat": 45.979,
+      "lon": -83.652,
+      "coordSource": "approximate",
+      "owner": "West Michigan Tourist Association (WMTA)",
+      "pageUrl": "https://www.wmta.org/live-west-michigan-camera-gallery/drummond-island-whitney-bay-west-michigan-live-camera/",
+      "imageUrl": "https://api.wetmet.net/widgets/stream/frame.php?uid=ea6513b1145dc6fceb476b6965a42dcc",
+      "view": "Whitney Bay on Lake Huron; the night frame is almost completely dark",
+      "county": "Chippewa County",
+      "note": "Coordinates are approximate. Live video stream.",
+      "link_status": "correct",
+      "status": "working",
+      "kind": "video",
+      "verified_at": "2027-01-01 01:28 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "new",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2027-01-01 01:28 AM ET",
+        "streamCheck": "WetMet HLS playlist and video segment returned HTTP 200 from the Studio at 1:40 AM ET; current snapshot HTTP 200, Last-Modified 2027-01-01 1:27 AM ET."
+      },
+      "link_check": {
+        "pageUrl": "https://www.wmta.org/live-west-michigan-camera-gallery/drummond-island-whitney-bay-west-michigan-live-camera/",
+        "result": "correct",
+        "evidence": "Dedicated WMTA page title \"Drummond Island Whitney Bay | WMTA\"; heading \"Drummond Island Whitney Bay\". Whitney Bay on Lake Huron; the night frame is almost completely dark."
+      }
+    },
+    {
+      "id": "wmta-drumm-yacht",
+      "name": "Drummond Island Yacht Haven",
+      "category": "harbor",
+      "lat": 46.006,
+      "lon": -83.747,
+      "coordSource": "approximate",
+      "owner": "West Michigan Tourist Association (WMTA)",
+      "pageUrl": "https://www.wmta.org/live-west-michigan-camera-gallery/drummond-island-west-michigan-live-camera/",
+      "imageUrl": "https://api.wetmet.net/widgets/stream/frame.php?uid=609fd1e6905ac5196fb8534a64f36993",
+      "view": "Drummond Island Yacht Haven; the night frame is almost completely dark",
+      "county": "Chippewa County",
+      "note": "Coordinates are approximate. Live video stream.",
+      "link_status": "correct",
+      "status": "working",
+      "kind": "video",
+      "verified_at": "2027-01-01 01:28 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "new",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2027-01-01 01:28 AM ET",
+        "streamCheck": "WetMet HLS playlist and video segment returned HTTP 200 from the Studio at 1:40 AM ET; current snapshot HTTP 200, Last-Modified 2027-01-01 1:26 AM ET."
+      },
+      "link_check": {
+        "pageUrl": "https://www.wmta.org/live-west-michigan-camera-gallery/drummond-island-west-michigan-live-camera/",
+        "result": "correct",
+        "evidence": "Dedicated WMTA page title \"Drummond Island | WMTA\"; heading \"Drummond Island Yacht Haven\". Drummond Island Yacht Haven; the night frame is almost completely dark."
+      }
+    },
+    {
+      "id": "wmta-mission",
+      "name": "Mission Point Resort, Mackinac Island",
+      "category": "island",
+      "lat": 45.8485,
+      "lon": -84.605,
+      "coordSource": "approximate",
+      "owner": "West Michigan Tourist Association (WMTA)",
+      "pageUrl": "https://www.wmta.org/live-west-michigan-camera-gallery/mission-point-west-michigan-live-camera/",
+      "imageUrl": "https://api.wetmet.net/widgets/stream/frame.php?uid=2e25804bc117f7aa96781ae3e4593a00",
+      "view": "Mission Point Resort grounds on Mackinac Island; the night frame is very dark",
+      "county": "Mackinac County",
+      "note": "Coordinates are approximate. Live video stream.",
+      "link_status": "correct",
+      "status": "working",
+      "kind": "video",
+      "verified_at": "2027-01-01 01:28 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "new",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2027-01-01 01:28 AM ET",
+        "streamCheck": "WetMet HLS playlist and video segment returned HTTP 200 from the Studio at 1:40 AM ET; current snapshot HTTP 200, Last-Modified 2027-01-01 1:26 AM ET."
+      },
+      "link_check": {
+        "pageUrl": "https://www.wmta.org/live-west-michigan-camera-gallery/mission-point-west-michigan-live-camera/",
+        "result": "correct",
+        "evidence": "Dedicated WMTA page title \"Mission Point | WMTA\"; heading \"Mission Point\". Mission Point Resort grounds on Mackinac Island; the night frame is very dark."
+      }
+    },
+    {
+      "id": "wmta-sheplers",
+      "name": "Mackinac Bridge from Shepler's, Mackinaw City",
+      "category": "bridge",
+      "lat": 45.78,
+      "lon": -84.719,
+      "coordSource": "approximate",
+      "owner": "West Michigan Tourist Association (WMTA)",
+      "pageUrl": "https://www.wmta.org/live-west-michigan-camera-gallery/mackinac-bridge-mackinaw-city-west-michigan-live-camera/",
+      "imageUrl": "https://api.wetmet.net/widgets/stream/frame.php?uid=bf59fb1cfad0aee22ea7d00974c48669",
+      "view": "Illuminated Mackinac Bridge seen across the water from Mackinaw City",
+      "county": "Emmet County",
+      "note": "Coordinates are approximate. Live video stream.",
+      "link_status": "correct",
+      "status": "working",
+      "kind": "video",
+      "verified_at": "2027-01-01 01:28 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "new",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2027-01-01 01:28 AM ET",
+        "streamCheck": "WetMet HLS playlist and video segment returned HTTP 200 from the Studio at 1:40 AM ET; current snapshot HTTP 200, Last-Modified 2027-01-01 1:24 AM ET."
+      },
+      "link_check": {
+        "pageUrl": "https://www.wmta.org/live-west-michigan-camera-gallery/mackinac-bridge-mackinaw-city-west-michigan-live-camera/",
+        "result": "correct",
+        "evidence": "Dedicated WMTA page title \"Mackinac Bridge - Mackinaw City | WMTA\"; heading \"Mackinaw City\". Illuminated Mackinac Bridge seen across the water from Mackinaw City."
+      }
+    },
+    {
+      "id": "wmta-marquette",
+      "name": "Marquette webcam, WMTA",
+      "category": "lake",
+      "lat": 46.588,
+      "lon": -87.381,
+      "coordSource": "approximate",
+      "owner": "West Michigan Tourist Association (WMTA)",
+      "pageUrl": "https://www.wmta.org/live-west-michigan-camera-gallery/marquette-west-michigan-live-camera/",
+      "imageUrl": "https://api.wetmet.net/widgets/stream/frame.php?uid=08a47e963e2f369ca92e4fe022b7f329",
+      "view": "Marquette waterfront at night, with a flagpole, lights and shoreline",
+      "county": "Marquette County",
+      "note": "Coordinates are approximate. Live video stream.",
+      "link_status": "correct",
+      "status": "working",
+      "kind": "video",
+      "verified_at": "2027-01-01 01:28 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "new",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2027-01-01 01:28 AM ET",
+        "streamCheck": "WetMet HLS playlist and video segment returned HTTP 200 from the Studio at 1:40 AM ET; current snapshot HTTP 200, Last-Modified 2027-01-01 1:23 AM ET."
+      },
+      "link_check": {
+        "pageUrl": "https://www.wmta.org/live-west-michigan-camera-gallery/marquette-west-michigan-live-camera/",
+        "result": "correct",
+        "evidence": "Dedicated WMTA page title \"Marquette | WMTA\"; heading \"Marquette\". Marquette waterfront at night, with a flagpole, lights and shoreline."
+      }
+    },
+    {
+      "id": "wmta-sault",
+      "name": "Sault Ste. Marie webcam, WMTA",
+      "category": "town",
+      "lat": 46.497,
+      "lon": -84.345,
+      "coordSource": "approximate",
+      "owner": "West Michigan Tourist Association (WMTA)",
+      "pageUrl": "https://www.wmta.org/live-west-michigan-camera-gallery/sault-ste-marie-west-michigan-live-camera/",
+      "imageUrl": "https://api.wetmet.net/widgets/stream/frame.php?uid=daccbc830b7637adff5824107b03cd4c",
+      "view": "Snowy Sault Ste. Marie and the St. Marys River, with the International Bridge in the distance",
+      "county": "Chippewa County",
+      "note": "Coordinates are approximate. Live video stream.",
+      "link_status": "correct",
+      "status": "working",
+      "kind": "video",
+      "verified_at": "2027-01-01 01:28 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "new",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2027-01-01 01:28 AM ET",
+        "streamCheck": "WetMet HLS playlist and video segment returned HTTP 200 from the Studio at 1:40 AM ET; current snapshot HTTP 200, Last-Modified 2027-01-01 1:27 AM ET."
+      },
+      "link_check": {
+        "pageUrl": "https://www.wmta.org/live-west-michigan-camera-gallery/sault-ste-marie-west-michigan-live-camera/",
+        "result": "correct",
+        "evidence": "Dedicated WMTA page title \"Sault Ste. Marie | WMTA\"; heading \"Sault Ste. Marie\". Snowy Sault Ste. Marie and the St. Marys River, with the International Bridge in the distance."
+      }
+    },
+    {
+      "id": "wmta-stignace",
+      "name": "Mackinac Grille, St. Ignace",
+      "category": "town",
+      "lat": 45.8669,
+      "lon": -84.7269,
+      "coordSource": "approximate",
+      "owner": "West Michigan Tourist Association (WMTA)",
+      "pageUrl": "https://www.wmta.org/live-west-michigan-camera-gallery/mackinac-grille-st-ignace-west-michigan-live-camera/",
+      "imageUrl": "https://api.wetmet.net/widgets/stream/frame.php?uid=18ac6331d714b0ff43eceaa0031b19cf",
+      "view": "Dark night view from St. Ignace with a few distant lights",
+      "county": "Mackinac County",
+      "note": "Coordinates are approximate. Live video stream.",
+      "link_status": "correct",
+      "status": "working",
+      "kind": "video",
+      "verified_at": "2027-01-01 01:28 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "new",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2027-01-01 01:28 AM ET",
+        "streamCheck": "WetMet HLS playlist and video segment returned HTTP 200 from the Studio at 1:40 AM ET; current snapshot HTTP 200, Last-Modified 2027-01-01 1:24 AM ET. The WMTA page initially returned HTTP 403; a browser user agent received the page with HTTP 200."
+      },
+      "link_check": {
+        "pageUrl": "https://www.wmta.org/live-west-michigan-camera-gallery/mackinac-grille-st-ignace-west-michigan-live-camera/",
+        "result": "correct",
+        "evidence": "Dedicated WMTA page title \"Mackinac Grill, St. Ignace | WMTA\"; heading \"St. Ignace\". Dark night view from St. Ignace with a few distant lights."
+      }
+    },
+    {
+      "id": "wzmq-downtown-marquette",
+      "name": "Downtown Marquette, WZMQ 19",
+      "category": "town",
+      "lat": 46.5435,
+      "lon": -87.398,
+      "coordSource": "approximate",
+      "owner": "WZMQ 19",
+      "pageUrl": "https://g1.ipcamlive.com/player/player.php?alias=6a02416c4078c",
+      "imageUrl": "https://g1.ipcamlive.com/player/player.php?alias=6a02416c4078c",
+      "view": "Downtown Marquette from WZMQ 19 studios at 142 W. Washington St.",
+      "county": "Marquette County",
+      "note": "Coordinates are approximate. Live video stream.",
+      "link_status": "correct",
+      "status": "working",
+      "kind": "video",
+      "verified_at": "2027-01-01 01:29 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "new",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2027-01-01 01:29 AM ET",
+        "streamCheck": "IPcamLive reports available; HLS HTTP 200 with 5 live segments. Snapshot Last-Modified 2027-01-01 1:28 AM ET."
+      },
+      "link_check": {
+        "pageUrl": "https://g1.ipcamlive.com/player/player.php?alias=6a02416c4078c",
+        "result": "correct",
+        "evidence": "WZMQ 19 labels this exact player \"Downtown Marquette from WZMQ 19 studios at 142 W. Washington St.\". The IPcamLive alias URL redirects to IPcamLive's homepage, so this link uses the individual player, which displayed this camera in the browser. View: Buildings and pedestrians along a downtown street."
+      },
+      "sourcePageUrl": "https://wzmq19.com/weather/cameras/"
+    },
+    {
+      "id": "wzmq-marquette-waterfront",
+      "name": "Marquette waterfront and ore dock, WZMQ 19",
+      "category": "harbor",
+      "lat": 46.543,
+      "lon": -87.39,
+      "coordSource": "approximate",
+      "owner": "WZMQ 19",
+      "pageUrl": "https://g1.ipcamlive.com/player/player.php?alias=6a025c9c5ea0d",
+      "imageUrl": "https://g1.ipcamlive.com/player/player.php?alias=6a025c9c5ea0d",
+      "view": "Marquette waterfront and ore dock from One Marquette Place",
+      "county": "Marquette County",
+      "note": "Coordinates are approximate. Live video stream.",
+      "link_status": "correct",
+      "status": "working",
+      "kind": "video",
+      "verified_at": "2027-01-01 01:29 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "new",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2027-01-01 01:29 AM ET",
+        "streamCheck": "IPcamLive reports available; HLS HTTP 200 with 5 live segments. Snapshot Last-Modified 2027-01-01 1:28 AM ET."
+      },
+      "link_check": {
+        "pageUrl": "https://g1.ipcamlive.com/player/player.php?alias=6a025c9c5ea0d",
+        "result": "correct",
+        "evidence": "WZMQ 19 labels this exact player \"Marquette waterfront and ore dock from One Marquette Place\". The IPcamLive alias URL redirects to IPcamLive's homepage, so this link uses the individual player, which displayed this camera in the browser. View: Very dark night view toward the waterfront."
+      },
+      "sourcePageUrl": "https://wzmq19.com/weather/cameras/"
+    },
+    {
+      "id": "wzmq-marquette-mountain",
+      "name": "Marquette Mountain, WZMQ 19",
+      "category": "ski",
+      "lat": 46.5075,
+      "lon": -87.431,
+      "coordSource": "approximate",
+      "owner": "WZMQ 19",
+      "pageUrl": "https://g1.ipcamlive.com/player/player.php?alias=6a023a6ac35da",
+      "imageUrl": "https://g1.ipcamlive.com/player/player.php?alias=6a023a6ac35da",
+      "view": "Marquette Mountain in Marquette Township",
+      "county": "Marquette County",
+      "note": "Coordinates are approximate. Live video stream.",
+      "link_status": "correct",
+      "status": "working",
+      "kind": "video",
+      "verified_at": "2027-01-01 01:29 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "new",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2027-01-01 01:29 AM ET",
+        "streamCheck": "IPcamLive reports available; HLS HTTP 200 with 5 live segments. Snapshot Last-Modified 2027-01-01 1:29 AM ET."
+      },
+      "link_check": {
+        "pageUrl": "https://g1.ipcamlive.com/player/player.php?alias=6a023a6ac35da",
+        "result": "correct",
+        "evidence": "WZMQ 19 labels this exact player \"Marquette Mountain in Marquette Township\". The IPcamLive alias URL redirects to IPcamLive's homepage, so this link uses the individual player, which displayed this camera in the browser. View: Dark, snowy ski slope."
+      },
+      "sourcePageUrl": "https://wzmq19.com/weather/cameras/"
+    },
+    {
+      "id": "menominee-marina",
+      "name": "Menominee Marina, Lake Michigan",
+      "category": "harbor",
+      "lat": 45.1078,
+      "lon": -87.6145,
+      "coordSource": "approximate",
+      "owner": "Menominee Marina",
+      "pageUrl": "https://menomineemarina.com/web-cam/",
+      "imageUrl": "https://g1.ipcamlive.com/player/player.php?alias=62d5f6d0bdcd0",
+      "view": "Menominee Marina on Green Bay, Lake Michigan",
+      "county": "Menominee County",
+      "note": "Coordinates are approximate. Live video stream.",
+      "link_status": "correct",
+      "status": "working",
+      "kind": "video",
+      "verified_at": "2027-01-01 01:29 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "new",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2027-01-01 01:29 AM ET",
+        "streamCheck": "IPcamLive reports available; HLS HTTP 200 with 5 live segments. Snapshot Last-Modified 2027-01-01 1:28 AM ET."
+      },
+      "link_check": {
+        "pageUrl": "https://menomineemarina.com/web-cam/",
+        "result": "correct",
+        "evidence": "Owner's dedicated page title \"Web Cam | Menominee Marina\"; embeds player 62d5f6d0bdcd0. View: Marina docks beside the water."
+      },
+      "sourcePageUrl": "https://menomineemarina.com/web-cam/"
+    },
+    {
+      "id": "ironwood-depot-west",
+      "name": "Ironwood Depot Park, facing west",
+      "category": "town",
+      "lat": 46.4546,
+      "lon": -90.1696,
+      "coordSource": "approximate",
+      "owner": "Ironwood Area Chamber of Commerce",
+      "pageUrl": "https://www.ipcamlive.com/ironwoodchamber",
+      "imageUrl": "https://g1.ipcamlive.com/player/player.php?alias=ironwoodchamber",
+      "view": "Depot Park facing west",
+      "county": "Gogebic County",
+      "note": "Coordinates are approximate. Live video stream.",
+      "link_status": "correct",
+      "status": "working",
+      "kind": "video",
+      "verified_at": "2027-01-01 01:36 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "new",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2027-01-01 01:36 AM ET",
+        "streamCheck": "IPcamLive reports available; HLS HTTP 200 with 5 live segments. Snapshot Last-Modified 2027-01-01 1:32 AM ET."
+      },
+      "link_check": {
+        "pageUrl": "https://www.ipcamlive.com/ironwoodchamber",
+        "result": "correct",
+        "evidence": "Ironwood Area Chamber of Commerce labels player ironwoodchamber as: Depot Park facing west. Individual IPcamLive page title \"Ironwood Chamber - IPCamLive.com\". View: Snowy park, bench and decorated trees."
+      },
+      "sourcePageUrl": "https://ironwoodchamber.org/webcam/"
+    },
+    {
+      "id": "ironwood-depot-east",
+      "name": "Ironwood Depot Park, facing east",
+      "category": "town",
+      "lat": 46.4546,
+      "lon": -90.1696,
+      "coordSource": "approximate",
+      "owner": "Ironwood Area Chamber of Commerce",
+      "pageUrl": "https://www.ipcamlive.com/iwdchamber2",
+      "imageUrl": "https://g1.ipcamlive.com/player/player.php?alias=iwdchamber2",
+      "view": "Depot Park facing east",
+      "county": "Gogebic County",
+      "note": "Coordinates are approximate. Live video stream.",
+      "link_status": "correct",
+      "status": "working",
+      "kind": "video",
+      "verified_at": "2027-01-01 01:36 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "new",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2027-01-01 01:36 AM ET",
+        "streamCheck": "IPcamLive reports available; HLS HTTP 200 with 5 live segments. Snapshot Last-Modified 2027-01-01 1:31 AM ET."
+      },
+      "link_check": {
+        "pageUrl": "https://www.ipcamlive.com/iwdchamber2",
+        "result": "correct",
+        "evidence": "Ironwood Area Chamber of Commerce labels player iwdchamber2 as: Depot Park facing east. Individual IPcamLive page title \"IwdChamber2 - IPCamLive.com\". View: Snowy street and park beside the depot."
+      },
+      "sourcePageUrl": "https://ironwoodchamber.org/webcam/"
+    },
+    {
+      "id": "ironwood-downtown",
+      "name": "Downtown Ironwood",
+      "category": "town",
+      "lat": 46.454,
+      "lon": -90.171,
+      "coordSource": "approximate",
+      "owner": "Ironwood Area Chamber of Commerce",
+      "pageUrl": "https://www.ipcamlive.com/6a5948c13fde1",
+      "imageUrl": "https://g1.ipcamlive.com/player/player.php?alias=6a5948c13fde1",
+      "view": "Downtown Ironwood, sponsored by Zak's Realty Inc.",
+      "county": "Gogebic County",
+      "note": "Coordinates are approximate. Live video stream.",
+      "link_status": "correct",
+      "status": "working",
+      "kind": "video",
+      "verified_at": "2027-01-01 01:36 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "new",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2027-01-01 01:36 AM ET",
+        "streamCheck": "IPcamLive reports available; HLS HTTP 200 with 5 live segments. Snapshot Last-Modified 2027-01-01 1:32 AM ET."
+      },
+      "link_check": {
+        "pageUrl": "https://www.ipcamlive.com/6a5948c13fde1",
+        "result": "correct",
+        "evidence": "Ironwood Area Chamber of Commerce labels player 6a5948c13fde1 as: Downtown Ironwood, sponsored by Zak's Realty Inc.. Individual IPcamLive page title \"6a5948c13fde1 - IPCamLive.com\". View: Downtown street with a Zak's Realty sign."
+      },
+      "sourcePageUrl": "https://ironwoodchamber.org/webcam/"
+    },
+    {
+      "id": "ironwood-mt-zion",
+      "name": "Mt. Zion, Ironwood",
+      "category": "ski",
+      "lat": 46.438,
+      "lon": -90.153,
+      "coordSource": "approximate",
+      "owner": "Ironwood Area Chamber of Commerce (Mt. Zion)",
+      "pageUrl": "https://www.ipcamlive.com/mtzionlive",
+      "imageUrl": "https://g1.ipcamlive.com/player/player.php?alias=mtzionlive",
+      "view": "Mt. Zion in Ironwood",
+      "county": "Gogebic County",
+      "note": "Coordinates are approximate. Live video stream.",
+      "link_status": "correct",
+      "status": "working",
+      "kind": "video",
+      "verified_at": "2027-01-01 01:36 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "new",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2027-01-01 01:36 AM ET",
+        "streamCheck": "IPcamLive reports available; HLS HTTP 200 with 5 live segments. Snapshot Last-Modified 2027-01-01 1:32 AM ET."
+      },
+      "link_check": {
+        "pageUrl": "https://www.ipcamlive.com/mtzionlive",
+        "result": "correct",
+        "evidence": "Ironwood Area Chamber of Commerce lists Mt. Zion under other area webcams. Individual IPcamLive page title \"mtzionlive - IPCamLive.com\". View: Dark view with trees and distant lights."
+      },
+      "sourcePageUrl": "https://ironwoodchamber.org/webcam/"
+    },
+    {
+      "id": "munising-m28-west",
+      "name": "Munising M-28, looking west",
+      "category": "town",
+      "lat": 46.4111,
+      "lon": -86.6493,
+      "coordSource": "approximate",
+      "owner": "City of Munising / Munising Visitor Center",
+      "pageUrl": "https://video.nest.com/live/9WaylnDxUM",
+      "imageUrl": "https://video.nest.com/live/9WaylnDxUM",
+      "view": "City of Munising, M-28, Munising Visitor Center, 501 M-28, looking west",
+      "county": "Alger County",
+      "note": "Coordinates are approximate. Live video stream.",
+      "link_status": "correct",
+      "status": "working",
+      "kind": "video",
+      "verified_at": "2027-01-01 01:30 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "new",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2027-01-01 01:30 AM ET",
+        "streamCheck": "Public Nest player displayed LIVE and video playback advanced in the browser without signing in."
+      },
+      "link_check": {
+        "pageUrl": "https://video.nest.com/live/9WaylnDxUM",
+        "result": "correct",
+        "evidence": "Individual Nest page title \"View of Highway M-28 West (Munising) | Nest\". Explore Munising lists this exact stream as: City of Munising, M-28, Munising Visitor Center, 501 M-28, looking west. View: Wet road, trees and lights."
+      },
+      "sourcePageUrl": "https://www.exploremunising.com/web-cams/"
+    },
+    {
+      "id": "wetmore-m28-east",
+      "name": "Wetmore M-28, looking east",
+      "category": "road",
+      "lat": 46.374,
+      "lon": -86.561,
+      "coordSource": "approximate",
+      "owner": "RE/MAX Superiorland / Explore Munising",
+      "pageUrl": "https://video.nest.com/live/g5IKOabQBd",
+      "imageUrl": "https://video.nest.com/live/g5IKOabQBd",
+      "view": "Wetmore, M-28 at RE/MAX Superiorland, looking east",
+      "county": "Alger County",
+      "note": "Coordinates are approximate. Live video stream.",
+      "link_status": "correct",
+      "status": "working",
+      "kind": "video",
+      "verified_at": "2027-01-01 01:30 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "new",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2027-01-01 01:30 AM ET",
+        "streamCheck": "Public Nest player displayed LIVE and video playback advanced in the browser without signing in."
+      },
+      "link_check": {
+        "pageUrl": "https://video.nest.com/live/g5IKOabQBd",
+        "result": "correct",
+        "evidence": "Individual Nest page title \"ReMax (View of M28 East) | Nest\". Explore Munising lists this exact stream as: Wetmore, M-28 at RE/MAX Superiorland, looking east. View: Snowy roadside with bright lights."
+      },
+      "sourcePageUrl": "https://www.exploremunising.com/web-cams/"
+    },
+    {
+      "id": "grand-marais-harbor",
+      "name": "Grand Marais Harbor from Grand Marais Tavern",
+      "category": "harbor",
+      "lat": 46.6711,
+      "lon": -85.9806,
+      "coordSource": "approximate",
+      "owner": "Grand Marais Tavern / Explore Munising",
+      "pageUrl": "https://video.nest.com/live/A2SY1WyGt4",
+      "imageUrl": "https://video.nest.com/live/A2SY1WyGt4",
+      "view": "Grand Marais Harbor, camera at Grand Marais Tavern",
+      "county": "Alger County",
+      "note": "Coordinates are approximate. Live video stream.",
+      "link_status": "correct",
+      "status": "working",
+      "kind": "video",
+      "verified_at": "2027-01-01 01:30 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "new",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2027-01-01 01:30 AM ET",
+        "streamCheck": "Public Nest player displayed LIVE and video playback advanced in the browser without signing in."
+      },
+      "link_check": {
+        "pageUrl": "https://video.nest.com/live/A2SY1WyGt4",
+        "result": "correct",
+        "evidence": "Individual Nest page title \"Grand Marais Tavern (courtesy ExploreMunising.com) | Nest\". Explore Munising lists this exact stream as: Grand Marais Harbor, camera at Grand Marais Tavern. View: Night view with a decorated tree and lights."
+      },
+      "sourcePageUrl": "https://www.exploremunising.com/web-cams/"
+    },
+    {
+      "id": "grand-marais-downtown",
+      "name": "Downtown Grand Marais from Grand Marais Outfitters",
+      "category": "town",
+      "lat": 46.6707,
+      "lon": -85.9809,
+      "coordSource": "approximate",
+      "owner": "Grand Marais Outfitters / Explore Munising",
+      "pageUrl": "https://video.nest.com/live/Tupqdc5uqQ",
+      "imageUrl": "https://video.nest.com/live/Tupqdc5uqQ",
+      "view": "Downtown Grand Marais, camera at Grand Marais Outfitters",
+      "county": "Alger County",
+      "note": "Coordinates are approximate. Live video stream.",
+      "link_status": "correct",
+      "status": "working",
+      "kind": "video",
+      "verified_at": "2027-01-01 01:30 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "new",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2027-01-01 01:30 AM ET",
+        "streamCheck": "Public Nest player displayed LIVE and video playback advanced in the browser without signing in."
+      },
+      "link_check": {
+        "pageUrl": "https://video.nest.com/live/Tupqdc5uqQ",
+        "result": "correct",
+        "evidence": "Individual Nest page title \"Grand Marais Outfitters | Nest\". Explore Munising lists this exact stream as: Downtown Grand Marais, camera at Grand Marais Outfitters. View: Wet street and crosswalk at night."
+      },
+      "sourcePageUrl": "https://www.exploremunising.com/web-cams/"
+    },
+    {
+      "id": "eagle-harbor-lake",
+      "name": "Eagle Harbor Lake Cam",
+      "category": "lake",
+      "lat": 47.459,
+      "lon": -88.159,
+      "coordSource": "approximate",
+      "owner": "Eagle Harbor Cam",
+      "pageUrl": "https://video.nest.com/live/oiscO7jNtj",
+      "imageUrl": "https://video.nest.com/live/oiscO7jNtj",
+      "view": "Lake Superior at Eagle Harbor",
+      "county": "Keweenaw County",
+      "note": "Coordinates are approximate. Live video stream.",
+      "link_status": "correct",
+      "status": "working",
+      "kind": "video",
+      "verified_at": "2027-01-01 01:30 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "new",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2027-01-01 01:30 AM ET",
+        "streamCheck": "Public Nest player displayed LIVE and video playback advanced in the browser without signing in."
+      },
+      "link_check": {
+        "pageUrl": "https://video.nest.com/live/oiscO7jNtj",
+        "result": "correct",
+        "evidence": "Individual Nest page title \"Lake cam (Lake Cam Eagle Harbor Michigan) | Nest\". Listed by the Eagle Harbor camera website. View: Nearly black night frame."
+      },
+      "sourcePageUrl": "http://www.eagleharborcam.com/"
+    },
+    {
+      "id": "soo-locks-streamtime",
+      "name": "Soo Locks live camera, Sault Ste. Marie",
+      "category": "harbor",
+      "lat": 46.5015,
+      "lon": -84.3502,
+      "coordSource": "approximate",
+      "owner": "StreamTime Live",
+      "pageUrl": "https://www.youtube.com/watch?v=TkY4BzCikQ4",
+      "imageUrl": "https://www.youtube.com/watch?v=TkY4BzCikQ4",
+      "view": "Soo Locks in Sault Ste. Marie",
+      "county": "Chippewa County",
+      "note": "Coordinates are approximate. Live video stream.",
+      "link_status": "correct",
+      "status": "working",
+      "kind": "video",
+      "verified_at": "2027-01-01 01:40 AM ET",
+      "place_id": "soo-locks",
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "new",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2027-01-01 01:40 AM ET",
+        "streamCheck": "YouTube video TkY4BzCikQ4 reported isLive=true and playability OK on a public, signed-out request."
+      },
+      "link_check": {
+        "pageUrl": "https://www.youtube.com/watch?v=TkY4BzCikQ4",
+        "result": "correct",
+        "evidence": "YouTube video title \"Soo Locks, Sault Ste Marie, Michigan USA | Streamtime LIVE\" by StreamTime Live. Soo Locks in Sault Ste. Marie."
+      }
+    },
+    {
+      "id": "riviera-mackinac-bridge",
+      "name": "Mackinac Bridge from the Riviera Motel",
+      "category": "bridge",
+      "lat": 45.778,
+      "lon": -84.731,
+      "coordSource": "approximate",
+      "owner": "Riviera Motel of Mackinaw City",
+      "pageUrl": "https://www.youtube.com/watch?v=Mf_qId_7mlM",
+      "imageUrl": "https://www.youtube.com/watch?v=Mf_qId_7mlM",
+      "view": "Mackinac Bridge from the Riviera Motel in Mackinaw City",
+      "county": "Emmet County",
+      "note": "Coordinates are approximate. Live video stream.",
+      "link_status": "correct",
+      "status": "working",
+      "kind": "video",
+      "verified_at": "2027-01-01 01:40 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "new",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2027-01-01 01:40 AM ET",
+        "streamCheck": "YouTube video Mf_qId_7mlM reported isLive=true and playability OK on a public, signed-out request."
+      },
+      "link_check": {
+        "pageUrl": "https://www.youtube.com/watch?v=Mf_qId_7mlM",
+        "result": "correct",
+        "evidence": "YouTube video title \"🔴LIVE🔴 Mackinac Bridge Camera from the Riviera Motel in Mackinaw City\" by Riviera Motel of Mackinaw City. Mackinac Bridge from the Riviera Motel in Mackinaw City."
+      }
+    },
+    {
+      "id": "riviera-mackinac-freighters",
+      "name": "Mackinac Bridge freighter camera, Riviera Motel",
+      "category": "bridge",
+      "lat": 45.778,
+      "lon": -84.731,
+      "coordSource": "approximate",
+      "owner": "Riviera Motel of Mackinaw City",
+      "pageUrl": "https://www.youtube.com/watch?v=oDDBvHSIBcA",
+      "imageUrl": "https://www.youtube.com/watch?v=oDDBvHSIBcA",
+      "view": "Ship-following camera watching freighters under the Mackinac Bridge",
+      "county": "Emmet County",
+      "note": "Coordinates are approximate. Live video stream.",
+      "link_status": "correct",
+      "status": "working",
+      "kind": "video",
+      "verified_at": "2027-01-01 01:40 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "new",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2027-01-01 01:40 AM ET",
+        "streamCheck": "YouTube video oDDBvHSIBcA reported isLive=true and playability OK on a public, signed-out request."
+      },
+      "link_check": {
+        "pageUrl": "https://www.youtube.com/watch?v=oDDBvHSIBcA",
+        "result": "correct",
+        "evidence": "YouTube video title \"LIVE Freighter Cam: Ships Under the Mackinac Bridge, Up Close 24/7\" by Riviera Motel of Mackinaw City. Ship-following camera watching freighters under the Mackinac Bridge."
+      }
+    },
+    {
+      "id": "mackinac-bridge-live-youtube",
+      "name": "Mackinac Bridge Live Bridge Cam",
+      "category": "bridge",
+      "lat": 45.779,
+      "lon": -84.728,
+      "coordSource": "approximate",
+      "owner": "Mackinac Bridge Live",
+      "pageUrl": "https://www.youtube.com/watch?v=PHX4uK9Dilc",
+      "imageUrl": "https://www.youtube.com/watch?v=PHX4uK9Dilc",
+      "view": "Live view of the Mackinac Bridge from Mackinaw City",
+      "county": "Emmet County",
+      "note": "Coordinates are approximate. Live video stream.",
+      "link_status": "correct",
+      "status": "working",
+      "kind": "video",
+      "verified_at": "2027-01-01 01:40 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "new",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2027-01-01 01:40 AM ET",
+        "streamCheck": "YouTube video PHX4uK9Dilc reported isLive=true and playability OK on a public, signed-out request."
+      },
+      "link_check": {
+        "pageUrl": "https://www.youtube.com/watch?v=PHX4uK9Dilc",
+        "result": "correct",
+        "evidence": "YouTube video title \"Mackinac Bridge Live Bridge Cam\" by Mackinac Bridge Live. Live view of the Mackinac Bridge from Mackinaw City."
+      }
+    },
+    {
+      "id": "lanse-marina",
+      "name": "L'Anse Marina, Keweenaw Bay",
+      "category": "harbor",
+      "lat": 46.755,
+      "lon": -88.457,
+      "coordSource": "approximate",
+      "owner": "Village of L'Anse",
+      "pageUrl": "https://www.youtube.com/watch?v=wSBp4zkIXwo",
+      "imageUrl": "https://www.youtube.com/watch?v=wSBp4zkIXwo",
+      "view": "Marina in downtown L'Anse",
+      "county": "Baraga County",
+      "note": "Coordinates are approximate. Live video stream.",
+      "link_status": "correct",
+      "status": "working",
+      "kind": "video",
+      "verified_at": "2027-01-01 01:40 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "new",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2027-01-01 01:40 AM ET",
+        "streamCheck": "YouTube video wSBp4zkIXwo reported isLive=true and playability OK on a public, signed-out request."
+      },
+      "link_check": {
+        "pageUrl": "https://www.youtube.com/watch?v=wSBp4zkIXwo",
+        "result": "correct",
+        "evidence": "YouTube video title \"Village of L'Anse Marina\" by Village of L'Anse. Marina in downtown L'Anse."
+      }
+    },
+    {
+      "id": "marquette-aurora-lakesuperiorphoto",
+      "name": "Marquette aurora cam over Lake Superior",
+      "category": "sky",
+      "lat": 46.546,
+      "lon": -87.38,
+      "coordSource": "approximate",
+      "owner": "LakeSuperiorPhoto - Gallery /Studio",
+      "pageUrl": "https://www.youtube.com/channel/UCl-RCf2HuffKTRtxlrOtA_w/live",
+      "imageUrl": "https://www.youtube.com/channel/UCl-RCf2HuffKTRtxlrOtA_w/live",
+      "view": "Facing north over Lake Superior from Marquette",
+      "county": "Marquette County",
+      "note": "Coordinates are approximate. Opens the channel's current live stream; this stream changes periodically.",
+      "link_status": "correct",
+      "status": "working",
+      "kind": "video",
+      "verified_at": "2027-01-01 01:40 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "new",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2027-01-01 01:40 AM ET",
+        "streamCheck": "YouTube video z8MdQuxF570 reported isLive=true and playability OK on a public, signed-out request."
+      },
+      "link_check": {
+        "pageUrl": "https://www.youtube.com/channel/UCl-RCf2HuffKTRtxlrOtA_w/live",
+        "result": "correct",
+        "evidence": "YouTube video title \"LIVE Rockin' New Year's Eve Aurora Cam over Lake Superior -Marquette, MI\" by LakeSuperiorPhoto - Gallery /Studio. Facing north over Lake Superior from Marquette."
+      }
+    },
+    {
+      "id": "msc-f9916075",
+      "name": "Watersmeet - LVD Bar & Grill",
+      "category": "town",
+      "lat": 46.26418,
+      "lon": -89.17812,
+      "coordSource": "Michigan Storm Chasers camera location",
+      "owner": "Michigan Storm Chasers",
+      "pageUrl": "https://dashboard.mscwebcams.com/#/grid?camera=f9916075-d3e4-4e5b-8e8b-2b1c59d707b3",
+      "imageUrl": "https://dashboard.mscwebcams.com/#/grid?camera=f9916075-d3e4-4e5b-8e8b-2b1c59d707b3",
+      "view": "Watersmeet, MI - LVD Bar & Grill",
+      "county": "Gogebic County",
+      "note": "Live video stream. Link only; Michigan Storm Chasers marks its feeds as not for rebroadcast.",
+      "link_status": "correct",
+      "status": "working",
+      "kind": "video",
+      "verified_at": "2027-01-01 01:33 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "new",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2027-01-01 01:33 AM ET",
+        "streamCheck": "Browser screenshot showed this camera's live video without signing in."
+      },
+      "link_check": {
+        "pageUrl": "https://dashboard.mscwebcams.com/#/grid?camera=f9916075-d3e4-4e5b-8e8b-2b1c59d707b3",
+        "result": "correct",
+        "evidence": "Direct link opens the Michigan Storm Chasers dialog titled \"Watersmeet, MI - LVD Bar & Grill\", at Watersmeet, MI."
+      }
+    },
+    {
+      "id": "msc-f051ec4b",
+      "name": "Naubinway - North - Christian Fellowship Churches",
+      "category": "town",
+      "lat": 46.09451,
+      "lon": -85.45144,
+      "coordSource": "Michigan Storm Chasers camera location",
+      "owner": "Michigan Storm Chasers",
+      "pageUrl": "https://dashboard.mscwebcams.com/#/grid?camera=f051ec4b-8c46-408b-946d-34427a5ad671",
+      "imageUrl": "https://dashboard.mscwebcams.com/#/grid?camera=f051ec4b-8c46-408b-946d-34427a5ad671",
+      "view": "Naubinway, MI - North - Christian Fellowship Churches",
+      "county": "Mackinac County",
+      "note": "Live video stream. Link only; Michigan Storm Chasers marks its feeds as not for rebroadcast.",
+      "link_status": "correct",
+      "status": "working",
+      "kind": "video",
+      "verified_at": "2027-01-01 01:33 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "new",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2027-01-01 01:33 AM ET",
+        "streamCheck": "Browser screenshot showed this camera's live video without signing in."
+      },
+      "link_check": {
+        "pageUrl": "https://dashboard.mscwebcams.com/#/grid?camera=f051ec4b-8c46-408b-946d-34427a5ad671",
+        "result": "correct",
+        "evidence": "Direct link opens the Michigan Storm Chasers dialog titled \"Naubinway, MI - North - Christian Fellowship Churches\", at Naubinway, MI."
+      }
+    },
+    {
+      "id": "msc-fe77d73c",
+      "name": "Cedarville - South - Flotation Docking Systems",
+      "category": "town",
+      "lat": 45.99587,
+      "lon": -84.36068,
+      "coordSource": "Michigan Storm Chasers camera location",
+      "owner": "Michigan Storm Chasers",
+      "pageUrl": "https://dashboard.mscwebcams.com/#/grid?camera=fe77d73c-6d32-4322-91e2-0237771b532e",
+      "imageUrl": "https://dashboard.mscwebcams.com/#/grid?camera=fe77d73c-6d32-4322-91e2-0237771b532e",
+      "view": "Cedarville, MI - South - Flotation Docking Systems",
+      "county": "Mackinac County",
+      "note": "Live video stream. Link only; Michigan Storm Chasers marks its feeds as not for rebroadcast.",
+      "link_status": "correct",
+      "status": "working",
+      "kind": "video",
+      "verified_at": "2027-01-01 01:33 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "new",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2027-01-01 01:33 AM ET",
+        "streamCheck": "Browser screenshot showed this camera's live video without signing in."
+      },
+      "link_check": {
+        "pageUrl": "https://dashboard.mscwebcams.com/#/grid?camera=fe77d73c-6d32-4322-91e2-0237771b532e",
+        "result": "correct",
+        "evidence": "Direct link opens the Michigan Storm Chasers dialog titled \"Cedarville, MI - South - Flotation Docking Systems\", at Cedarville, MI."
+      }
+    },
+    {
+      "id": "msc-0ddf3951",
+      "name": "Norway - Northwest - Norway Mountain Ski Resort",
+      "category": "ski",
+      "lat": 45.78963,
+      "lon": -87.86978,
+      "coordSource": "Michigan Storm Chasers camera location",
+      "owner": "Michigan Storm Chasers",
+      "pageUrl": "https://dashboard.mscwebcams.com/#/grid?camera=0ddf3951-7788-4420-8c3f-2046f9d931d1",
+      "imageUrl": "https://dashboard.mscwebcams.com/#/grid?camera=0ddf3951-7788-4420-8c3f-2046f9d931d1",
+      "view": "Norway, MI - Northwest - Norway Mountain Ski Resort",
+      "county": "Dickinson County",
+      "note": "Live video stream. Link only; Michigan Storm Chasers marks its feeds as not for rebroadcast.",
+      "link_status": "correct",
+      "status": "working",
+      "kind": "video",
+      "verified_at": "2027-01-01 01:33 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "new",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2027-01-01 01:33 AM ET",
+        "streamCheck": "Browser screenshot showed this camera's live video without signing in."
+      },
+      "link_check": {
+        "pageUrl": "https://dashboard.mscwebcams.com/#/grid?camera=0ddf3951-7788-4420-8c3f-2046f9d931d1",
+        "result": "correct",
+        "evidence": "Direct link opens the Michigan Storm Chasers dialog titled \"Norway, MI - Northwest - Norway Mountain Ski Resort\", at Norway, MI."
+      }
+    },
+    {
+      "id": "msc-917f1607",
+      "name": "Bergland - Timberline Sports",
+      "category": "town",
+      "lat": 46.58352,
+      "lon": -89.60965,
+      "coordSource": "Michigan Storm Chasers camera location",
+      "owner": "Michigan Storm Chasers",
+      "pageUrl": "https://dashboard.mscwebcams.com/#/grid?camera=917f1607-a8ff-4cb3-adfc-e6bc0d0231b9",
+      "imageUrl": "https://dashboard.mscwebcams.com/#/grid?camera=917f1607-a8ff-4cb3-adfc-e6bc0d0231b9",
+      "view": "Bergland, MI - Timberline Sports",
+      "county": "Ontonagon County",
+      "note": "Live video stream. Link only; Michigan Storm Chasers marks its feeds as not for rebroadcast.",
+      "link_status": "correct",
+      "status": "working",
+      "kind": "video",
+      "verified_at": "2027-01-01 01:33 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "new",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2027-01-01 01:33 AM ET",
+        "streamCheck": "Browser screenshot showed this camera's live video without signing in."
+      },
+      "link_check": {
+        "pageUrl": "https://dashboard.mscwebcams.com/#/grid?camera=917f1607-a8ff-4cb3-adfc-e6bc0d0231b9",
+        "result": "correct",
+        "evidence": "Direct link opens the Michigan Storm Chasers dialog titled \"Bergland, MI - Timberline Sports\", at Bergland, MI."
+      }
+    },
+    {
+      "id": "msc-e0b495ec",
+      "name": "Twin Lakes - Krupp's Resort",
+      "category": "town",
+      "lat": 46.88387,
+      "lon": -88.85926,
+      "coordSource": "Michigan Storm Chasers camera location",
+      "owner": "Michigan Storm Chasers",
+      "pageUrl": "https://dashboard.mscwebcams.com/#/grid?camera=e0b495ec-2214-4ede-9c44-a7e613003217",
+      "imageUrl": "https://dashboard.mscwebcams.com/#/grid?camera=e0b495ec-2214-4ede-9c44-a7e613003217",
+      "view": "Twin Lakes, MI - Krupp's Resort",
+      "county": "Houghton County",
+      "note": "Live video stream. Link only; Michigan Storm Chasers marks its feeds as not for rebroadcast.",
+      "link_status": "correct",
+      "status": "working",
+      "kind": "video",
+      "verified_at": "2027-01-01 01:33 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "new",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2027-01-01 01:33 AM ET",
+        "streamCheck": "Browser screenshot showed this camera's live video without signing in."
+      },
+      "link_check": {
+        "pageUrl": "https://dashboard.mscwebcams.com/#/grid?camera=e0b495ec-2214-4ede-9c44-a7e613003217",
+        "result": "correct",
+        "evidence": "Direct link opens the Michigan Storm Chasers dialog titled \"Twin Lakes, MI - Krupp's Resort\", at Twin Lakes, MI."
+      }
+    },
+    {
+      "id": "msc-d34702e1",
+      "name": "Negaunee - Black Diamond Car Wash",
+      "category": "town",
+      "lat": 46.50789,
+      "lon": -87.60921,
+      "coordSource": "Michigan Storm Chasers camera location",
+      "owner": "Michigan Storm Chasers",
+      "pageUrl": "https://dashboard.mscwebcams.com/#/grid?camera=d34702e1-9324-4f05-9216-0f39bea2bb37",
+      "imageUrl": "https://dashboard.mscwebcams.com/#/grid?camera=d34702e1-9324-4f05-9216-0f39bea2bb37",
+      "view": "Negaunee, MI - Black Diamond Car Wash",
+      "county": "Marquette County",
+      "note": "Live video stream. Link only; Michigan Storm Chasers marks its feeds as not for rebroadcast.",
+      "link_status": "correct",
+      "status": "working",
+      "kind": "video",
+      "verified_at": "2027-01-01 01:33 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "new",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2027-01-01 01:33 AM ET",
+        "streamCheck": "Browser screenshot showed this camera's live video without signing in."
+      },
+      "link_check": {
+        "pageUrl": "https://dashboard.mscwebcams.com/#/grid?camera=d34702e1-9324-4f05-9216-0f39bea2bb37",
+        "result": "correct",
+        "evidence": "Direct link opens the Michigan Storm Chasers dialog titled \"Negaunee, MI - Black Diamond Car Wash\", at Negaunee, MI."
+      }
+    },
+    {
+      "id": "mdot-724",
+      "name": "I-75 @ Mackinaw Highway (Exit 337)",
+      "category": "road",
+      "lat": 45.761194,
+      "lon": -84.730694,
+      "coordSource": "MDOT Mi Drive camera list",
+      "owner": "Michigan Department of Transportation (MDOT Mi Drive)",
+      "pageUrl": "https://mdotjboss.state.mi.us/MiDrive/map?cameras=true&lat=45.761194&lon=-84.730694&zoom=15&id=724",
+      "imageUrl": "https://micamerasimages.net/image-000705023-00-00.jpg?bucket=ftp",
+      "view": "View from median camera.",
+      "county": "Emmet County",
+      "note": "Coordinates are approximate.",
+      "link_status": "correct",
+      "status": "working",
+      "kind": "still",
+      "verified_at": "2027-01-01 01:27 AM ET",
+      "place_id": null,
+      "https": true,
+      "access": "public, no login or payment",
+      "source": "new",
+      "embed": "link-only",
+      "verified": {
+        "checkedAt": "2027-01-01 01:27 AM ET",
+        "http": "200 image/jpeg",
+        "imageSize": [
+          720,
+          480
+        ],
+        "imageLastModified": "2027-01-01 1:18 AM ET",
+        "evidence": "Image HTTP 200, 720x480; Last-Modified 2027-01-01 1:18 AM ET. Night view of I-75 near Mackinaw City with vehicle lights."
+      },
+      "link_check": {
+        "pageUrl": "https://mdotjboss.state.mi.us/MiDrive/map?cameras=true&lat=45.761194&lon=-84.730694&zoom=15&id=724",
+        "result": "correct",
+        "evidence": "Mi Drive link selects camera 724. MDOT record title \"I-75 @ Mackinaw Highway (Exit 337)\" identifies Mackinaw City and supplies these coordinates and image."
+      }
     }
   ],
   "dropped": [
@@ -1537,5 +4108,9 @@
       "name": "US Army Corps of Engineers Soo Locks webcams (soowebcams.lre.usace.army.mil)",
       "reason": "Host resolves but did not respond over http or https from the box. Not verified, so not included."
     }
-  ]
+  ],
+  "fieldNotes": {
+    "link_status": "Result for the original r6d link. \"wrong link\" means the original was a list page or led to an ended stream; pageUrl and correctedUrl now contain the corrected direct link. All final pageUrl links were checked.",
+    "place_id": "Exact curated place or nature feature at which the camera is located; null if none. Do not infer matches from distance."
+  }
 }

@@ -5,6 +5,8 @@ window.UP_LAYERS.weather = (function () {
   let map = null;
   let layerGroup = null;
   let leaderSvg = null;
+  const prevSpotTemps = new Map();
+  let pulsedSpots = new Set();
   let state = {
     status: 'idle',
     updatedAt: null,
@@ -319,6 +321,7 @@ window.UP_LAYERS.weather = (function () {
           writeNwsCache('pt:' + cacheKey, hourlyUrl);
         }
 
+        if (!/^https:\/\/api\.weather\.gov\/gridpoints\/[A-Z0-9]+\/\d+,\d+\/forecast\/hourly$/i.test(hourlyUrl)) return null;
         // 2. Fetch hourly forecast (no custom User-Agent header allowed in browsers)
         const c2 = new AbortController();
         const t2 = setTimeout(() => c2.abort(), 7000);
@@ -349,18 +352,18 @@ window.UP_LAYERS.weather = (function () {
   function buildPopupContent(s, extra) {
     const esc = window.UP_STORE.escapeHtml;
     const tzLabel = s.tz === 'America/Menominee' ? 'CT' : 'ET';
-    const rows = (s.next3 || []).map((h) => `${esc(h.label)} ${tzLabel}: ${Math.round(h.temp)}° · ${h.precip}%`);
+    const rows = (s.next3 || []).map((h) => `${esc(h.label)} ${tzLabel}: ${Math.round(h.temp)}° · ${esc(h.precip)}%`);
     if (extra && extra.p12) {
-      rows.push(`+12 hours ${tzLabel}: ${extra.p12.temp}° · ${esc(extra.p12.pop)}`);
+      rows.push(`+12 hours ${tzLabel}: ${esc(extra.p12.temp)}° · ${esc(extra.p12.pop)}`);
     }
     if (extra && extra.p24) {
-      rows.push(`+24 hours ${tzLabel}: ${extra.p24.temp}° · ${esc(extra.p24.pop)}`);
+      rows.push(`+24 hours ${tzLabel}: ${esc(extra.p24.temp)}° · ${esc(extra.p24.pop)}`);
     }
     const nextHtml = rows.join('<br>');
     return `
       <div class="popup-title">${esc(s.name)} — ${Math.round(s.temp)}°F</div>
       <div class="popup-sub">${esc(s.condition)} · Feels ${Math.round(s.feelsLike)}°F</div>
-      <div class="popup-sub">Wind ${Math.round(s.wind)} mph · Cloud ${s.cloud}%</div>
+      <div class="popup-sub">Wind ${Math.round(s.wind)} mph · Cloud ${esc(s.cloud)}%</div>
       ${nextHtml ? `<div class="popup-sub" style="margin-top:6px;border-top:1px solid rgba(148,163,184,.2);padding-top:4px;">${nextHtml}</div>` : ''}
     `;
   }
@@ -377,9 +380,10 @@ window.UP_LAYERS.weather = (function () {
 
     state.spots.forEach((s) => {
       const label = `${Math.round(s.temp)}° ${zoom >= 9 ? s.name : s.shortName}`;
+      const pulseCls = pulsedSpots.has(s.id) ? ' live-pulse' : '';
       const icon = L.divIcon({
         className: 'weather-icon-wrap',
-        html: `<div style="display:none" class="weather-pin ${compact ? 'compact' : ''}" data-spot-id="${esc(s.id)}" title="${esc(s.name)}: ${Math.round(s.temp)}°F">${esc(label)}</div>`,
+        html: `<div style="display:none" class="weather-pin ${compact ? 'compact' : ''}${pulseCls}" data-spot-id="${esc(s.id)}" title="${esc(s.name)}: ${Math.round(s.temp)}°F">${esc(label)}</div>`,
         iconSize: [0, 0],
         iconAnchor: [0, 0]
       });
@@ -484,9 +488,25 @@ window.UP_LAYERS.weather = (function () {
         };
       });
 
+      const nextPulsed = new Set();
+      state.spots.forEach((s) => {
+        const rounded = Math.round(s.temp);
+        const prev = prevSpotTemps.get(s.id);
+        prevSpotTemps.set(s.id, rounded);
+        if (prev !== undefined && prev !== rounded && nextPulsed.size < 4) {
+          nextPulsed.add(s.id);
+        }
+      });
+      pulsedSpots = nextPulsed;
+
       state.updatedAt = Date.now();
       state.status = 'ok';
       window.UP_STORE.saveCache('weather', state.spots);
+      if (pulsedSpots.size) {
+        setTimeout(() => {
+          pulsedSpots = new Set();
+        }, 1700);
+      }
     } catch {
       clearTimeout(timer);
       const cached = window.UP_STORE.loadCache('weather');

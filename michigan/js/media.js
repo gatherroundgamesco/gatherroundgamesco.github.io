@@ -1,10 +1,9 @@
 /* UP Live Map — Bundled Photos, Link-Only Live Cams & NASA Earth GIBS Layers */
 window.UP_MEDIA = (function () {
   const esc = (s) => (window.UP_STORE ? window.UP_STORE.escapeHtml(s) : String(s || ''));
-  const safeHref = (u) => {
-    const s = String(u || '').trim();
-    return s.startsWith('https://') || s.startsWith('http://') ? s : '';
-  };
+  const safeHref = window.UP_STORE.safeHref;
+  const cameraUrl = (cam) => safeHref(cam.pageUrl,
+    cam.id === 'nmu-mt-mesnard' && cam.pageUrl === 'http://livecam.nmu.edu/2/');
   const isHttpInsecure = (u) => /^http:\/\//i.test(String(u || '').trim());
   const PHOTO_FILE_RE = /^photos\/[a-zA-Z0-9._-]+\.webp$/;
   const safePosInt = (v, fallback) => {
@@ -17,6 +16,7 @@ window.UP_MEDIA = (function () {
   let camsList = [];
   let camsVisible = false;
   let camsLayer = null;
+  let activeCamPopup = null;
   let gibsDefs = [];
   let activeGibsId = null;
   let gibsTileLayer = null;
@@ -26,6 +26,7 @@ window.UP_MEDIA = (function () {
   let gibsAttributionAdded = false;
   let map = null;
   let onDataReadyCb = null;
+  let onCamsChangeCb = null;
   let lastLightboxTrigger = null;
 
   function defaultYesterdayUtc() {
@@ -50,17 +51,6 @@ window.UP_MEDIA = (function () {
       day: 'numeric',
       year: 'numeric'
     });
-  }
-
-  function haversineMiles(lat1, lon1, lat2, lon2) {
-    const R = 3958.8;
-    const toRad = (v) => (v * Math.PI) / 180;
-    const dLat = toRad(lat2 - lat1);
-    const dLon = toRad(lon2 - lon1);
-    const a =
-      Math.sin(dLat / 2) ** 2 +
-      Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
-    return 2 * R * Math.asin(Math.sqrt(Math.min(1, a)));
   }
 
   function initialDateForLayer(def) {
@@ -98,7 +88,7 @@ window.UP_MEDIA = (function () {
   function buildCreditHtml(p) {
     const author = p.author || 'Wikimedia Commons';
     const filePage = safeHref(p.filePage);
-    const licUrl = safeHref(p.licenseUrl);
+    const licUrl = safeHref(String(p.licenseUrl || '').replace('http://creativecommons.org/', 'https://creativecommons.org/'));
     const licLabel = p.license || '';
     const authorPart = filePage
       ? `<a href="${esc(filePage)}" target="_blank" rel="noopener noreferrer">${esc(author)}</a>`
@@ -119,7 +109,7 @@ window.UP_MEDIA = (function () {
     const src = `data/${String(p.file)}`;
     const creditText = String(p.credit || 'Wikimedia Commons');
     const page = safeHref(p.filePage);
-    const licUrl = safeHref(p.licenseUrl);
+    const licUrl = safeHref(String(p.licenseUrl || '').replace('http://creativecommons.org/', 'https://creativecommons.org/'));
     const w = safePosInt(p.width, 640);
     const h = safePosInt(p.height, 360);
     const altText = String(p.name || 'Place photo');
@@ -224,14 +214,44 @@ window.UP_MEDIA = (function () {
   }
 
   /* =========================================================
-     2. Live Cams (Link-Only, Coincident Grouped, Off by Default)
+     2. Live Cams (Link-Only, Separate Layer, Camera-Only Groups)
      ========================================================= */
+  function isCamInsecure(cam) {
+    return !!(cam && (cam.https === false || cam.insecure === true || isHttpInsecure(cam.pageUrl)));
+  }
+
+  function camKind(cam) {
+    return cam && cam.kind === 'video' ? 'video' : 'still';
+  }
+
+  function camKindLabel(cam) {
+    return camKind(cam) === 'video' ? 'Live video' : 'Still image';
+  }
+
+  function camActionLabel(cam) {
+    const insecure = isCamInsecure(cam);
+    if (camKind(cam) === 'video') {
+      return insecure ? 'Watch live video (HTTP) ↗' : 'Watch live video ↗';
+    }
+    return insecure ? 'View still image (HTTP) ↗' : 'View still image ↗';
+  }
+
   async function loadCams() {
     try {
       const res = await fetch('data/cams.json');
       if (!res.ok) return;
       const obj = await res.json();
-      camsList = Array.isArray(obj && obj.cams) ? obj.cams : [];
+      const raw = Array.isArray(obj && obj.cams) ? obj.cams : [];
+      camsList = raw.filter(
+        (c) =>
+          c &&
+          c.status === 'working' &&
+          typeof c.lat === 'number' &&
+          typeof c.lon === 'number' &&
+          Number.isFinite(c.lat) &&
+          Number.isFinite(c.lon) &&
+          ['video', 'still'].includes(c.kind) && !!cameraUrl(c)
+      );
       if (camsVisible) renderCams();
       if (typeof onDataReadyCb === 'function') onDataReadyCb('cams');
     } catch {
@@ -239,44 +259,62 @@ window.UP_MEDIA = (function () {
     }
   }
 
-  function camLinkHtml(cam, label) {
-    const url = safeHref(cam.pageUrl);
+  function camLinkHtml(cam, grouped = false) {
+    const url = cameraUrl(cam);
     if (!url) return '';
-    const insecure = !!(cam.insecure || isHttpInsecure(url));
-    const txt = label || (insecure ? 'Watch live (HTTP) ↗' : 'Watch live ↗');
+    const insecure = isCamInsecure(cam);
+    const txt = camActionLabel(cam);
+    const accessible = grouped ? ` aria-label="${esc(txt)} — ${esc(cam.name)}"` : '';
     const extra = insecure ? ' title="Opens an unencrypted HTTP link in a new tab"' : '';
-    return `<a class="popup-link cam-watch-link${insecure ? ' is-insecure' : ''}" href="${esc(url)}" target="_blank" rel="noopener noreferrer"${extra}>${esc(txt)}</a>`;
+    const cls = ['popup-link', 'cam-watch-link', insecure ? 'is-insecure' : '', grouped ? 'cam-kind-pill cam-kind-' + camKind(cam) : '']
+      .filter(Boolean)
+      .join(' ');
+    return `<a class="${cls}" href="${esc(url)}" target="_blank" rel="noopener noreferrer"${extra}${accessible}>${esc(txt)}</a>`;
+  }
+
+  function camTypeBadgeHtml(cam) {
+    const k = camKind(cam);
+    return `<span class="cam-kind-pill cam-kind-${k}">${esc(camKindLabel(cam))}</span>`;
   }
 
   function buildCamPopupHtml(camOrGroup) {
     const list = Array.isArray(camOrGroup) ? camOrGroup : [camOrGroup];
     if (list.length === 1) {
       const cam = list[0];
-      const cat = cam.category ? String(cam.category).charAt(0).toUpperCase() + String(cam.category).slice(1) : 'Live cam';
-      const insecureNote = cam.insecure || isHttpInsecure(cam.pageUrl) ? ' · HTTP (not HTTPS)' : '';
+      const cat = cam.category ? String(cam.category).charAt(0).toUpperCase() + String(cam.category).slice(1) : 'Camera';
+      const insecureNote = isCamInsecure(cam) ? ' · HTTP (not HTTPS)' : '';
       return `
         <div class="popup-title">${esc(cam.name)}</div>
-        <div class="popup-sub">${esc(cat)} · ${esc(cam.owner || 'Public cam')}${esc(insecureNote)}</div>
+        <div class="cam-popup-badges">${camTypeBadgeHtml(cam)}<span class="popup-sub">${esc(cat)}</span></div>
+        <div class="popup-sub">${esc(cam.owner || 'Public camera')}${esc(insecureNote)}</div>
         <div class="popup-links">${camLinkHtml(cam)}</div>
       `;
     }
-    const items = list
+    const sorted = [...list].sort((a, b) => {
+      if (camKind(a) !== camKind(b)) return camKind(a) === 'video' ? -1 : 1;
+      return String(a.name || '').localeCompare(String(b.name || ''));
+    });
+    const vidCount = sorted.filter((c) => camKind(c) === 'video').length;
+    const stillCount = sorted.length - vidCount;
+    const summaryParts = [];
+    if (vidCount) summaryParts.push(`${vidCount} live video`);
+    if (stillCount) summaryParts.push(`${stillCount} still image${stillCount === 1 ? '' : 's'}`);
+    const items = sorted
       .map((cam) => {
-        const cat = cam.category ? String(cam.category).charAt(0).toUpperCase() + String(cam.category).slice(1) : 'Cam';
-        const insecureNote = cam.insecure || isHttpInsecure(cam.pageUrl) ? ' · HTTP' : '';
         return `
           <div class="cam-group-row">
             <div class="cam-group-meta">
               <div class="cam-group-name">${esc(cam.name)}</div>
-              <div class="popup-sub">${esc(cat)} · ${esc(cam.owner || 'Public cam')}${esc(insecureNote)}</div>
+              <div class="popup-sub">${esc(cam.owner || 'Public camera')}</div>
             </div>
-            ${camLinkHtml(cam)}
+            ${camLinkHtml(cam, true)}
           </div>
         `;
       })
       .join('');
     return `
-      <div class="popup-title">${list.length} live cams here</div>
+      <div class="popup-title">${sorted.length} cameras here</div>
+      <div class="popup-sub">${esc(summaryParts.join(' · '))}</div>
       <div class="cam-group-list">${items}</div>
     `;
   }
@@ -290,6 +328,63 @@ window.UP_MEDIA = (function () {
       byKey.get(key).push(cam);
     });
     return Array.from(byKey.values());
+  }
+
+  function clusterVisibleCamGroups(baseGroups, mapRect, zoom) {
+    // At high zoom (>= 15) only exact-coincident cameras group; otherwise merge overlapping
+    // camera-only markers in screen space so EVERY camera stays reachable on the map.
+    const mergeDist = zoom >= 15 ? 14 : zoom >= 12 ? 24 : 30;
+    const clusters = [];
+
+    baseGroups.forEach((grp) => {
+      const lat = grp.reduce((s, c) => s + c.lat, 0) / grp.length;
+      const lon = grp.reduce((s, c) => s + c.lon, 0) / grp.length;
+      const pt = map.latLngToContainerPoint([lat, lon]);
+      if (pt.x < -40 || pt.y < -40 || pt.x > mapRect.width + 40 || pt.y > mapRect.height + 40) return;
+
+      let merged = false;
+      for (let i = 0; i < clusters.length; i++) {
+        const cl = clusters[i];
+        if (Math.hypot(pt.x - cl.pt.x, pt.y - cl.pt.y) <= mergeDist) {
+          cl.cams = cl.cams.concat(grp);
+          const n = cl.cams.length;
+          cl.lat = cl.cams.reduce((s, c) => s + c.lat, 0) / n;
+          cl.lon = cl.cams.reduce((s, c) => s + c.lon, 0) / n;
+          cl.pt = map.latLngToContainerPoint([cl.lat, cl.lon]);
+          merged = true;
+          break;
+        }
+      }
+      if (!merged) {
+        clusters.push({ lat, lon, pt, cams: [...grp] });
+      }
+    });
+
+    // Second pass: merge any clusters whose badges would still touch each other
+    let changed = true;
+    while (changed) {
+      changed = false;
+      for (let i = 0; i < clusters.length; i++) {
+        for (let j = i + 1; j < clusters.length; j++) {
+          const a = clusters[i];
+          const b = clusters[j];
+          const minD = a.cams.length > 1 || b.cams.length > 1 ? mergeDist + 4 : mergeDist;
+          if (Math.hypot(a.pt.x - b.pt.x, a.pt.y - b.pt.y) < minD) {
+            a.cams = a.cams.concat(b.cams);
+            const n = a.cams.length;
+            a.lat = a.cams.reduce((s, c) => s + c.lat, 0) / n;
+            a.lon = a.cams.reduce((s, c) => s + c.lon, 0) / n;
+            a.pt = map.latLngToContainerPoint([a.lat, a.lon]);
+            clusters.splice(j, 1);
+            changed = true;
+            break;
+          }
+        }
+        if (changed) break;
+      }
+    }
+
+    return clusters;
   }
 
   const camMarkers = new Map();
@@ -322,18 +417,19 @@ window.UP_MEDIA = (function () {
     });
 
     const mapRect = map.getContainer().getBoundingClientRect();
-    const groups = groupCoincidentCams(camsList);
+    const zoom = map.getZoom();
+    const baseGroups = groupCoincidentCams(camsList);
+    const clusters = clusterVisibleCamGroups(baseGroups, mapRect, zoom);
     const offsets = [
       [0, 0],
       [22, 0], [-22, 0], [0, 22], [0, -22],
       [18, 18], [-18, 18], [18, -18], [-18, -18]
     ];
 
-    groups.forEach((group) => {
+    clusters.forEach((cluster) => {
+      const group = cluster.cams;
       const lead = group[0];
-      const pt = map.latLngToContainerPoint([lead.lat, lead.lon]);
-      if (pt.x < -30 || pt.y < -30 || pt.x > mapRect.width + 30 || pt.y > mapRect.height + 30) return;
-
+      const pt = cluster.pt;
       const size = group.length > 1 ? 24 : 22;
       const half = size / 2;
       const badgePad = group.length > 1 ? 6 : 0;
@@ -358,7 +454,17 @@ window.UP_MEDIA = (function () {
         }
       }
 
-      if (!chosen) return; // Skip colliding cam marker; still reachable via search!
+      // Never silently drop a camera marker — fall back to exact anchor if all offset slots touch other markers
+      if (!chosen) {
+        const sx = mapRect.left + pt.x;
+        const sy = mapRect.top + pt.y;
+        chosen = {
+          dx: 0,
+          dy: 0,
+          box: { left: sx - half, right: sx + half + badgePad, top: sy - half - badgePad, bottom: sy + half }
+        };
+      }
+
       obstacles.push({
         left: chosen.box.left - 2,
         top: chosen.box.top - 2,
@@ -367,104 +473,137 @@ window.UP_MEDIA = (function () {
       });
 
       const pos = chosen.dx === 0 && chosen.dy === 0
-        ? [lead.lat, lead.lon]
+        ? [cluster.lat, cluster.lon]
         : map.containerPointToLatLng([pt.x + chosen.dx, pt.y + chosen.dy]);
 
-      visible.add(lead.id);
-      const existing = camMarkers.get(lead.id);
+      const key = group.map((c) => c.id).sort().join('|');
+      visible.add(key);
+      const existing = camMarkers.get(key);
       if (existing) {
         if (!existing.getLatLng().equals(pos)) existing.setLatLng(pos);
         return;
       }
       const badge = group.length > 1 ? `<span class="cam-count-badge" aria-hidden="true">${group.length}</span>` : '';
-      const label = group.length > 1 ? `${group.length} live cams near ${lead.name}` : `Live cam: ${lead.name}`;
+      const kindStr = group.length === 1 ? ` (${camKindLabel(lead)})` : '';
+      const label = group.length > 1 ? `${group.length} cameras near ${lead.name}` : `Cam: ${lead.name}${kindStr}`;
       const icon = L.divIcon({
         className: 'nat-icon-wrap',
         html: `<div class="nat-marker nat-cam" style="width:${size}px;height:${size}px;" title="${esc(label)}" aria-hidden="true">${window.UP_ICONS.svg('cam', 14)}${badge}</div>`,
         iconSize: [size, size],
         iconAnchor: [half, half]
       });
-      const m = L.marker(pos, { icon, zIndexOffset: 170, alt: label, title: label, keyboard: true });
-      m.bindPopup(buildCamPopupHtml(group), { maxWidth: 290 });
+      const m = L.marker(pos, { icon, zIndexOffset: 245, alt: label, title: label, keyboard: true });
+      m.bindPopup(buildCamPopupHtml(group), { maxWidth: 300, className: 'cam-popup' });
+      m.on('popupopen', (ev) => {
+        activeCamPopup = ev.popup;
+      });
+      m.on('popupclose', (ev) => {
+        if (activeCamPopup === ev.popup) activeCamPopup = null;
+      });
       m.addTo(camsLayer);
-      m.getElement().setAttribute('aria-label', label);
-      camMarkers.set(lead.id, m);
+      const el = m.getElement();
+      if (el) el.setAttribute('aria-label', label);
+      camMarkers.set(key, m);
     });
-    camMarkers.forEach((marker, id) => {
-      if (!visible.has(id)) {
+    camMarkers.forEach((marker, key) => {
+      if (!visible.has(key)) {
         camsLayer.removeLayer(marker);
-        camMarkers.delete(id);
+        camMarkers.delete(key);
       }
     });
   }
 
-  function setCamsVisible(on) {
+  function setCamsVisible(on, opts) {
     camsVisible = !!on;
-    const chip = document.querySelector('.explore-chip[data-cams]');
-    if (chip) chip.setAttribute('aria-pressed', String(camsVisible));
-    if (!map || !camsLayer) return;
-    if (camsVisible && !map.hasLayer(camsLayer)) camsLayer.addTo(map);
-    if (!camsVisible && map.hasLayer(camsLayer)) map.removeLayer(camsLayer);
-    renderCams();
+    document.querySelectorAll('[data-layer="cams"]').forEach((btn) => {
+      btn.setAttribute('aria-pressed', String(camsVisible));
+    });
+    if (map && camsLayer) {
+      if (camsVisible && !map.hasLayer(camsLayer)) camsLayer.addTo(map);
+      if (!camsVisible) {
+        if (activeCamPopup && map.hasLayer(activeCamPopup)) {
+          map.closePopup(activeCamPopup);
+        }
+        activeCamPopup = null;
+        if (map.hasLayer(camsLayer)) map.removeLayer(camsLayer);
+      }
+      renderCams();
+    }
+    if (!opts || !opts.silent) {
+      if (typeof onCamsChangeCb === 'function') onCamsChangeCb(camsVisible);
+    }
   }
 
-  function getNearbyCams(lat, lon, maxMiles = 15, limit = 3) {
-    if (!camsList.length || lat == null || lon == null) return [];
-    return camsList
-      .map((c) => ({ cam: c, dist: haversineMiles(lat, lon, c.lat, c.lon) }))
-      .filter((x) => x.dist <= maxMiles)
-      .sort((a, b) => a.dist - b.dist)
-      .slice(0, limit);
+  function getCamsForPlace(placeId, extraIds) {
+    if (!placeId) return [];
+    return camsList.filter((cam) =>
+      cam.place_id === placeId ||
+      (Array.isArray(extraIds) && (
+        (cam.place_id && extraIds.includes(cam.place_id)) ||
+        (Array.isArray(cam.also_place_ids) && cam.also_place_ids.includes(placeId))
+      ))
+    );
   }
 
-  function nearbyCamsHtml(lat, lon) {
-    const hits = getNearbyCams(lat, lon, 15, 3);
-    if (!hits.length) return '';
-    const rows = hits
-      .map(({ cam, dist }) => {
-        const link = camLinkHtml(cam);
-        if (!link) return '';
-        return `
-          <div class="nearby-cam-row">
-            <div class="nearby-cam-info">
-              <span class="nearby-cam-name">${window.UP_ICONS.svg('cam', 13)} ${esc(cam.name)}</span>
-              <span class="nearby-cam-dist">${dist.toFixed(1)} mi away${cam.insecure || isHttpInsecure(cam.pageUrl) ? ' · HTTP' : ''}</span>
-            </div>
-            ${link}
-          </div>
-        `;
+  function placeCamHtml(placeId, extraIds) {
+    const matches = getCamsForPlace(placeId, extraIds);
+    if (!matches.length) return '';
+    const links = matches
+      .map((cam) => {
+        const url = cameraUrl(cam);
+        if (!url) return '';
+        const insecure = isCamInsecure(cam);
+        const typeText = camKind(cam) === 'video' ? 'Video' : 'Still image';
+        const label = insecure ? `Live cam · ${typeText} (HTTP) ↗` : `Live cam · ${typeText} ↗`;
+        const extra = insecure ? ' title="Opens an unencrypted HTTP link in a new tab"' : '';
+        const icon = window.UP_ICONS ? window.UP_ICONS.svg('cam', 13) : '';
+        return `<a class="place-cam-link${insecure ? ' is-insecure' : ''}" href="${esc(url)}" target="_blank" rel="noopener noreferrer"${extra}>${icon}<span>${esc(label)}</span></a>`;
       })
       .filter(Boolean)
       .join('');
-    if (!rows) return '';
-    return `<div class="nearby-cams-box"><div class="nearby-cams-title">Nearby live cams</div>${rows}</div>`;
+    if (!links) return '';
+    return `<div class="place-cam-links">${links}</div>`;
   }
 
   function searchCams(query) {
     const q = String(query || '').trim().toLowerCase();
     if (!camsList.length) return [];
     return camsList
-      .filter((c) => !q || String(c.name || '').toLowerCase().includes(q) || String(c.county || '').toLowerCase().includes(q))
+      .filter(
+        (c) =>
+          !q ||
+          String(c.name || '').toLowerCase().includes(q) ||
+          String(c.county || '').toLowerCase().includes(q) ||
+          String(c.owner || '').toLowerCase().includes(q)
+      )
       .map((c) => ({
         id: c.id,
         name: c.name,
         type: 'cam',
+        kind: camKind(c),
+        kindLabel: camKindLabel(c),
+        owner: c.owner || '',
+        county: c.county || '',
         lat: c.lat,
         lon: c.lon,
         priority: 2,
-        meta: c.county || 'Live cam',
+        meta: c.county || camKindLabel(c),
         cam: c
       }));
   }
 
   function openCam(camOrWrapper) {
     const cam = camOrWrapper && camOrWrapper.cam ? camOrWrapper.cam : camOrWrapper;
-    if (!cam) return;
+    if (!cam || !camsList.includes(cam)) return;
     setCamsVisible(true);
-    L.popup({ maxWidth: 270 })
+    const pop = L.popup({ maxWidth: 290, className: 'cam-popup' })
       .setLatLng([cam.lat, cam.lon])
       .setContent(buildCamPopupHtml(cam))
       .openOn(map);
+    activeCamPopup = pop;
+    pop.once('remove', () => {
+      if (activeCamPopup === pop) activeCamPopup = null;
+    });
   }
 
   /* =========================================================
@@ -475,7 +614,8 @@ window.UP_MEDIA = (function () {
       const res = await fetch('data/gibs-layers.json');
       if (!res.ok) return;
       const obj = await res.json();
-      gibsDefs = Array.isArray(obj && obj.layers) ? obj.layers : [];
+      gibsDefs = Array.isArray(obj?.layers) ? obj.layers.filter((layer) =>
+        safeHref(layer.leafletUrlTemplate).startsWith('https://gibs.earthdata.nasa.gov/')) : [];
       if (activeGibsId) {
         const def = gibsDefs.find((l) => l.id === activeGibsId);
         if (def) {
@@ -677,12 +817,14 @@ window.UP_MEDIA = (function () {
   function init(leafletMap, opts) {
     map = leafletMap;
     onDataReadyCb = opts && typeof opts.onDataReady === 'function' ? opts.onDataReady : null;
+    onCamsChangeCb = opts && typeof opts.onCamsChange === 'function' ? opts.onCamsChange : null;
 
     const gibsPane = map.createPane('gibsPane');
-    gibsPane.style.zIndex = '200'; // Above basemap (150), imagery (180), hillshade (190); below nature (215) & markers
+    gibsPane.style.zIndex = '200'; // Above basemap (150), imagery (180), hillshade (190), lakeTint (195); below ice (210) & nature (215)
     gibsPane.style.pointerEvents = 'none';
 
     camsLayer = L.layerGroup();
+    map.on('zoomend moveend', scheduleCams);
     window.addEventListener('online', () => {
       if (activeGibsId && gibsStatusMode === 'offline') applyGibsLayer();
     });
@@ -705,9 +847,8 @@ window.UP_MEDIA = (function () {
     document.querySelectorAll('.explore-chip[data-gibs]').forEach((btn) => {
       btn.addEventListener('click', () => toggleGibs(btn.dataset.gibs));
     });
-    const camChip = document.querySelector('.explore-chip[data-cams]');
-    if (camChip) {
-      camChip.addEventListener('click', () => setCamsVisible(!camsVisible));
+    if (opts && opts.initialCamsVisible) {
+      setCamsVisible(true, { silent: true });
     }
     updateGibsUI();
   }
@@ -717,13 +858,15 @@ window.UP_MEDIA = (function () {
     getPhotoById,
     photoFigureHtml,
     bindPhotoFallbacks,
-    nearbyCamsHtml,
+    getCamsForPlace,
+    placeCamHtml,
     searchCams,
     openCam,
     setCamsVisible,
     relayoutCams: scheduleCams,
     toggleGibs,
     setAllOff,
-    isCamsVisible: () => camsVisible
+    isCamsVisible: () => camsVisible,
+    getCamsCount: () => camsList.length
   };
 })();

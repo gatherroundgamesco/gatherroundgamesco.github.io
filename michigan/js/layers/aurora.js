@@ -68,19 +68,19 @@ window.UP_LAYERS.aurora = (function () {
         canvas.style.zIndex = '250';
         this._canvas = canvas;
         m.getPanes().overlayPane.appendChild(canvas);
-        m.on('moveend zoomend resize', this._draw, this);
+        m.on('moveend', this._draw, this);
         this._draw();
       },
       onRemove(m) {
         if (this._canvas && this._canvas.parentNode) {
           this._canvas.parentNode.removeChild(this._canvas);
         }
-        m.off('moveend zoomend resize', this._draw, this);
+        m.off('moveend', this._draw, this);
       },
       _draw() {
         const m = this._map;
         const canvas = this._canvas;
-        if (!m || !canvas) return;
+        if (!m || !canvas || document.hidden || document.body.classList.contains('map-moving')) return;
         const size = m.getSize();
         const topLeft = m.containerPointToLayerPoint([0, 0]);
         L.DomUtil.setPosition(canvas, topLeft);
@@ -89,6 +89,15 @@ window.UP_LAYERS.aurora = (function () {
 
         const ctx = canvas.getContext('2d');
         ctx.clearRect(0, 0, size.x, size.y);
+
+        const activeShimmer = !!(
+          state.status === 'ok' && Math.abs(Date.now() - state.observationTime) < 3600000 &&
+          state.visible &&
+          state.isDark &&
+          state.ovationPoints.length &&
+          ((state.kp != null && state.kp >= 3) || state.upMaxProb >= 5)
+        );
+        canvas.classList.toggle('aurora-active', activeShimmer);
 
         if (!state.visible || !state.isDark || !state.ovationPoints.length) return;
 
@@ -120,6 +129,9 @@ window.UP_LAYERS.aurora = (function () {
   function init(leafletMap) {
     map = leafletMap;
     canvasLayer = buildCanvasLayer();
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && state.visible) canvasLayer._draw();
+    });
     if (state.visible) canvasLayer.addTo(map);
   }
 
@@ -165,6 +177,7 @@ window.UP_LAYERS.aurora = (function () {
 
       state.kp = kpParsed ? kpParsed.kp : null;
       state.kpTime = kpParsed ? kpParsed.time : null;
+      state.observationTime = Date.parse(ovJson['Observation Time']);
       state.ovationPoints = points;
       state.upMaxProb = upMax;
       state.updatedAt = Date.now();

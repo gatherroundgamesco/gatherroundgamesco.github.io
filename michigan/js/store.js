@@ -74,6 +74,39 @@ window.UP_STORE = (function () {
     return `updated ${Math.round(hrs / 24)} d ago`;
   }
 
+  // Keep the deadline active through body parsing (a server may stall after headers).
+  async function fetchJson(url, timeout = 9000) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeout);
+    try {
+      const response = await fetch(url, { signal: controller.signal });
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      return await response.json();
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  function validPolygon(geom) {
+    if (!geom || !Array.isArray(geom.coordinates)) return false;
+    const polygons = geom.type === 'Polygon' ? [geom.coordinates] :
+      geom.type === 'MultiPolygon' ? geom.coordinates : [];
+    return polygons.length > 0 && polygons.every((poly) =>
+      Array.isArray(poly) && poly.length && poly.every((ring) =>
+        Array.isArray(ring) && ring.length >= 4 && ring.every((point) =>
+          Array.isArray(point) && Number.isFinite(point[0]) && Number.isFinite(point[1]))));
+  }
+
+  function safeHref(value, allowHttp = false) {
+    if (typeof value !== 'string' || !/^https?:\/\//i.test(value) || /[\x00-\x1f\\]/.test(value)) return '';
+    try {
+      const url = new URL(value);
+      if (url.username || url.password) return '';
+      if (url.protocol === 'https:' || (allowHttp && url.protocol === 'http:')) return value;
+    } catch { /* Invalid provider link */ }
+    return '';
+  }
+
   function escapeHtml(str) {
     return String(str == null ? '' : str)
       .replace(/&/g, '&amp;')
@@ -91,6 +124,9 @@ window.UP_STORE = (function () {
     saveZoneShape,
     loadZoneShape,
     formatAgo,
+    fetchJson,
+    validPolygon,
+    safeHref,
     escapeHtml
   };
 })();

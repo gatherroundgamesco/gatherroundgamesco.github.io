@@ -22,16 +22,19 @@ Then open `http://localhost:8000` in your browser.
 
 ## Features
 
-- **7 Live Layers** (toggle chips at top, persisted in `localStorage`):
+- **9 main layers** (toggle chips at top, persisted in `localStorage`):
   1. **Aurora** (on by default): NOAA SWPC planetary Kp index + OVATION aurora model, fetched only after dark.
   2. **Weather** (on by default): Open-Meteo current conditions + next 3 hours for 8 U.P. spots.
   3. **Radar** (off by default): RainViewer last ~1 hour of precipitation frames with play/pause and scrubber.
-  4. **Alerts** (on by default): NWS active alerts for Michigan U.P. counties and Lake Superior/Michigan marine zones with severity-colored outlines and cached zone shapes.
+  4. **Alerts** (on by default): NWS active alerts for Michigan U.P. counties and Superior, Michigan and Huron marine zones with severity-colored outlines and cached zone shapes.
   5. **Rivers** (on by default): USGS instantaneous streamflow for major U.P. rivers (including the Escanaba, Black, Dead, Tahquamenon, Ontonagon, Sturgeon, Manistique, and Montreal), colored by 3-hour change (`rising`, `falling`, `steady`).
-  6. **Lake Superior Buoys** (off by default): GLOS Seagull latest observations with dot size and pulse scaled by wave height.
+  6. **Buoys** (off by default) combines GLOS observations with NWS coastal readings. Fresh measured waves drive marker size and ripples.
   7. **Daylight** (on by default): computed in-page using NOAA solar equations (sunrise, sunset, golden hour, civil twilight, night shading, and glowing terminator line).
+  8. **Labels** shows road and place labels by default.
+  9. **Cams** opens the separate camera overlay, off by default.
+- **Water** shows NWS point forecasts, nearshore text, warning and beach status, Canadian Hydrographic Service IWLS readings and links to US gauges and vessel information. Explore groups USNIC ice, preserves, wrecks and lighthouses under Marine. Ice charts and historical positions are unsuitable for navigation or assessing ice safety.
 - **25 Curated U.P. Places**: waterfalls, lighthouses, overlooks, beaches, trails, mining history, and ghost towns — each with a blurb, fact chips (best season, best for, drive time from Ishpeming), daylight times, and an official link.
-- **"Tonight in the U.P." Card**: data-driven pick prioritizing (1) aurora chance, (2) severe alert, (3) calmest Lake Superior water, (4) sunset/sunrise window, or (5) a daily featured place, with an evergreen seasonal tip keyed to the month and a **Fly there** button.
+- **"Tonight in the U.P." Card**: data-driven pick prioritizing (1) severe alert, (2) aurora chance, (3) calmest reporting buoy, (4) sunset/sunrise window, or (5) a daily featured place, with an evergreen seasonal tip keyed to the month and a **Fly there** button.
 
 ## Data Sources & Credits
 
@@ -42,7 +45,7 @@ Then open `http://localhost:8000` in your browser.
 - **RainViewer** — Precipitation radar frames and tiles (`api.rainviewer.com`).
 - **NWS (National Weather Service)** — Active weather & marine alerts and zone geometries (`api.weather.gov`).
 - **USGS (U.S. Geological Survey)** — Instantaneous streamflow & gage height data (`waterservices.usgs.gov`).
-- **GLOS (Great Lakes Observing System / Seagull)** — Lake Superior buoy & coastal observations (`seagull-api.glos.org`).
+- **GLOS (Great Lakes Observing System / Seagull)** — Superior and Huron buoy observations (`seagull-api.glos.org`).
 - **Leaflet 1.9.4** — Open-source JavaScript library for interactive maps (`vendor/leaflet/`, self-hosted).
 
 ## Natural Features Data (Static Build-Time Pipeline)
@@ -68,7 +71,7 @@ Raw downloads are cached in `../.nature_cache/` (outside the published site), an
 ## Photos, Live Cams & NASA Earth Layers
 
 - **Bundled Wikimedia Commons Photos (`data/photos.json`, `data/photos/*.webp`)** — All 25 curated places plus selected waterfalls, lakes, and scenic points include bundled WebP photos matched strictly by exact feature ID. Each photo displays its required author/license credit linking to the Wikimedia Commons file page.
-- **Link-Only Live Cams (`data/cams.json`)** — 68 verified public webcams across the U.P. toggleable inside the **Explore** panel (off by default). No third-party streams, iframes, or images are embedded; tapping a cam opens a link-only popup with a **Watch live** button. Curated place details and nature popups also list up to 3 nearest cams within 15 miles.
+- **Cams** uses 113 public links from `data/cams.json` (59 live video, 54 still images). The map never loads camera media. Markers group only cameras. Places show links only for direct ID matches.
 - **NASA EOSDIS GIBS Earth Layers (`data/gibs-layers.json`)** — Five mutually exclusive satellite layers inside the **Explore** panel (all off by default): True color (daily), Snow cover, Lake surface temperature, Fire detections (WMS), and Night lights (2016 composite). Tiles load directly from `gibs.earthdata.nasa.gov`.
 - **City Weather +12h / +24h Rows** — Tapping any city weather label lazily fetches NWS `points` + `forecastHourly` (`api.weather.gov`) and appends `+12 hours` and `+24 hours` rows (cached 1 hour in `localStorage`, rejecting stale/mismatched periods).
 - **River data notes** — The two adjacent Escanaba River sections are merged into one `MultiLineString` entry (`rv-escanaba-river-1`, `51.9 mi`) without inventing a connector line. The **Menominee River** (MI/WI border) currently includes 9 short U.P.-clipped OpenStreetMap segments totaling ~6.1 mi because no fuller course is present in the bundled local source data.

@@ -37,6 +37,18 @@ window.UP_ICONS = (function () {
     // Live camera
     cam:
       '<rect x="3" y="7" width="13" height="10" rx="2"/><path d="M16 10.5l5-2.5v8l-5-2.5z"/><circle cx="9.5" cy="12" r="2"/>',
+    // Great Lakes ice crystal
+    ice:
+      '<path d="M12 2v20"/><path d="M2 12h20"/><path d="M5 5l14 14"/><path d="M19 5L5 19"/><path d="M10 4l2 2 2-2"/><path d="M10 20l2-2 2 2"/>',
+    // Underwater preserve / wave shield
+    preserve:
+      '<path d="M12 3l8 3.5v5.5c0 4.8-3.4 8-8 9-4.6-1-8-4.2-8-9V6.5L12 3z"/><path d="M7.5 13c1.3-1 2.7-1 4 0s2.7 1 5 0"/>',
+    // Shipwreck / anchor
+    wreck:
+      '<circle cx="12" cy="5.5" r="2"/><path d="M12 7.5V20"/><path d="M8.5 10.5h7"/><path d="M5.5 15c0 3 2.9 5 6.5 5s6.5-2 6.5-5"/><path d="M4.5 16l1-1 1.5 1"/><path d="M19.5 16l-1-1-1.5 1"/>',
+    // Marine vessel / freighter
+    ship:
+      '<path d="M3 16l2 3h14l2-3-9-3-9 3z"/><path d="M6 15V9h12v6"/><path d="M9 9V6h6v3"/>',
     // Must-see star
     star:
       '<polygon points="12 3 14.8 8.7 21 9.6 16.5 14 17.6 20.2 12 17.2 6.4 20.2 7.5 14 3 9.6 9.2 8.7 12 3"/>'
@@ -56,6 +68,10 @@ window.UP_ICONS = (function () {
     if (t === 'drive' || t === 'scenic drive') return 'drive';
     if (t === 'history') return 'history';
     if (t === 'cam' || t === 'camera' || t === 'cams') return 'cam';
+    if (t === 'ice') return 'ice';
+    if (t === 'preserve' || t === 'preserves') return 'preserve';
+    if (t === 'wreck' || t === 'wrecks' || t === 'shipwreck') return 'wreck';
+    if (t === 'ship' || t === 'vessel') return 'ship';
     if (t === 'star' || t === 'mustsee') return 'star';
     return 'scenic';
   }

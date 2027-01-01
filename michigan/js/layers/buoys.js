@@ -1,17 +1,22 @@
-/* UP Live Map — Lake Superior Buoys Layer (GLOS Seagull v2/obs-latest, off by default) */
+/* UP Live Map — Lake Observations Layer (GLOS Buoys + NWS Coastal Shore Stations) */
 window.UP_LAYERS = window.UP_LAYERS || {};
 
 window.UP_LAYERS.buoys = (function () {
   const LATEST_URL = 'https://seagull-api.glos.org/api/v2/obs-latest';
   const FRESH_MS = 6 * 3600000; // Per-observation freshness threshold: 6 hours
+  const MAX_PULSES = 4;
 
   let map = null;
   let layerGroup = null;
   let onUpdateCb = null;
+  const prevReadings = new Map();
+  let pulsedKeys = new Set();
+
   let state = {
     status: 'idle', // idle | loading | ok | offline | unavailable
     updatedAt: null,
     buoys: [],
+    shoreStations: [],
     visible: false
   };
 
@@ -20,6 +25,11 @@ window.UP_LAYERS.buoys = (function () {
     const v = Number(raw);
     const c = v > 150 ? v - 273.15 : v;
     return (c * 9) / 5 + 32;
+  }
+
+  function celsiusToF(c) {
+    if (c == null || !Number.isFinite(Number(c))) return null;
+    return (Number(c) * 9) / 5 + 32;
   }
 
   function toFeet(meters) {
@@ -32,11 +42,22 @@ window.UP_LAYERS.buoys = (function () {
     return Number(mps) * 2.23694;
   }
 
+  function kmhToMph(kmh) {
+    if (kmh == null || !Number.isFinite(Number(kmh))) return null;
+    return Number(kmh) * 0.621371;
+  }
+
+  function degToCompass(deg) {
+    if (deg == null || !Number.isFinite(Number(deg))) return '';
+    const dirs = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'];
+    return dirs[Math.round((((Number(deg) % 360) + 360) % 360) / 22.5) % 16];
+  }
+
   function formatObsTime(ms) {
     if (!ms) return 'No recent data';
     const d = new Date(ms);
     const ageHrs = (Date.now() - ms) / 3600000;
-    if (ageHrs < 24) {
+    if (ageHrs <= 6) {
       const t = d.toLocaleTimeString('en-US', {
         timeZone: 'America/Detroit',
         hour: 'numeric',
@@ -44,11 +65,19 @@ window.UP_LAYERS.buoys = (function () {
       });
       return `${t} ET`;
     }
-    return d.toLocaleDateString('en-US', {
-      timeZone: 'America/Detroit',
-      month: 'short',
-      day: 'numeric'
-    });
+    return d.toLocaleString('en-US', {
+      timeZone: 'America/Detroit', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'
+    }) + ' ET';
+  }
+
+  function savedReading(row) {
+    if (!row.saved || !row.observedAt) return '';
+    return [
+      Number.isFinite(row.waveFt) ? `${row.waveFt.toFixed(1)} ft waves` : '',
+      Number.isFinite(row.windMph) ? `${Math.round(row.windMph)} mph wind` : '',
+      Number.isFinite(row.waterTempF) ? `${Math.round(row.waterTempF)}°F water` : '',
+      Number.isFinite(row.tempF ?? row.airTempF) ? `${Math.round(row.tempF ?? row.airTempF)}°F air` : ''
+    ].filter(Boolean).join(' · ');
   }
 
   function readFreshParam(paramList, paramId, now) {
@@ -58,19 +87,14 @@ window.UP_LAYERS.buoys = (function () {
     const obs = entry.observations[0];
     if (!obs || obs.value == null || !Number.isFinite(Number(obs.value))) return null;
     const tsMs = obs.timestamp ? Number(obs.timestamp) * 1000 : null;
-    const isFresh = !!(tsMs && now - tsMs <= FRESH_MS);
+    const isFresh = !!(tsMs && tsMs <= now && now - tsMs <= FRESH_MS);
     return { value: Number(obs.value), tsMs, isFresh };
   }
 
-  /**
-   * Computes a small screen-space offset if a buoy sits too close to a cluster or place marker
-   * so EVERY visible cluster and place marker remains tappable at its exact center.
-   */
-  function avoidObstacles(lat, lon, placed) {
+  function avoidObstacles(lat, lon, placed, mapRect) {
     const zoom = map.getZoom();
     if (zoom > 10) return [0, 0];
 
-    const mapRect = map.getContainer().getBoundingClientRect();
     const pt = map.latLngToContainerPoint([lat, lon]);
     const bx = mapRect.left + pt.x;
     const by = mapRect.top + pt.y;
@@ -82,7 +106,6 @@ window.UP_LAYERS.buoys = (function () {
       return [0, 0];
     }
 
-    // Try rings around the buoy preferring open lakeward (north/northwest/northeast) spots
     const dirs = [
       [0, -1], [-0.7, -0.7], [0.7, -0.7], [-1, 0],
       [1, 0], [-0.7, 0.7], [0.7, 0.7], [0, 1]
@@ -101,10 +124,26 @@ window.UP_LAYERS.buoys = (function () {
     return [0, -34];
   }
 
+  // Keep observation popups and ripples intact when only the viewport changed.
+  // Each refresh produces new row objects, replacing the corresponding markers.
+  const markers = new Map();
   function renderMarkers() {
     if (!layerGroup || !map) return;
-    layerGroup.clearLayers();
-    if (!state.visible || !state.buoys.length) return;
+    if (!state.visible) {
+      layerGroup.clearLayers();
+      markers.clear();
+      return;
+    }
+    const mapRect = map.getContainer().getBoundingClientRect();
+    const stale = new Set(markers.keys());
+    function reposition(row, dx, dy) {
+      const marker = markers.get(row);
+      if (!marker) return false;
+      stale.delete(row);
+      const dot = marker.getElement()?.firstElementChild;
+      if (dot) dot.style.transform = `translate(${dx}px,${dy}px)`;
+      return true;
+    }
 
     const zoom = map.getZoom();
     const esc = window.UP_STORE.escapeHtml;
@@ -121,38 +160,120 @@ window.UP_LAYERS.buoys = (function () {
       }
     });
 
+    // 1. GLOS Offshore Buoys (ripple ONLY when fresh wave measurement exists)
     state.buoys.forEach((b) => {
       if (!b.fresh && zoom <= 7) return;
 
-      const wave = b.waveFt != null ? b.waveFt : 0.4;
-      const size = b.fresh ? Math.round(Math.max(13, Math.min(26, 12 + wave * 3))) : 11;
-      const pulseDur = wave >= 4 ? '1.1s' : wave >= 2 ? '1.8s' : '2.8s';
-      const [dx, dy] = avoidObstacles(b.lat, b.lon, obstacles);
+      const hasMeasuredWave = b.fresh && b.waveFt != null;
+      const size = hasMeasuredWave ? Math.round(Math.max(13, Math.min(24, 12 + b.waveFt * 2.8))) : b.fresh ? 13 : 11;
+      const rippleDur = hasMeasuredWave
+        ? b.waveFt >= 4 ? '1.3s' : b.waveFt >= 2 ? '2.0s' : '3.0s'
+        : '';
+      const rippleScale = hasMeasuredWave
+        ? b.waveFt >= 4 ? '2.6' : b.waveFt >= 2 ? '2.2' : '1.8'
+        : '1.8';
+      const [dx, dy] = avoidObstacles(b.lat, b.lon, obstacles, mapRect);
+      if (reposition(b, dx, dy)) return;
+      const justUpdated = pulsedKeys.has('buoy:' + b.id);
+
+      const cls = [
+        'buoy-dot',
+        b.fresh ? '' : 'buoy-stale',
+        hasMeasuredWave ? 'buoy-wave-active' : '',
+        justUpdated ? 'live-pulse' : ''
+      ].filter(Boolean).join(' ');
+
+      const styleParts = [
+        `width:${size}px`,
+        `height:${size}px`,
+        `transform:translate(${dx}px,${dy}px)`
+      ];
+      if (hasMeasuredWave) {
+        styleParts.push(`--ripple-dur:${rippleDur}`, `--ripple-scale:${rippleScale}`);
+      }
 
       const icon = L.divIcon({
         className: 'buoy-icon-wrap',
-        html: `<div class="buoy-dot ${b.fresh ? '' : 'buoy-stale'}" style="width:${size}px;height:${size}px;transform:translate(${dx}px,${dy}px);${b.fresh ? `animation-duration:${pulseDur};` : 'animation:none;opacity:0.4;border-style:dashed;'}"></div>`,
+        html: `<div class="${cls}" style="${styleParts.join(';')}"></div>`,
         iconSize: [0, 0],
         iconAnchor: [0, 0]
       });
       const marker = L.marker([b.lat, b.lon], { icon, zIndexOffset: b.fresh ? 240 : 120 });
 
-      const waveTxt = b.fresh && b.waveFt != null
-        ? `${b.waveFt.toFixed(1)} ft waves`
+      const primaryLine = hasMeasuredWave
+        ? `${b.waveFt.toFixed(1)} ft waves (observed)`
+        : b.fresh && b.airTempF != null
+        ? `Air ${Math.round(b.airTempF)}°F (no wave sensor)`
+        : b.fresh
+        ? 'Active station (no wave reading)'
         : b.observedAt
         ? `Stale (${formatObsTime(b.observedAt)})`
         : 'No recent data';
-      const windTxt = b.fresh && b.windMph != null ? `Wind ${Math.round(b.windMph)} mph` : '';
-      const tempTxt = b.fresh && b.waterTempF != null ? `Water ${Math.round(b.waterTempF)}°F` : '';
-      const obsTxt = b.fresh && b.observedAt ? `Obs ${formatObsTime(b.observedAt)}` : '';
+      const detailParts = savedReading(b) ? [savedReading(b)] : [];
+      if (b.fresh && b.windMph != null) detailParts.push(`Wind ${Math.round(b.windMph)} mph`);
+      if (b.fresh && b.waterTempF != null) detailParts.push(`Water ${Math.round(b.waterTempF)}°F`);
+      if (b.fresh && b.airTempF != null && hasMeasuredWave) detailParts.push(`Air ${Math.round(b.airTempF)}°F`);
+      const obsTxt = b.fresh && b.observedAt ? `Obs ${formatObsTime(hasMeasuredWave ? b.waveAt : b.observedAt)}` : '';
+      const ndbcLink = b.ndbcId
+        ? `<div class="popup-links"><a class="popup-link" href="https://www.ndbc.noaa.gov/station_page.php?station=${esc(b.ndbcId)}" target="_blank" rel="noopener noreferrer">NDBC ${esc(b.ndbcId)} ↗</a></div>`
+        : '';
 
       marker.bindPopup(`
         <div class="popup-title">${esc(b.name)} Buoy</div>
-        <div class="popup-sub">${esc(waveTxt)}</div>
-        ${windTxt || tempTxt ? `<div class="popup-sub">${esc([windTxt, tempTxt].filter(Boolean).join(' · '))}</div>` : ''}
+        <div class="popup-sub">${esc(primaryLine)}</div>
+        ${detailParts.length ? `<div class="popup-sub">${esc(detailParts.join(' · '))}</div>` : ''}
         <div class="popup-sub">${esc([obsTxt, `GLOS ${b.orgId}`].filter(Boolean).join(' · '))}</div>
+        ${ndbcLink}
       `);
       marker.addTo(layerGroup);
+      markers.set(b, marker);
+    });
+
+    // 2. NWS Coastal Shore Stations (year-round wind & air temp)
+    state.shoreStations.forEach((s) => {
+      if (!s.fresh && zoom <= 7) return;
+      const [dx, dy] = avoidObstacles(s.lat, s.lon, obstacles, mapRect);
+      if (reposition(s, dx, dy)) return;
+      const justUpdated = pulsedKeys.has('shore:' + s.id);
+      const cls = ['buoy-dot', 'shore-dot', s.fresh ? '' : 'buoy-stale', justUpdated ? 'live-pulse' : '']
+        .filter(Boolean)
+        .join(' ');
+      const icon = L.divIcon({
+        className: 'buoy-icon-wrap',
+        html: `<div class="${cls}" style="width:12px;height:12px;transform:translate(${dx}px,${dy}px);"></div>`,
+        iconSize: [0, 0],
+        iconAnchor: [0, 0]
+      });
+      const marker = L.marker([s.lat, s.lon], { icon, zIndexOffset: s.fresh ? 230 : 115 });
+
+      const windDir = degToCompass(s.windDir);
+      const windPart = s.fresh && s.windMph != null
+        ? `Wind ${windDir ? windDir + ' ' : ''}${Math.round(s.windMph)} mph${s.gustMph != null ? ` (gust ${Math.round(s.gustMph)})` : ''}`
+        : s.fresh
+        ? 'Wind not reported'
+        : s.observedAt
+        ? `Stale (${formatObsTime(s.observedAt)})`
+        : 'No recent data';
+      const tempPart = s.fresh && s.tempF != null ? `Air ${Math.round(s.tempF)}°F` : savedReading(s);
+      const obsTxt = s.fresh && s.observedAt ? `Obs ${formatObsTime(s.observedAt)}` : '';
+      const ndbcLink = s.ndbcId
+        ? `<div class="popup-links"><a class="popup-link" href="https://www.ndbc.noaa.gov/station_page.php?station=${esc(s.ndbcId)}" target="_blank" rel="noopener noreferrer">NDBC ${esc(s.ndbcId)} ↗</a></div>`
+        : '';
+
+      marker.bindPopup(`
+        <div class="popup-title">${esc(s.name)} (Shore)</div>
+        <div class="popup-sub">${esc(windPart)}</div>
+        ${tempPart ? `<div class="popup-sub">${esc(tempPart)}</div>` : ''}
+        <div class="popup-sub">${esc([obsTxt, `NWS ${s.id}`].filter(Boolean).join(' · '))}</div>
+        ${ndbcLink}
+      `);
+      marker.addTo(layerGroup);
+      markers.set(s, marker);
+    });
+
+    stale.forEach((row) => {
+      layerGroup.removeLayer(markers.get(row));
+      markers.delete(row);
     });
   }
 
@@ -176,7 +297,7 @@ window.UP_LAYERS.buoys = (function () {
     if (!map || !layerGroup) return;
     if (visible && !map.hasLayer(layerGroup)) layerGroup.addTo(map);
     if (!visible && map.hasLayer(layerGroup)) map.removeLayer(layerGroup);
-    if (visible && !state.buoys.length) {
+    if (visible && (!state.updatedAt || Date.now() - state.updatedAt >= window.UP_CONFIG.refreshIntervalMs)) {
       state.status = 'loading';
       notify();
       refresh();
@@ -186,68 +307,169 @@ window.UP_LAYERS.buoys = (function () {
     }
   }
 
-  async function refresh() {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 10000);
+  async function fetchShoreStation(cfg, now) {
     try {
-      const res = await fetch(LATEST_URL, { signal: controller.signal });
-      clearTimeout(timer);
-      if (!res.ok) throw new Error('GLOS HTTP ' + res.status);
-      const all = await res.json();
-      if (!Array.isArray(all)) throw new Error('Unexpected GLOS payload');
+      const json = await window.UP_STORE.fetchJson(
+        `https://api.weather.gov/stations/${encodeURIComponent(cfg.id)}/observations/latest`, 8000);
+      const p = (json && json.properties) || {};
+      const tsMs = p.timestamp ? Date.parse(p.timestamp) : null;
+      if (!Number.isFinite(tsMs) || tsMs > now) return null;
+      const fresh = now - tsMs <= FRESH_MS;
+      const rawTemp = p.temperature && p.temperature.value;
+      const rawWind = p.windSpeed && p.windSpeed.value;
+      const rawGust = p.windGust && p.windGust.value;
+      const rawDir = p.windDirection && p.windDirection.value;
+      const windUnit = p.windSpeed && p.windSpeed.unitCode;
+      const gustUnit = p.windGust && p.windGust.unitCode;
 
-      const byId = new Map(all.map((d) => [Number(d.obs_dataset_id), d.parameters || []]));
-      const now = Date.now();
+      const parseSpeed = (val, unit) => {
+        if (val == null || !Number.isFinite(Number(val))) return null;
+        if (String(unit || '').includes('m_s')) return toMph(val);
+        return kmhToMph(val);
+      };
 
-      const buoys = window.UP_CONFIG.glosBuoys.map((cfg) => {
-        const paramList = byId.get(cfg.id) || [];
-        const pMap = cfg.params || {};
-        const waveObj = readFreshParam(paramList, pMap.wave, now);
-        const waterObj = readFreshParam(paramList, pMap.water, now);
-        const windObj = readFreshParam(paramList, pMap.wind, now);
+      return {
+        id: cfg.id,
+        name: cfg.name,
+        lake: cfg.lake,
+        lat: cfg.lat,
+        lon: cfg.lon,
+        ndbcId: cfg.ndbcId || null,
+        tempF: fresh ? celsiusToF(rawTemp) : null,
+        windMph: fresh ? parseSpeed(rawWind, windUnit) : null,
+        gustMph: fresh ? parseSpeed(rawGust, gustUnit) : null,
+        windDir: fresh && rawDir != null && Number.isFinite(Number(rawDir)) ? Number(rawDir) : null,
+        observedAt: tsMs && Number.isFinite(tsMs) ? tsMs : null,
+        fresh
+      };
+    } catch {
+      return null;
+    }
+  }
 
-        const freshTs = [waveObj?.isFresh ? waveObj.tsMs : null, waterObj?.isFresh ? waterObj.tsMs : null, windObj?.isFresh ? windObj.tsMs : null].filter(Boolean);
-        const anyTs = [waveObj?.tsMs, waterObj?.tsMs, windObj?.tsMs].filter(Boolean);
-        const fresh = freshTs.length > 0;
-        const observedAt = fresh ? Math.max(...freshTs) : anyTs.length ? Math.max(...anyTs) : null;
+  function computeChangedPulses(buoys, shores) {
+    const nextPulses = new Set();
+    const record = (key, sig) => {
+      const prev = prevReadings.get(key);
+      prevReadings.set(key, sig);
+      if (prev !== undefined && prev !== sig && nextPulses.size < MAX_PULSES) {
+        nextPulses.add(key);
+      }
+    };
+    buoys.forEach((b) => {
+      if (!b.fresh) return;
+      record('buoy:' + b.id, `${b.waveFt ?? ''}|${b.waterTempF ?? ''}|${b.windMph ?? ''}|${b.observedAt ?? ''}`);
+    });
+    shores.forEach((s) => {
+      if (!s.fresh) return;
+      record('shore:' + s.id, `${s.windMph ?? ''}|${s.tempF ?? ''}|${s.observedAt ?? ''}`);
+    });
+    return nextPulses;
+  }
 
-        return {
-          id: cfg.id,
-          name: cfg.name,
-          lat: cfg.lat,
-          lon: cfg.lon,
-          orgId: cfg.orgId,
-          waveFt: waveObj && waveObj.isFresh ? toFeet(waveObj.value) : null,
-          waterTempF: waterObj && waterObj.isFresh ? toFahrenheit(waterObj.value) : null,
-          windMph: windObj && windObj.isFresh ? toMph(windObj.value) : null,
-          observedAt,
-          fresh,
-          recent: fresh,
-          active: fresh
-        };
-      });
+  let pending;
+  function refresh() {
+    if (!pending) pending = loadObservations().finally(() => { pending = null; });
+    return pending;
+  }
 
-      buoys.sort((a, b) => {
+  async function loadObservations() {
+    const now = Date.now();
+    const glosTask = (async () => {
+      try {
+        const all = await window.UP_STORE.fetchJson(LATEST_URL, 10000);
+        if (!Array.isArray(all) || !all.length) throw new Error('Unexpected GLOS payload');
+
+        const byId = new Map(all.map((d) => [Number(d.obs_dataset_id), d.parameters || []]));
+        if (!window.UP_CONFIG.glosBuoys.some((b) => byId.has(b.id))) throw new Error('Missing stations');
+        const buoys = window.UP_CONFIG.glosBuoys.map((cfg) => {
+          const paramList = byId.get(cfg.id) || [];
+          const pMap = cfg.params || {};
+          const waveObj = readFreshParam(paramList, pMap.wave, now);
+          const waterObj = readFreshParam(paramList, pMap.water, now);
+          const windObj = readFreshParam(paramList, pMap.wind, now);
+          const airObj = readFreshParam(paramList, pMap.airTemp, now);
+
+          const freshTs = [
+            waveObj && waveObj.isFresh ? waveObj.tsMs : null,
+            waterObj && waterObj.isFresh ? waterObj.tsMs : null,
+            windObj && windObj.isFresh ? windObj.tsMs : null,
+            airObj && airObj.isFresh ? airObj.tsMs : null
+          ].filter(Boolean);
+          const anyTs = [
+            waveObj && waveObj.tsMs,
+            waterObj && waterObj.tsMs,
+            windObj && windObj.tsMs,
+            airObj && airObj.tsMs
+          ].filter(Boolean);
+          const fresh = freshTs.length > 0;
+          const observedAt = fresh ? Math.max(...freshTs) : anyTs.length ? Math.max(...anyTs) : null;
+
+          return {
+            id: cfg.id,
+            name: cfg.name,
+            lake: cfg.lake || 'superior',
+            lat: cfg.lat,
+            lon: cfg.lon,
+            orgId: cfg.orgId,
+            ndbcId: cfg.ndbcId || null,
+            waveAt: waveObj?.tsMs || null,
+            waveFt: waveObj && waveObj.isFresh ? toFeet(waveObj.value) : null,
+            waterTempF: waterObj && waterObj.isFresh ? toFahrenheit(waterObj.value) : null,
+            windMph: windObj && windObj.isFresh ? toMph(windObj.value) : null,
+            airTempF: airObj && airObj.isFresh ? toFahrenheit(airObj.value) : null,
+            observedAt,
+            fresh,
+            recent: fresh,
+            active: fresh
+          };
+        });
+
+        buoys.sort((a, b) => {
+          if (a.fresh !== b.fresh) return a.fresh ? -1 : 1;
+          return (b.observedAt || 0) - (a.observedAt || 0);
+        });
+        return { ok: true, buoys };
+      } catch {
+        return { ok: false, buoys: null };
+      }
+    })();
+
+    const shoreCfgs = window.UP_CONFIG.coastalStations || [];
+    const shoreTask = Promise.all(shoreCfgs.map((c) => fetchShoreStation(c, now))).then((results) => {
+      const valid = results.filter(Boolean);
+      valid.sort((a, b) => {
         if (a.fresh !== b.fresh) return a.fresh ? -1 : 1;
         return (b.observedAt || 0) - (a.observedAt || 0);
       });
+      return valid;
+    });
 
-      state.buoys = buoys;
-      state.updatedAt = Date.now();
-      state.status = 'ok';
-      window.UP_STORE.saveCache('buoys', state.buoys);
-    } catch {
-      clearTimeout(timer);
-      const cached = window.UP_STORE.loadCache('buoys');
-      if (cached && Array.isArray(cached.payload) && cached.payload.length) {
-        state.buoys = cached.payload;
-        state.updatedAt = cached.updatedAt;
-        state.status = 'offline';
-      } else {
-        state.status = 'unavailable';
-      }
-    }
+    const [glosOut, shoreOut] = await Promise.all([glosTask, shoreTask]);
+
+    // A failed source must never inherit a new observation time or an animated marker.
+    const cached = window.UP_STORE.loadCache('buoys');
+    const old = cached?.payload;
+    const saved = (rows) => (Array.isArray(rows) ? rows : []).map((row) => ({
+      ...row, saved: true, fresh: false, recent: false, active: false
+    }));
+    state.buoys = glosOut.ok ? glosOut.buoys : saved(Array.isArray(old) ? old : old?.buoys);
+    const missing = saved(old?.shoreStations).filter((s) => !shoreOut.some((item) => item.id === s.id));
+    state.shoreStations = shoreOut.concat(missing);
+    const anyLive = glosOut.ok || shoreOut.length > 0;
+    state.updatedAt = anyLive ? now : cached?.updatedAt || null;
+    state.status = anyLive
+      ? glosOut.ok && shoreOut.length === shoreCfgs.length ? 'ok' : 'partial'
+      : state.buoys.length || missing.length ? 'offline' : 'unavailable';
+    pulsedKeys = computeChangedPulses(state.buoys, state.shoreStations);
+    if (anyLive) window.UP_STORE.saveCache('buoys', { buoys: state.buoys, shoreStations: state.shoreStations });
+
     renderMarkers();
+    if (pulsedKeys.size) {
+      setTimeout(() => {
+        pulsedKeys = new Set();
+      }, 1700);
+    }
     notify();
     return state;
   }
@@ -258,7 +480,9 @@ window.UP_LAYERS.buoys = (function () {
     setOnUpdate,
     refresh,
     relayout: () => requestAnimationFrame(renderMarkers),
+    savedReading,
     formatObsTime,
+    degToCompass,
     getState: () => state
   };
 })();

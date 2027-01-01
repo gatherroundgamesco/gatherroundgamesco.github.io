@@ -116,7 +116,7 @@ window.UP_LAYERS.rivers = (function () {
       }
       const icon = L.divIcon({
         className: 'river-icon-wrap',
-        html: `<div class="river-dot ${st.trend}" style="width:${dotPx}px;height:${dotPx}px;" title="${esc(st.name)}"></div>`,
+        html: `<div class="river-dot ${esc(st.trend)}" style="width:${dotPx}px;height:${dotPx}px;" title="${esc(st.name)}"></div>`,
         iconSize: [dotPx, dotPx],
         iconAnchor: [dotPx / 2, dotPx / 2]
       });

@@ -68,10 +68,7 @@ window.UP_NATURE = (function () {
     return window.UP_STORE.escapeHtml(s);
   }
 
-  function safeHref(url) {
-    const s = String(url || '').trim();
-    return s.startsWith('https://') || s.startsWith('http://') ? s : '';
-  }
+  const safeHref = (url) => window.UP_STORE.safeHref(url, true);
 
   /**
    * Computes exact [minLat, minLon, maxLat, maxLon] bounding box ONCE per feature on load.
@@ -264,11 +261,22 @@ window.UP_NATURE = (function () {
       lines.push(`<div class="popup-sub" style="margin-top:4px;">Nearby mapped access: ${esc(props.accessPoints.join(', '))}</div>`);
     }
 
-    if (window.UP_MEDIA && latlng) {
+    if (window.UP_MEDIA && props.id) {
+      const extraIds = props.curatedId ? [props.curatedId] : [];
+      const cams = window.UP_MEDIA.placeCamHtml(props.id, extraIds);
+      if (cams) lines.push(cams);
+    }
+
+    if (props.type === 'beach' && latlng && window.UP_LAYERS && window.UP_LAYERS.alerts && window.UP_LAYERS.alerts.getBeachAlertsAt) {
       const lat = Array.isArray(latlng) ? latlng[0] : latlng.lat;
       const lon = Array.isArray(latlng) ? latlng[1] : latlng.lng;
-      const cams = window.UP_MEDIA.nearbyCamsHtml(lat, lon);
-      if (cams) lines.push(cams);
+      const beachAlerts = window.UP_LAYERS.alerts.getBeachAlertsAt(lat, lon);
+      if (beachAlerts.length) {
+        const items = beachAlerts
+          .map((a) => `<div class="beach-hazard-item"><strong>${esc(a.event)}</strong>${a.headline ? ` — ${esc(a.headline)}` : ''}</div>`)
+          .join('');
+        lines.push(`<div class="beach-hazard-box">${window.UP_LAYERS.alerts.getState().status === 'offline' ? 'Saved alerts · check NWS for updates' : ''}${items}</div>`);
+      }
     }
 
     const links = [];
@@ -288,7 +296,10 @@ window.UP_NATURE = (function () {
   }
 
   function openFeature(props, latlng) {
-    if (props.curatedId && typeof onSelectCuratedCb === 'function') {
+    // A nature-only camera belongs to the feature popup, never the curated panel.
+    const featureCam = props.curatedId && window.UP_MEDIA?.getCamsForPlace(props.id, [])
+      .some((cam) => cam.place_id !== props.curatedId);
+    if (props.curatedId && !featureCam && typeof onSelectCuratedCb === 'function') {
       onSelectCuratedCb(props.curatedId, props);
       return;
     }
@@ -514,13 +525,26 @@ window.UP_NATURE = (function () {
     if (state.scenic) {
       collectPts('scenic-points.geojson', (p) => {
         if (p.mustSee) return true;
+        if (zoom <= 7) return false;
         if (zoom >= 9 && p.priority === 2) return true;
         return zoom >= 12;
       });
     }
-    if (state.waterfalls) collectPts('waterfalls.geojson', (p) => (zoom >= 10 ? true : p.priority <= 2));
+    if (state.waterfalls) {
+      collectPts('waterfalls.geojson', (p) => {
+        if (zoom >= 10) return true;
+        if (zoom <= 7) return p.priority === 1;
+        return p.priority <= 2;
+      });
+    }
     if (state.lighthouses) collectPts('lighthouses.geojson', () => true);
-    if (state.beaches) collectPts('beaches.geojson', (p) => (zoom >= 10 ? true : p.priority <= 2));
+    if (state.beaches) {
+      collectPts('beaches.geojson', (p) => {
+        if (zoom >= 10) return true;
+        if (zoom <= 7) return p.priority === 1;
+        return p.priority <= 2;
+      });
+    }
 
     // Must-see & peak markers take priority over lower-priority markers AND weather labels
     candidates.sort((a, b) => {
@@ -584,7 +608,7 @@ window.UP_NATURE = (function () {
         const cls = props.mustSee ? 'nat-star' : (props.subtype === 'peak' ? 'nat-peak' : `nat-${props.type}`);
         const icon = L.divIcon({
           className: 'nat-icon-wrap',
-          html: `<div class="nat-marker ${cls}" style="width:${size}px;height:${size}px;" title="${esc(props.name)}" aria-label="${esc(props.name)}">${getPointGlyph(props)}</div>`,
+          html: `<div class="nat-marker ${esc(cls)}" style="width:${size}px;height:${size}px;" title="${esc(props.name)}" aria-label="${esc(props.name)}">${getPointGlyph(props)}</div>`,
           iconSize: [size, size],
           iconAnchor: [half, half]
         });
