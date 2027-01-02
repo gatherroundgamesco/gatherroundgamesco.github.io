@@ -1,0 +1,16 @@
+{
+  "name": "Lake Charlevoix Live",
+  "short_name": "Lake Charlevoix Live",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#091420",
+  "background_color": "#091420",
+  "icons": [
+    {
+      "src": "wave.svg",
+      "type": "image/svg+xml",
+      "sizes": "any"
+    }
+  ]
+}
