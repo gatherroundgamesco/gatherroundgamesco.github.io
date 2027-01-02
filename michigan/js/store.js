@@ -79,7 +79,7 @@ window.UP_STORE = (function () {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeout);
     try {
-      const response = await fetch(url, { signal: controller.signal });
+      const response = await fetch(url, { signal: controller.signal, cache: url === 'data/events.json' ? 'no-cache' : 'default' });
       if (!response.ok) throw new Error('HTTP ' + response.status);
       return await response.json();
     } finally {
@@ -97,14 +97,44 @@ window.UP_STORE = (function () {
           Array.isArray(point) && Number.isFinite(point[0]) && Number.isFinite(point[1]))));
   }
 
-  function safeHref(value, allowHttp = false) {
+  function safeHref(value) {
     if (typeof value !== 'string' || !/^https?:\/\//i.test(value) || /[\x00-\x1f\\]/.test(value)) return '';
     try {
       const url = new URL(value);
       if (url.username || url.password) return '';
-      if (url.protocol === 'https:' || (allowHttp && url.protocol === 'http:')) return value;
+      if (url.protocol === 'https:') return value;
     } catch { /* Invalid provider link */ }
     return '';
+  }
+
+  // Retain focused controls, expanded details and horizontal scroll when rows change.
+  const markup = new WeakMap();
+  function patchPanel(root, html) {
+    if (markup.get(root) === html) return;
+    markup.set(root, html);
+    const template = document.createElement('template');
+    template.innerHTML = html;
+    function patch(parent, next) {
+      const old = Array.from(parent.childNodes);
+      next.childNodes.forEach((node, i) => {
+        const prev = old[i];
+        if (!prev) parent.append(node.cloneNode(true));
+        else if (prev.nodeName !== node.nodeName) prev.replaceWith(node.cloneNode(true));
+        else if (node.nodeType === Node.TEXT_NODE) {
+          if (prev.data !== node.data) prev.data = node.data;
+        } else if (node.nodeType === Node.ELEMENT_NODE && !prev.isEqualNode(node)) {
+          for (const attr of Array.from(prev.attributes)) {
+            if (!node.hasAttribute(attr.name) && attr.name !== 'open') prev.removeAttribute(attr.name);
+          }
+          for (const attr of node.attributes) {
+            if (prev.getAttribute(attr.name) !== attr.value) prev.setAttribute(attr.name, attr.value);
+          }
+          patch(prev, node);
+        }
+      });
+      old.slice(next.childNodes.length).forEach(node => node.remove());
+    }
+    patch(root, template.content);
   }
 
   function escapeHtml(str) {
@@ -127,6 +157,7 @@ window.UP_STORE = (function () {
     fetchJson,
     validPolygon,
     safeHref,
+    patchPanel,
     escapeHtml
   };
 })();

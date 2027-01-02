@@ -2257,27 +2257,27 @@
       "lon": -87.406,
       "coordSource": "approximate",
       "owner": "Northern Michigan University",
-      "pageUrl": "http://livecam.nmu.edu/2/",
+      "pageUrl": "https://nmu.edu/it/nmu-live-weather-webcams",
       "imageUrl": null,
       "embed": "link-only",
       "verified": {
         "checkedAt": "2027-01-01 01:29 AM ET",
         "streamCheck": "Image HTTP 200, 1920x1080; Last-Modified 2027-01-01 1:29 AM ET. Current NMU snapshot shows Mount Marquette / Mt Mesnard. The camera page provides WebRTC video; video playback itself was not captured in the headless browser."
       },
-      "note": "Coordinates are approximate. HTTP only; HTTPS fails because the certificate does not match this host. Current snapshot verified, but video playback was not captured.",
-      "insecure": true,
+      "note": "Coordinates are approximate. Use the official HTTPS webcam directory. Current snapshot verified, but video playback was not captured.",
+      "insecure": false,
       "link_status": "correct",
       "status": "working",
       "kind": "video",
       "verified_at": "2027-01-01 01:29 AM ET",
       "place_id": null,
-      "https": false,
+      "https": true,
       "access": "public, no login or payment",
       "source": "existing",
       "link_check": {
-        "pageUrl": "http://livecam.nmu.edu/2/",
+        "pageUrl": "https://nmu.edu/it/nmu-live-weather-webcams",
         "result": "correct",
-        "evidence": "Dedicated NMU page http://livecam.nmu.edu/2/ has heading \"Mt Mesnard\" and identifies Northern Michigan University in Marquette."
+        "evidence": "NMU webcam directory https://nmu.edu/it/nmu-live-weather-webcams has Mt. Mesnard section and identifies Northern Michigan University in Marquette."
       }
     },
     {

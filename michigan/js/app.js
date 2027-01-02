@@ -18,6 +18,7 @@
     labels: true,
     cams: false,
     events: true,
+    rinks: true,
     windflow: false
   };
 
@@ -36,7 +37,15 @@
   let currentSnap = 'peek';
   let refreshTimer = null;
   let isRefreshing = false;
-  let lastGlobalRefresh = 0;
+  let lastAttempt = null;
+  let lastSuccess = null;
+  let outcome = '';
+
+  function updateSync() {
+    const age = lastSuccess == null ? '' : STORE.formatAgo(lastSuccess).replace('updated ', '');
+    document.getElementById('last-sync-pill').textContent = isRefreshing ? 'Syncing…' :
+      [outcome, outcome === 'Failed' && age ? 'last success ' + age : age].filter(Boolean).join(' · ');
+  }
 
   function isReducedMotion() {
     return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -450,6 +459,7 @@
       LYR.events.init(map, {
         onUpdate: () => {
           syncChipUI();
+          LYR.rinks.update();
           renderEventsTab();
           renderStatusFooter();
         },
@@ -592,7 +602,7 @@
     const size = count >= 6 ? 38 : 34;
     const icon = L.divIcon({
       className: 'cluster-icon-wrap',
-      html: `<div class="place-cluster" style="width:${size}px;height:${size}px;" title="${count} places">${count}</div>`,
+      html: `<div class="place-cluster" data-fit-icon title="${count} places">${count}</div>`,
       iconSize: [size, size],
       iconAnchor: [size / 2, size / 2]
     });
@@ -618,7 +628,7 @@
   function openClusterPopup(cluster) {
     const pad = getVisiblePadding();
     const listHtml = cluster.places
-      .map((p) => `<button class="popup-btn" style="display:flex;width:100%;justify-content:flex-start;margin-top:5px;" data-cluster-place="${esc(p.id)}">${esc(p.name)}</button>`)
+      .map((p) => `<button class="popup-btn" data-format="cluster-action" data-cluster-place="${esc(p.id)}">${esc(p.name)}</button>`)
       .join('');
     const pop = L.popup({
       maxWidth: 250,
@@ -674,6 +684,9 @@
     const sheet = document.getElementById('sheet');
     if (!sheet) return;
     sheet.dataset.snap = snap;
+    const handle = document.getElementById('sheet-handle');
+    handle.setAttribute('aria-label', snap === 'full' ? 'Collapse panel' : 'Expand panel');
+    handle.setAttribute('aria-expanded', String(snap !== 'peek'));
     if (isSidePanelMode()) {
       sheet.style.removeProperty('--sheet-y');
       document.documentElement.style.setProperty('--sheet-visible-h', '0px');
@@ -731,11 +744,7 @@
       if (!dragging) return;
       dragging = false;
       sheet.classList.remove('dragging');
-      if (!moved) {
-        const next = currentSnap === 'peek' ? 'half' : currentSnap === 'half' ? 'full' : 'peek';
-        setSheetSnap(next);
-        return;
-      }
+      if (!moved) { setSheetSnap(currentSnap); return; }
       const offsets = getSnapOffsets();
       const dy = e.clientY - startY;
       const currentY = startOffset + dy;
@@ -743,6 +752,10 @@
       setSheetSnap(candidates[0][0]);
     }
 
+    handle.addEventListener('click', e => {
+      if (isSidePanelMode() || (e.detail && moved)) return;
+      setSheetSnap(currentSnap === 'peek' ? 'half' : currentSnap === 'half' ? 'full' : 'peek');
+    });
     handle.addEventListener('pointerup', endDrag);
     handle.addEventListener('pointercancel', endDrag);
 
@@ -843,6 +856,8 @@
       if (active) triggerPanelEnter(p);
     });
 
+    if (tabName === 'alerts') renderAlertsTab();
+    if (tabName === 'water') renderWaterTab();
     if (tabName === 'water' && LYR.marine && LYR.marine.ensureWaterTabLoaded) {
       LYR.marine.ensureWaterTabLoaded();
     }
@@ -892,6 +907,7 @@
 
     document.getElementById('back-to-tabs-btn').addEventListener('click', () => {
       selectedPlaceId = null;
+      renderSkyTab();
       document.getElementById('sheet').classList.remove('detail-open');
       renderPlaceMarkers();
       renderPeekStatus(); // Immediately restore overview sunrise/sunset summary
@@ -907,7 +923,7 @@
   function getSelectedRef() {
     if (selectedPlaceId) {
       const p = PLACES.find((x) => x.id === selectedPlaceId);
-      if (p) return { name: p.name, lat: p.lat, lon: p.lon, tz: p.tz || DAY.getTimeZoneForLon(p.lon) };
+      if (p) return { name: p.name, lat: p.lat, lon: p.lon, tz: p.tz || DAY.zoneForCounty(p.county) };
     }
     return { ...CFG.refPoint, tz: 'America/Detroit' };
   }
@@ -916,10 +932,10 @@
     const aurora = LYR.aurora.getState();
     const alerts = LYR.alerts.getState();
     const ref = getSelectedRef();
-    const sun = DAY.getSunTimes(ref.lat, ref.lon, new Date());
+    const sun = DAY.getSunTimes(ref.lat, ref.lon, new Date(), ref.tz);
     const narrow = window.innerWidth <= 420;
 
-    const kpText = aurora.kp != null ? `Kp ${aurora.kp.toFixed(1)}` : aurora.isDark ? 'Kp —' : 'Day';
+    const kpText = LYR.aurora.isFresh() && aurora.kp != null ? `Kp ${aurora.kp.toFixed(1)}` : aurora.isDark ? 'Kp —' : 'Day';
     const alertCount = alerts.alerts ? alerts.alerts.length : 0;
 
     let alertText = '';
@@ -936,8 +952,9 @@
       alertText = `${alertCount} ${alertCount === 1 ? 'alert' : 'alerts'}`;
     }
 
-    const sunPrefix = narrow ? (sun.isDark ? '↑' : '↓') : (sun.isDark ? 'sunrise' : 'sunset');
-    const sunText = `${sunPrefix} ${DAY.formatTime(sun.isDark ? sun.sunrise : sun.sunset, ref.tz)}`;
+    const rising = sun.nextSunrise < sun.nextSunset;
+    const sunPrefix = narrow ? (rising ? '↑' : '↓') : (rising ? 'sunrise' : 'sunset');
+    const sunText = `${sunPrefix} ${DAY.formatTime(rising ? sun.nextSunrise : sun.nextSunset, ref.tz)}`;
 
     document.getElementById('peek-status').textContent = `${kpText} • ${alertText} • ${sunText}`;
 
@@ -954,13 +971,10 @@
   }
 
   function renderTonightCard() {
-    const ref = getSelectedRef();
-    const sun = DAY.getSunTimes(ref.lat, ref.lon, new Date());
     currentTonight = window.UP_TONIGHT.pick({
       aurora: LYR.aurora.getState(),
       alerts: LYR.alerts.getState(),
       buoys: LYR.buoys.getState(),
-      daylight: sun,
       places: PLACES
     });
 
@@ -980,9 +994,9 @@
     const aurora = LYR.aurora.getState();
     const weather = LYR.weather.getState();
     const ref = getSelectedRef();
-    const sun = DAY.getSunTimes(ref.lat, ref.lon, new Date());
+    const sun = DAY.getSunTimes(ref.lat, ref.lon, new Date(), ref.tz);
 
-    const auroraStatusText =
+    const auroraStatusText = aurora.status === 'ok' && !LYR.aurora.isFresh() ? 'Stale observation' :
       aurora.status === 'daytime'
         ? 'Daytime · fetches after dark'
         : aurora.status === 'offline'
@@ -1017,7 +1031,7 @@
           <button class="list-row" type="button" data-fly-lat="${Number(s.lat)}" data-fly-lon="${Number(s.lon)}" data-fly-zoom="10">
             <div class="row-main">
               <span class="row-title">${esc(s.name)}</span>
-              <span class="row-sub">${esc(s.condition)} · Cloud ${esc(s.cloud)}% · Wind ${Math.round(s.wind)} mph</span>
+              <span class="row-sub">${esc(s.condition)} · Cloud ${esc(s.cloud)}% · Wind ${s.wind == null ? '—' : Math.round(s.wind) + ' mph'}</span>
               ${nextStr ? `<span class="row-sub">Next (${tzAbbr}): ${esc(nextStr)}</span>` : ''}
             </div>
             <div class="row-right">
@@ -1029,7 +1043,21 @@
       })
       .join('');
 
-    container.innerHTML = `
+    const pair = ['ishpeming', 'marquette'].map(id => weather.spots.find(s => s.id === id));
+    const comparison = pair.every(Boolean) ? `
+      <section class="data-card comparison">
+        <div class="card-head"><h3 class="card-title">Ishpeming vs Marquette</h3></div>
+        <div class="compare-grid">${pair.map(s => {
+          const hour = s.next3?.[0];
+          return `<div><strong>${esc(s.name)}</strong>
+            <b>${Math.round(s.temp)}°F</b>Wind ${s.wind == null ? '—' : Math.round(s.wind) + ' mph'}<br>
+            Precip ${hour?.precip == null ? '—' : Math.round(hour.precip) + '%'}<br>
+            ${hour ? esc(LYR.weather.wmoLabel(hour.code)) : '—'}</div>`;
+        }).join('')}</div>
+        <div class="popup-sub">Precipitation &amp; outlook next hour · ${esc(weatherFresh)}</div>
+      </section>` : '';
+    STORE.patchPanel(container, `
+      ${comparison}
       <div class="data-card ${aurora.status === 'offline' || aurora.status === 'unavailable' ? 'dimmed' : ''}">
         <div class="card-head">
           <h3 class="card-title"><span class="chip-dot dot-aurora"></span>Aurora (NOAA SWPC)</h3>
@@ -1040,7 +1068,7 @@
           <div class="stat-box">
             <div class="stat-label">Kp Index</div>
             <div class="stat-value">${aurora.kp != null ? aurora.kp.toFixed(1) : '—'}</div>
-            <div class="stat-sub">${aurora.kp >= 5 ? 'Storm watch' : aurora.kp >= 4 ? 'Active' : aurora.kp != null ? 'Quiet' : '—'}</div>
+            <div class="stat-sub">${!LYR.aurora.isFresh() ? 'Not current' : aurora.kp >= 5 ? 'Storm watch' : aurora.kp >= 4 ? 'Active' : aurora.kp != null ? 'Quiet' : '—'}</div>
           </div>
           <div class="stat-box">
             <div class="stat-label">U.P. Prob</div>
@@ -1049,7 +1077,7 @@
           </div>
           <div class="stat-box">
             <div class="stat-label">Sky State</div>
-            <div class="stat-value" style="font-size:0.9rem;">${sun.isDark ? 'Night' : sun.isTwilight ? 'Twilight' : 'Day'}</div>
+            <div class="stat-value" data-format="solar-value">${sun.isDark ? 'Night' : sun.isTwilight ? 'Twilight' : 'Day'}</div>
             <div class="stat-sub">${sun.elevation.toFixed(1)}° sun</div>
           </div>
         </div>
@@ -1063,13 +1091,13 @@
         <div class="stat-grid cols-2">
           <div class="stat-box">
             <div class="stat-label">Sunrise / Golden</div>
-            <div class="stat-value" style="font-size:0.9rem;">${DAY.formatTime(sun.sunrise, ref.tz)}</div>
-            <div class="stat-sub">Golden until ${DAY.formatTime(sun.goldenMorningEnd, ref.tz)}</div>
+            <div class="stat-value" data-format="solar-value">${DAY.formatTime(sun.nextSunrise, ref.tz)}</div>
+            <div class="stat-sub">Golden until ${DAY.formatTime(sun.nextGoldenEnd, ref.tz)}</div>
           </div>
           <div class="stat-box">
             <div class="stat-label">Sunset / Golden</div>
-            <div class="stat-value" style="font-size:0.9rem;">${DAY.formatTime(sun.sunset, ref.tz)}</div>
-            <div class="stat-sub">Golden from ${DAY.formatTime(sun.goldenEveningStart, ref.tz)}</div>
+            <div class="stat-value" data-format="solar-value">${DAY.formatTime(sun.nextSunset, ref.tz)}</div>
+            <div class="stat-sub">Golden from ${DAY.formatTime(sun.nextGoldenStart, ref.tz)}</div>
           </div>
         </div>
       </div>
@@ -1081,7 +1109,7 @@
         </div>
         ${weatherRows || '<div class="status-banner">Weather feed unavailable right now.</div>'}
       </div>
-    `;
+    `);
 
     bindFlyRows(container);
   }
@@ -1113,7 +1141,7 @@
               <span class="row-sub">USGS ${esc(r.siteId)}${esc(note)} · ${esc(chgText)}</span>
             </div>
             <div class="row-right">
-              <span style="font-size:0.88rem;font-weight:700;">${esc(val)}</span>
+              <span data-format="river-reading">${esc(val)}</span>
               ${pillHtml}
             </div>
           </button>
@@ -1153,10 +1181,10 @@
           .filter(Boolean)
           .join(' · ');
         const rightHtml = b.fresh
-          ? `<span style="font-size:0.86rem;font-weight:700;color:#93c5fd;">${esc(wave)}</span>`
+          ? `<span data-format="wave-reading">${esc(wave)}</span>`
           : `<span class="trend-pill trend-none">stale</span>`;
         return `
-          <button class="list-row" type="button" data-fly-lat="${Number(b.lat)}" data-fly-lon="${Number(b.lon)}" data-fly-zoom="10" style="${b.fresh ? '' : 'opacity:0.65;'}">
+          <button class="list-row" type="button" data-fly-lat="${Number(b.lat)}" data-fly-lon="${Number(b.lon)}" data-fly-zoom="10" data-tone="${b.fresh ? '' : 'stale'}">
             <div class="row-main">
               <span class="row-title">${esc(b.name)}</span>
               <span class="row-sub">${esc(sub)}</span>
@@ -1184,10 +1212,10 @@
           .filter(Boolean)
           .join(' · ');
         const rightHtml = s.fresh
-          ? `<span style="font-size:0.82rem;font-weight:700;color:#5eead4;">${esc(windStr || 'Obs')}</span>`
+          ? `<span data-format="wind-reading">${esc(windStr || 'Obs')}</span>`
           : `<span class="trend-pill trend-none">stale</span>`;
         return `
-          <button class="list-row" type="button" data-fly-lat="${Number(s.lat)}" data-fly-lon="${Number(s.lon)}" data-fly-zoom="10" style="${s.fresh ? '' : 'opacity:0.65;'}">
+          <button class="list-row" type="button" data-fly-lat="${Number(s.lat)}" data-fly-lon="${Number(s.lon)}" data-fly-zoom="10" data-tone="${s.fresh ? '' : 'stale'}">
             <div class="row-main">
               <span class="row-title">${esc(s.name)} <span class="station-tag">Shore</span></span>
               <span class="row-sub">${esc(sub)}</span>
@@ -1206,7 +1234,7 @@
       ? LYR.marine.renderLakeConditionsHtml()
       : '';
 
-    container.innerHTML = `
+    STORE.patchPanel(container, `
       ${lakeConditionsHtml}
 
       <div class="data-card ${!layerState.buoys ? '' : buoys.status === 'offline' || buoys.status === 'unavailable' ? 'dimmed' : ''}">
@@ -1228,7 +1256,7 @@
         </div>
         ${riverRows || '<div class="status-banner">River gauge data is currently unavailable or timed out. Tap Refresh to retry.</div>'}
       </div>
-    `;
+    `);
 
     if (LYR.marine && LYR.marine.bindLakeConditionsEvents) {
       LYR.marine.bindLakeConditionsEvents(container);
@@ -1236,6 +1264,28 @@
       if (details && expandedLake === LYR.marine.getState().selectedLake) details.open = true;
     }
     bindFlyRows(container);
+  }
+
+  function showAlert(alert) {
+    const bounds = L.latLngBounds([]);
+    for (const geometry of alert.geometries || []) {
+      if (STORE.validPolygon(geometry)) bounds.extend(L.geoJSON(geometry).getBounds());
+    }
+    if (bounds.isValid()) {
+      if (!layerState.alerts) toggleMainLayer('alerts');
+      if (!isSidePanelMode()) setSheetSnap('peek');
+      const pad = getVisiblePadding('peek');
+      map.closePopup();
+      map.fitBounds(bounds, { paddingTopLeft: pad.topLeft, paddingBottomRight: pad.bottomRight,
+        maxZoom: 12, animate: false });
+    } else {
+      if (!isSidePanelMode()) setSheetSnap('full');
+      switchTab('alerts');
+      const index = LYR.alerts.getState().alerts.indexOf(alert);
+      const entry = document.querySelectorAll('.alert-card')[index];
+      entry?.focus({ preventScroll: true });
+      entry?.scrollIntoView({ block: 'nearest' });
+    }
   }
 
   function renderAlertsTab() {
@@ -1254,7 +1304,9 @@
         : STORE.formatAgo(alertsState.updatedAt);
 
     const cards = (alertsState.alerts || [])
-      .map((a) => {
+      .map((a, index) => {
+        const id = String(a.id).split('/').pop();
+        const link = 'https://api.weather.gov/alerts/' + encodeURIComponent(id);
         const sev = String(a.severity || 'unknown').toLowerCase();
         const exp = a.expires
           ? new Date(a.expires).toLocaleString('en-US', {
@@ -1266,13 +1318,17 @@
             }) + ' ET'
           : '—';
         return `
-          <article class="alert-card sev-${esc(sev)}">
+          <article tabindex="-1" class="alert-card sev-${esc(sev)}">
             <div class="card-head">
               <h3 class="alert-headline">${esc(a.event)}</h3>
               <span class="freshness-text">${esc(a.severity)}</span>
             </div>
             <div class="alert-meta">${esc(a.areaDesc)} · Until ${esc(exp)}</div>
             <p class="alert-desc">${esc(a.headline || a.description)}</p>
+            <div class="popup-links">
+              <a class="popup-link" target="_blank" rel="noopener noreferrer" href="${esc(link)}">Full NWS alert ↗</a>
+              <button class="mini-btn" data-alert-index="${index}" ${a.geometries.length ? '' : 'disabled'}>Show affected area</button>
+            </div>
           </article>
         `;
       })
@@ -1301,7 +1357,7 @@
       }
     }
 
-    container.innerHTML = `
+    STORE.patchPanel(container, `
       <div class="data-card ${alertsState.status === 'offline' || alertsState.status === 'unavailable' || alertsState.status === 'partial' ? 'dimmed' : ''}">
         <div class="card-head">
           <h3 class="card-title"><span class="chip-dot dot-alerts"></span>NWS Active Alerts (U.P. &amp; Superior)</h3>
@@ -1310,7 +1366,7 @@
         ${warningBanner}
         ${cards || emptyHtml}
       </div>
-    `;
+    `);
   }
 
   let placesSearchQuery = '';
@@ -1386,7 +1442,7 @@
       }, 250);
     }
 
-    container.innerHTML = slice.length
+    STORE.patchPanel(container, slice.length
       ? slice
           .map((entry) => {
             if (entry.kind === 'curated') {
@@ -1399,7 +1455,7 @@
                     <span class="row-sub">${esc(p.category)} · ${esc(p.bestFor)} · ${esc(p.bestSeason)}</span>
                   </div>
                   <div class="row-right">
-                    <span style="font-size:0.74rem;color:#2dd4bf;">${esc(p.driveFromIshpeming)}</span>
+                    <span data-format="drive-time">${esc(p.driveFromIshpeming)}</span>
                   </div>
                 </button>
               `;
@@ -1417,7 +1473,7 @@
                     <span class="row-sub">${esc(meta)}</span>
                   </div>
                   <div class="row-right">
-                    <span style="font-size:0.72rem;color:#f472b6;">${esc(rightTag)}</span>
+                    <span data-format="camera-kind">${esc(rightTag)}</span>
                   </div>
                 </button>
               `;
@@ -1439,48 +1495,31 @@
                   <span class="row-sub">${esc(meta)}</span>
                 </div>
                 <div class="row-right">
-                  <span style="font-size:0.7rem;color:#a78bfa;">Map</span>
+                  <span data-format="map-action">Map</span>
                 </div>
               </button>
             `;
           })
           .join('')
-      : '<div class="status-banner info">No matching places found.</div>';
+      : '<div class="status-banner info">No matching places found.</div>');
 
-    container.querySelectorAll('[data-place-id]').forEach((btn) => {
-      btn.addEventListener('click', () => selectPlace(btn.dataset.placeId, true));
-    });
-
-    container.querySelectorAll('[data-cam-id]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const hit = camMatches.find((e) => e.item.id === btn.dataset.camId);
-        if (!hit) return;
-        const c = hit.item;
-        if (!isSidePanelMode()) setSheetSnap('peek');
-        window.UP_MEDIA.setCamsVisible(true);
-        flyTo(c.lat, c.lon, 11, isSidePanelMode() ? currentSnap : 'peek');
-        setTimeout(() => {
-          if (window.UP_MEDIA.isCamsVisible()) {
-            window.UP_MEDIA.openCam(c.cam || c);
-          }
-        }, 380);
+    container.onclick = e => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      if (btn.dataset.placeId) return selectPlace(btn.dataset.placeId, true);
+      const cam = camMatches.find(row => row.item.id === btn.dataset.camId)?.item;
+      const feature = cam || natureMatches.find(row => row.item.id === btn.dataset.natId)?.item;
+      if (!feature) return;
+      if (!isSidePanelMode()) setSheetSnap('peek');
+      if (cam) window.UP_MEDIA.setCamsVisible(true);
+      const zoom = feature.type === 'drive' ? 8 : (cam || ['lake', 'park'].includes(feature.type)) ? 11 : 12;
+      map.stop();
+      map.once('moveend', () => {
+        if (!cam) window.UP_NATURE.openSearchResult(feature);
+        else if (window.UP_MEDIA.isCamsVisible()) window.UP_MEDIA.openCam(cam);
       });
-    });
-
-    container.querySelectorAll('[data-nat-id]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const hit = natureMatches.find((e) => e.item.id === btn.dataset.natId);
-        if (!hit) return;
-        const n = hit.item;
-        if (!isSidePanelMode()) setSheetSnap('peek');
-        flyTo(n.lat, n.lon, n.type === 'drive' ? 8 : n.type === 'lake' || n.type === 'park' ? 11 : 12, isSidePanelMode() ? currentSnap : 'peek');
-        setTimeout(() => {
-          if (window.UP_NATURE && window.UP_NATURE.openSearchResult) {
-            window.UP_NATURE.openSearchResult(n);
-          }
-        }, 380);
-      });
-    });
+      flyTo(feature.lat, feature.lon, zoom, isSidePanelMode() ? currentSnap : 'peek');
+    };
 
     if (loadMoreBtn) {
       const remaining = combined.length - slice.length;
@@ -1496,12 +1535,14 @@
   function selectPlace(placeId, shouldFly) {
     const p = PLACES.find((x) => x.id === placeId);
     if (!p) return;
+    if (shouldFly) map.closePopup();
     selectedPlaceId = p.id;
+    renderSkyTab();
     renderPlaceMarkers();
     renderPeekStatus();
 
-    const tz = p.tz || DAY.getTimeZoneForLon(p.lon);
-    const sun = DAY.getSunTimes(p.lat, p.lon, new Date());
+    const tz = p.tz || DAY.zoneForCounty(p.county);
+    const sun = DAY.getSunTimes(p.lat, p.lon, new Date(), tz);
     const photoHtml = window.UP_MEDIA && window.UP_MEDIA.photoFigureHtml
       ? window.UP_MEDIA.photoFigureHtml(p.id, 'detail-photo')
       : '';
@@ -1510,11 +1551,11 @@
       : '';
     const sooVesselHtml = p.id === 'soo-locks' && Array.isArray(CFG.vesselLinks)
       ? `
-        <div class="data-card" style="margin-top:8px;">
+        <div class="data-card" data-format="section-gap">
           <div class="card-head">
             <h3 class="card-title"><span class="exp-icon ic-ship">${window.UP_ICONS ? window.UP_ICONS.svg('ship', 14) : ''}</span>Vessels &amp; Soo Locks Passage</h3>
           </div>
-          <div class="popup-links" style="margin-top:0;">
+          <div class="popup-links" data-format="flush-links">
             ${CFG.vesselLinks.filter((v) => STORE.safeHref(v.url)).map((v) => `<a class="popup-link" href="${esc(v.url)}" target="_blank" rel="noopener noreferrer">${esc(v.label)} ↗</a>`).join('')}
           </div>
         </div>
@@ -1527,8 +1568,9 @@
     const detailHtml = `
       ${photoHtml}
       <div class="detail-header">
-        <span class="fact-chip cat-violet" style="align-self:flex-start;display:inline-flex;align-items:center;gap:4px;">${catIcon}${esc(p.category)}</span>
+        <span class="fact-chip cat-violet" data-format="category-label">${catIcon}${esc(p.category)}</span>
         <h2 class="detail-title">${esc(p.name)}</h2>
+        <div id="detail-access">${window.UP_RESOURCES.access(p)}</div>
         <div class="detail-coords">${p.lat.toFixed(4)}° N, ${Math.abs(p.lon).toFixed(4)}° W</div>
       </div>
       <p class="detail-blurb">${esc(p.blurb)}</p>
@@ -1539,20 +1581,20 @@
       </div>
       ${exactCamHtml}
       ${sooVesselHtml}
-      <div class="data-card" style="margin-top:8px;">
+      <div class="data-card" data-format="section-gap">
         <div class="card-head">
           <h3 class="card-title"><span class="chip-dot dot-daylight"></span>Daylight here today</h3>
         </div>
         <div class="stat-grid cols-2">
           <div class="stat-box">
             <div class="stat-label">Sunrise</div>
-            <div class="stat-value" style="font-size:0.9rem;">${DAY.formatTime(sun.sunrise, tz)}</div>
-            <div class="stat-sub">Dawn ${DAY.formatTime(sun.civilDawn, tz)}</div>
+            <div class="stat-value" data-format="solar-value"><span data-solar="nextSunrise">${DAY.formatTime(sun.nextSunrise, tz)}</span></div>
+            <div class="stat-sub">Dawn <span data-solar="nextDawn">${DAY.formatTime(sun.nextDawn, tz)}</span></div>
           </div>
           <div class="stat-box">
             <div class="stat-label">Sunset</div>
-            <div class="stat-value" style="font-size:0.9rem;">${DAY.formatTime(sun.sunset, tz)}</div>
-            <div class="stat-sub">Golden ${DAY.formatTime(sun.goldenEveningStart, tz)}</div>
+            <div class="stat-value" data-format="solar-value"><span data-solar="nextSunset">${DAY.formatTime(sun.nextSunset, tz)}</span></div>
+            <div class="stat-sub">Golden <span data-solar="nextGoldenStart">${DAY.formatTime(sun.nextGoldenStart, tz)}</span></div>
           </div>
         </div>
       </div>
@@ -1595,7 +1637,7 @@
   function renderStatusFooter() {
     const el = document.getElementById('data-status-list');
     const names = ['aurora', 'weather', 'radar', 'alerts', 'rivers', 'buoys', 'windflow', 'daylight', 'labels', 'cams', 'events'];
-    el.innerHTML = names
+    STORE.patchPanel(el, names
       .map((name) => {
         if (name === 'labels' || name === 'cams') {
           return `<span class="status-chip ${layerState[name] ? 'ok' : 'off'}">${name}: ${layerState[name] ? 'on' : 'off'}</span>`;
@@ -1606,7 +1648,7 @@
         if (name === 'events') {
           const evState = LYR.events && LYR.events.getState ? LYR.events.getState() : { status: 'idle' };
           const activeCount = LYR.events && LYR.events.getActiveEvents ? LYR.events.getActiveEvents({ ignoreFilters: true }).length : 0;
-          const label = !layerState.events ? 'events: off' : evState.status === 'ok' ? `events: ${activeCount}` : 'events: loading';
+          const label = !layerState.events ? 'events: off' : evState.status === 'ok' ? `events: ${activeCount}` : `events: ${evState.status === 'idle' ? 'loading' : evState.status}`;
           return `<span class="status-chip ${!layerState.events ? 'off' : evState.status === 'ok' ? 'ok' : ''}">${esc(label)}</span>`;
         }
         const st = LYR[name] && LYR[name].getState ? LYR[name].getState() : { status: 'idle' };
@@ -1618,6 +1660,9 @@
         } else if (st.status === 'offline' || st.status === 'unavailable' || st.status === 'partial') {
           cls += ' offline';
           label += `: ${st.status}`;
+        } else if (name === 'aurora' && st.status === 'ok' && !LYR.aurora.isFresh()) {
+          cls += ' offline';
+          label += ': stale';
         } else if (st.status === 'daytime') {
           label += ': daytime';
         } else if (st.updatedAt) {
@@ -1628,15 +1673,17 @@
         }
         return `<span class="${cls}">${esc(label)}</span>`;
       })
-      .join('');
+      .join(''));
   }
 
   function bindFlyRows(container) {
-    container.querySelectorAll('[data-fly-lat]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        if (!isSidePanelMode()) setSheetSnap('peek');
-        flyTo(Number(btn.dataset.flyLat), Number(btn.dataset.flyLon), Number(btn.dataset.flyZoom || 10), 'peek');
-      });
+    if (container.dataset.flyBound) return;
+    container.dataset.flyBound = '1';
+    container.addEventListener('click', e => {
+      const btn = e.target.closest('[data-fly-lat]');
+      if (!btn) return;
+      if (!isSidePanelMode()) setSheetSnap('peek');
+      flyTo(Number(btn.dataset.flyLat), Number(btn.dataset.flyLon), Number(btn.dataset.flyZoom || 10), 'peek');
     });
   }
 
@@ -1656,65 +1703,64 @@
      Refresh Scheduler — renders EACH layer as soon as it arrives
      ========================================================= */
   async function refreshAll(force) {
-    if (isRefreshing) return;
-    if (!force && document.visibilityState !== 'visible') return;
-    if (!force && Date.now() - lastGlobalRefresh < CFG.refreshIntervalMs) return;
-
+    if (document.hidden) return;
+    if (isRefreshing) {
+      if (force) LYR.events.ready = LYR.events.refresh();
+      return;
+    }
+    if (!force && lastAttempt !== null && Date.now() - lastAttempt < CFG.refreshIntervalMs) {
+      startVisiblePolling();
+      return;
+    }
+    lastAttempt = Date.now();
     isRefreshing = true;
+    stopVisiblePolling();
     const btn = document.getElementById('refresh-btn');
-    const pill = document.getElementById('last-sync-pill');
-    if (btn) btn.classList.add('spinning');
-    if (pill) pill.textContent = 'Syncing…';
-
-    const onLayerDone = (after) => () => {
-      after();
-      syncChipUI();
-      renderPeekStatus();
-      renderTonightCard();
-      renderStatusFooter();
-      scheduleWeatherRelayout();
-    };
-
-    const tasks = [
-      LYR.daylight.refresh().then(onLayerDone(renderSkyTab)),
-      LYR.aurora.refresh().then(onLayerDone(renderSkyTab)),
-      LYR.weather.refresh().then(onLayerDone(renderSkyTab)),
-      LYR.alerts.refresh().then(onLayerDone(() => {
+    btn.classList.add('spinning');
+    updateSync();
+    const names = ['aurora', 'weather', 'alerts', 'rivers', 'marine'];
+    if (layerState.radar) names.push('radar');
+    if (layerState.buoys) names.push('buoys');
+    LYR.daylight.refresh();
+    if (force || !LYR.events.ready) LYR.events.ready = LYR.events.refresh();
+    const results = await Promise.allSettled(names.map(async name => {
+      const result = await LYR[name].refresh();
+      if (name === 'alerts') {
         renderAlertsTab();
-        renderWaterTab();
         window.UP_NATURE?.refreshPopup();
-      })),
-      LYR.rivers.refresh().then(onLayerDone(renderWaterTab))
-    ];
-    if (LYR.events && LYR.events.refresh) tasks.push(LYR.events.refresh().then(onLayerDone(renderEventsTab)));
-    if (layerState.radar) tasks.push(LYR.radar.refresh().then(onLayerDone(() => {})));
-    if (layerState.buoys) tasks.push(LYR.buoys.refresh().then(onLayerDone(renderWaterTab)));
-    if (LYR.marine && LYR.marine.refresh) tasks.push(LYR.marine.refresh().then(onLayerDone(renderWaterTab)));
-
-    await Promise.allSettled(tasks);
-
-    lastGlobalRefresh = Date.now();
+      }
+      if (['alerts', 'rivers', 'buoys'].includes(name)) renderWaterTab();
+      if (['aurora', 'weather'].includes(name)) renderSkyTab();
+      if (['aurora', 'alerts', 'buoys'].includes(name)) {
+        renderPeekStatus();
+        renderTonightCard();
+      }
+      return name === 'marine' ? result : [result.status];
+    }));
+    const statuses = results.flatMap(r => r.status === 'fulfilled' ? r.value : ['failed'])
+      .filter(status => status !== 'daytime');
+    const any = statuses.some(status => status === 'ok' || status === 'partial');
+    if (any) lastSuccess = Date.now();
+    outcome = !any ? 'Failed' : statuses.every(status => status === 'ok') ? '' : 'Partial';
     isRefreshing = false;
-    if (btn) btn.classList.remove('spinning');
-    if (pill) pill.textContent = STORE.formatAgo(lastGlobalRefresh).replace('updated ', '');
-    renderAll();
+    startVisiblePolling();
+    syncChipUI();
+    btn.classList.remove('spinning');
+    updateSync();
+    renderStatusFooter();
+    scheduleWeatherRelayout();
   }
 
   function startVisiblePolling() {
     stopVisiblePolling();
-    if (document.visibilityState !== 'visible') return;
-    refreshTimer = setInterval(() => {
-      if (document.visibilityState === 'visible') {
-        refreshAll(false);
-      } else {
-        stopVisiblePolling();
-      }
-    }, CFG.refreshIntervalMs);
+    if (document.hidden || lastAttempt === null) return;
+    refreshTimer = setTimeout(() => refreshAll(false),
+      Math.max(0, lastAttempt + CFG.refreshIntervalMs - Date.now()));
   }
 
   function stopVisiblePolling() {
     if (refreshTimer) {
-      clearInterval(refreshTimer);
+      clearTimeout(refreshTimer);
       refreshTimer = null;
     }
   }
@@ -1751,15 +1797,33 @@
         }
       });
     }
+    document.addEventListener('alertgeometry', () => {
+      document.querySelectorAll('[data-alert-index]').forEach(btn => {
+        btn.disabled = !LYR.alerts.getState().alerts[btn.dataset.alertIndex]?.geometries.length;
+      });
+    });
+    document.getElementById('alerts-content').onclick = e => {
+      const alert = LYR.alerts.getState().alerts[e.target.closest('[data-alert-index]')?.dataset.alertIndex];
+      if (alert) showAlert(alert);
+    };
     initSheetDrag();
     initLayerChips();
     initTabs();
 
+    const phone = window.matchMedia('(max-width: 600px)');
+    const flowButton = document.querySelector('[data-layer="windflow"]');
+    const updateFlowButton = () => {
+      flowButton.setAttribute('aria-disabled', String(phone.matches));
+      flowButton.title = phone.matches ? 'Lake flow requires a wider display' : '';
+    };
+    phone.addEventListener('change', updateFlowButton);
+    updateFlowButton();
     document.getElementById('refresh-btn').addEventListener('click', () => refreshAll(true));
     document.getElementById('fit-up-btn').addEventListener('click', () => fitUpBounds(true));
 
     document.getElementById('tonight-fly-btn').addEventListener('click', () => {
       if (!currentTonight) return;
+      if (currentTonight.alert) return showAlert(currentTonight.alert);
       if (currentTonight.placeId) {
         selectPlace(currentTonight.placeId, true);
       } else {
@@ -1779,7 +1843,8 @@
       const hidden = document.visibilityState !== 'visible';
       document.body.classList.toggle('page-hidden', hidden);
       if (!hidden) {
-        startVisiblePolling();
+        LYR.events.ready = LYR.events.refresh();
+        updateAges();
         refreshAll(false);
       } else {
         stopVisiblePolling();
@@ -1828,6 +1893,7 @@
         'ic-drv': 'drive',
         'ic-hist': 'history',
         'ic-event': 'event',
+        "ic-rink": "hockey",
         'ic-flow': 'windflow',
         'ic-layers': 'layers'
       };
@@ -1913,19 +1979,22 @@
       exploreBtn.addEventListener('click', () => {
         const open = explorePanel.classList.toggle('hidden') === false;
         exploreBtn.setAttribute('aria-expanded', String(open));
-        if (open) triggerPanelEnter(explorePanel);
+        if (open) { triggerPanelEnter(explorePanel); exploreClose.focus(); }
+        else exploreBtn.focus();
       });
     }
     if (exploreClose && explorePanel && exploreBtn) {
       exploreClose.addEventListener('click', () => {
         explorePanel.classList.add('hidden');
         exploreBtn.setAttribute('aria-expanded', 'false');
+        exploreBtn.focus();
       });
     }
     if (openEventsTabBtn && explorePanel && exploreBtn) {
       openEventsTabBtn.addEventListener('click', () => {
         explorePanel.classList.add('hidden');
         exploreBtn.setAttribute('aria-expanded', 'false');
+        exploreBtn.focus();
         if (!layerState.events) toggleMainLayer('events');
         if (!isSidePanelMode()) setSheetSnap('full');
         switchTab('events');
@@ -1953,7 +2022,15 @@
     });
 
     const searchInput = document.getElementById('place-search-input');
+    explorePanel.addEventListener('keydown', e => {
+      if (e.key === 'Escape') exploreClose.click();
+    });
     if (searchInput) {
+      document.getElementById('clear-search').onclick = () => {
+        searchInput.value = '';
+        searchInput.dispatchEvent(new Event('input'));
+        searchInput.focus();
+      };
       document.getElementById('retry-search').addEventListener('click', () => {
         window.UP_NATURE.loadSearchIndex(true);
         searchInput.focus();
@@ -1984,8 +2061,33 @@
     initHudObservers();
     renderPlacesList();
     renderAll();
+    function updateAges() {
+      if (document.hidden) return;
+      updateSync();
+      renderStatusFooter();
+      LYR.aurora.redraw();
+      renderTonightCard();
+      renderPeekStatus();
+      renderSkyTab();
+      if (!document.getElementById('panel-water').hidden) renderWaterTab();
+      if (!document.getElementById('panel-alerts').hidden) renderAlertsTab();
+      if (selectedPlaceId) {
+        const ref = getSelectedRef();
+        const sun = DAY.getSunTimes(ref.lat, ref.lon, new Date(), ref.tz);
+        document.querySelectorAll('#place-detail-content [data-solar]').forEach(el => {
+          el.textContent = DAY.formatTime(sun[el.dataset.solar], ref.tz);
+        });
+      }
+    }
+    setInterval(updateAges, 60000);
     refreshAll(true);
-    startVisiblePolling();
+    window.UP_SHARE(map, selectPlace, () => document.getElementById('sheet').classList.contains('detail-open') ? selectedPlaceId : null);
+    window.UP_RESOURCES.ready.then(() => {
+      if (selectedPlaceId) {
+        const place = PLACES.find(p => p.id === selectedPlaceId);
+        document.getElementById('detail-access').innerHTML = window.UP_RESOURCES.access(place);
+      }
+    });
   }
 
   if (document.readyState === 'loading') {

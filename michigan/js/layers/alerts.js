@@ -152,7 +152,7 @@ window.UP_LAYERS.alerts = (function () {
         gLayer.bindPopup(`
           <div class="popup-title">${state.status === 'offline' ? 'Saved · ' : ''}${esc(a.event)}</div>
           <div class="popup-sub">${esc(a.severity)} · ${esc(a.areaDesc)}</div>
-          ${a.headline ? `<div class="popup-sub" style="margin-top:6px;">${esc(a.headline)}</div>` : ''}
+          ${a.headline ? `<div class="popup-sub" data-format="popup-spacing">${esc(a.headline)}</div>` : ''}
         `);
         gLayer.addTo(layerGroup);
       });
@@ -219,6 +219,7 @@ window.UP_LAYERS.alerts = (function () {
       return isUpOrMarineAlert(f, allowed);
     });
 
+    const zones = new Map();
     const alerts = [];
     for (const f of rawFeatures) {
       const p = f.properties || {};
@@ -232,10 +233,10 @@ window.UP_LAYERS.alerts = (function () {
           return /^https:\/\/api\.weather\.gov\/zones\/(forecast|county|marine|public)\/[A-Z]{3}\d{3}$/.test(u) &&
             (allowed.zones.has(code) || allowed.counties.has(code));
         });
-        const fetched = await Promise.all(relevantUrls.map(fetchZoneGeometry));
-        fetched.forEach((g) => {
-          if (g) geometries.push(g);
-        });
+        for (const url of new Set(relevantUrls)) {
+          if (!zones.has(url)) zones.set(url, []);
+          zones.get(url).push(geometries);
+        }
       }
       const geocodes = p.geocode || {};
       const ugc = Array.isArray(geocodes.UGC) ? geocodes.UGC.map(String) : [];
@@ -268,6 +269,23 @@ window.UP_LAYERS.alerts = (function () {
     }
 
     renderAlertShapes();
+    // Publish headlines before the first zone request. Ignore work superseded by a newer bulletin.
+    if (zones.size) {
+      const queue = zones.entries();
+      async function worker() {
+        for (const [url, targets] of queue) {
+          if (state.alerts !== alerts) return;
+          const geometry = await fetchZoneGeometry(url);
+          if (geometry) targets.forEach(target => target.push(geometry));
+        }
+      }
+      Promise.all(Array.from({ length: Math.min(4, zones.size) }, worker)).then(() => {
+        if (state.alerts !== alerts) return;
+        if (!failed.length) window.UP_STORE.saveCache('alerts', alerts);
+        renderAlertShapes();
+        document.dispatchEvent(new Event('alertgeometry'));
+      });
+    }
     return state;
   }
 

@@ -183,18 +183,17 @@ window.UP_LAYERS.buoys = (function () {
         justUpdated ? 'live-pulse' : ''
       ].filter(Boolean).join(' ');
 
-      const styleParts = [
-        `width:${size}px`,
-        `height:${size}px`,
-        `transform:translate(${dx}px,${dy}px)`
-      ];
+      const dot = L.DomUtil.create('div', cls);
+      dot.style.width = dot.style.height = size + 'px';
+      dot.style.transform = `translate(${dx}px,${dy}px)`;
       if (hasMeasuredWave) {
-        styleParts.push(`--ripple-dur:${rippleDur}`, `--ripple-scale:${rippleScale}`);
+        dot.style.setProperty('--ripple-dur', rippleDur);
+        dot.style.setProperty('--ripple-scale', rippleScale);
       }
 
       const icon = L.divIcon({
         className: 'buoy-icon-wrap',
-        html: `<div class="${cls}" style="${styleParts.join(';')}"></div>`,
+        html: dot,
         iconSize: [0, 0],
         iconAnchor: [0, 0]
       });
@@ -238,9 +237,12 @@ window.UP_LAYERS.buoys = (function () {
       const cls = ['buoy-dot', 'shore-dot', s.fresh ? '' : 'buoy-stale', justUpdated ? 'live-pulse' : '']
         .filter(Boolean)
         .join(' ');
+      const dot = L.DomUtil.create('div', cls);
+      dot.style.width = dot.style.height = '12px';
+      dot.style.transform = `translate(${dx}px,${dy}px)`;
       const icon = L.divIcon({
         className: 'buoy-icon-wrap',
-        html: `<div class="${cls}" style="width:12px;height:12px;transform:translate(${dx}px,${dy}px);"></div>`,
+        html: dot,
         iconSize: [0, 0],
         iconAnchor: [0, 0]
       });

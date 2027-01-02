@@ -244,9 +244,10 @@ window.UP_NATURE = (function () {
     const iconKey = props.type === 'scenic' && props.subtype === 'peak' ? 'peak' : props.type;
     const iconHtml = window.UP_ICONS ? `<span class="popup-type-icon">${window.UP_ICONS.svg(iconKey, 13)}</span> ` : '';
 
-    lines.push(`<div class="popup-title">${esc(title)}</div>`);
+    lines.push(`<div class="popup-title" data-nature-id="${esc(props.id)}">${esc(title)}</div>`);
     lines.push(`<div class="popup-sub">${iconHtml}${esc(typeLabel)}</div>`);
 
+    lines.push(window.UP_RESOURCES.access(props));
     if (props.heightFt) lines.push(`<div class="popup-sub">Height: ~${esc(props.heightFt)} ft</div>`);
     if (props.elevationFt) lines.push(`<div class="popup-sub">Elevation: ${esc(Number(props.elevationFt).toLocaleString())} ft</div>`);
     if (props.lengthMi) lines.push(`<div class="popup-sub">${esc(props.lengthMi)} mi mapped length in the U.P.</div>`);
@@ -258,7 +259,7 @@ window.UP_NATURE = (function () {
     if (props.access) lines.push(`<div class="popup-sub">Access: ${esc(props.access)}</div>`);
 
     if (Array.isArray(props.accessPoints) && props.accessPoints.length) {
-      lines.push(`<div class="popup-sub" style="margin-top:4px;">Nearby mapped access: ${esc(props.accessPoints.join(', '))}</div>`);
+      lines.push(`<div class="popup-sub" data-format="popup-gap">Nearby mapped access: ${esc(props.accessPoints.join(', '))}</div>`);
     }
 
     if (window.UP_MEDIA && props.id) {
@@ -608,7 +609,7 @@ window.UP_NATURE = (function () {
         const cls = props.mustSee ? 'nat-star' : (props.subtype === 'peak' ? 'nat-peak' : `nat-${props.type}`);
         const icon = L.divIcon({
           className: 'nat-icon-wrap',
-          html: `<div class="nat-marker ${esc(cls)}" style="width:${size}px;height:${size}px;" title="${esc(props.name)}" aria-label="${esc(props.name)}">${getPointGlyph(props)}</div>`,
+          html: `<div class="nat-marker ${esc(cls)}" data-fit-icon title="${esc(props.name)}" aria-label="${esc(props.name)}">${getPointGlyph(props)}</div>`,
           iconSize: [size, size],
           iconAnchor: [half, half]
         });

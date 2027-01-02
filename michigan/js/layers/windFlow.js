@@ -482,7 +482,12 @@ window.UP_LAYERS.windflow = (function () {
     return new FlowOverlay();
   }
 
+  window.addEventListener('resize', () => {
+    if (state.visible && window.innerWidth <= 600) setVisible(false);
+  });
+
   function setVisible(visible) {
+    if (window.innerWidth <= 600) visible = false;
     // Auto-off with prefers-reduced-motion
     if (visible && isReducedMotion()) {
       state.visible = false;

@@ -119,7 +119,7 @@ window.UP_LAYERS.rivers = (function () {
       const pulseCls = pulsedSites.has(st.siteId) ? ' live-pulse' : '';
       const icon = L.divIcon({
         className: 'river-icon-wrap',
-        html: `<div class="river-dot ${esc(st.trend)}${pulseCls}" style="width:${dotPx}px;height:${dotPx}px;" title="${esc(st.name)}"></div>`,
+        html: `<div class="river-dot ${esc(st.trend)}${pulseCls}" data-fit-icon title="${esc(st.name)}"></div>`,
         iconSize: [dotPx, dotPx],
         iconAnchor: [dotPx / 2, dotPx / 2]
       });

@@ -2,8 +2,7 @@
 window.UP_MEDIA = (function () {
   const esc = (s) => (window.UP_STORE ? window.UP_STORE.escapeHtml(s) : String(s || ''));
   const safeHref = window.UP_STORE.safeHref;
-  const cameraUrl = (cam) => safeHref(cam.pageUrl,
-    cam.id === 'nmu-mt-mesnard' && cam.pageUrl === 'http://livecam.nmu.edu/2/');
+  const cameraUrl = (cam) => safeHref(cam.pageUrl);
   const isHttpInsecure = (u) => /^http:\/\//i.test(String(u || '').trim());
   const PHOTO_FILE_RE = /^photos\/[a-zA-Z0-9._-]+\.webp$/;
   const safePosInt = (v, fallback) => {
@@ -236,6 +235,17 @@ window.UP_MEDIA = (function () {
     return insecure ? 'View still image (HTTP) ↗' : 'View still image ↗';
   }
 
+  let category = 'all';
+  const filteredCams = () => camsList.filter(cam => category === 'all' || cam.category === category);
+  function filterCams(value, enable = true) {
+    category = value;
+    document.querySelectorAll('[data-cam-filter]').forEach(btn =>
+      btn.setAttribute('aria-pressed', String(category === btn.dataset.camFilter)));
+    if (enable) setCamsVisible(true);
+    else renderCams();
+    onDataReadyCb?.('cams');
+  }
+
   async function loadCams() {
     try {
       const res = await fetch('data/cams.json');
@@ -284,7 +294,8 @@ window.UP_MEDIA = (function () {
       const cat = cam.category ? String(cam.category).charAt(0).toUpperCase() + String(cam.category).slice(1) : 'Camera';
       const insecureNote = isCamInsecure(cam) ? ' · HTTP (not HTTPS)' : '';
       return `
-        <div class="popup-title">${esc(cam.name)}</div>
+        <div class="popup-title" data-cam-id="${esc(cam.id)}">${esc(cam.name)}</div>
+        ${window.UP_RESOURCES.access(cam)}
         <div class="cam-popup-badges">${camTypeBadgeHtml(cam)}<span class="popup-sub">${esc(cat)}</span></div>
         <div class="popup-sub">${esc(cam.owner || 'Public camera')}${esc(insecureNote)}</div>
         <div class="popup-links">${camLinkHtml(cam)}</div>
@@ -305,6 +316,7 @@ window.UP_MEDIA = (function () {
           <div class="cam-group-row">
             <div class="cam-group-meta">
               <div class="cam-group-name">${esc(cam.name)}</div>
+              ${window.UP_RESOURCES.access(cam)}
               <div class="popup-sub">${esc(cam.owner || 'Public camera')}</div>
             </div>
             ${camLinkHtml(cam, true)}
@@ -418,7 +430,7 @@ window.UP_MEDIA = (function () {
 
     const mapRect = map.getContainer().getBoundingClientRect();
     const zoom = map.getZoom();
-    const baseGroups = groupCoincidentCams(camsList);
+    const baseGroups = groupCoincidentCams(filteredCams());
     const clusters = clusterVisibleCamGroups(baseGroups, mapRect, zoom);
     const offsets = [
       [0, 0],
@@ -488,7 +500,7 @@ window.UP_MEDIA = (function () {
       const label = group.length > 1 ? `${group.length} cameras near ${lead.name}` : `Cam: ${lead.name}${kindStr}`;
       const icon = L.divIcon({
         className: 'nat-icon-wrap',
-        html: `<div class="nat-marker nat-cam" style="width:${size}px;height:${size}px;" title="${esc(label)}" aria-hidden="true">${window.UP_ICONS.svg('cam', 14)}${badge}</div>`,
+        html: `<div class="nat-marker nat-cam" data-fit-icon title="${esc(label)}" aria-hidden="true">${window.UP_ICONS.svg('cam', 14)}${badge}</div>`,
         iconSize: [size, size],
         iconAnchor: [half, half]
       });
@@ -568,7 +580,7 @@ window.UP_MEDIA = (function () {
   function searchCams(query) {
     const q = String(query || '').trim().toLowerCase();
     if (!camsList.length) return [];
-    return camsList
+    return filteredCams()
       .filter(
         (c) =>
           !q ||
@@ -831,7 +843,10 @@ window.UP_MEDIA = (function () {
 
     ensureFloatingGibsBar();
     loadPhotos();
-    loadCams();
+    document.querySelectorAll('[data-cam-filter]').forEach(btn => {
+      btn.onclick = () => filterCams(btn.dataset.camFilter);
+    });
+    window.UP_MEDIA.ready = loadCams();
     loadGibsDefs();
 
     const prev = document.getElementById('gibs-prev-day');
@@ -861,6 +876,7 @@ window.UP_MEDIA = (function () {
     getCamsForPlace,
     placeCamHtml,
     searchCams,
+    filterCams,
     openCam,
     setCamsVisible,
     relayoutCams: scheduleCams,

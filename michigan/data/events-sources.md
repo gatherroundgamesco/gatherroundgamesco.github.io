@@ -1,4 +1,9 @@
-# U.P. event audit · January 1, 2027
+# U.P. events · r8c
+
+The current [calendar](events.json) includes 183 events, with 151 confirmed dates and 32 undated listings. The January 1 college schedule update replaces 10 older listings below with individual games and adds the remaining home games, bringing the college schedule to 88. Each game carries its supplied source and verification note. Start times are Eastern. Estimated ends allow 2½ hours for hockey and 2 hours for basketball. The two LSSU ACHA games against Michigan on February 13 and 14 have confirmed dates with times pending.
+
+## Historical audit before the college schedule update
+
 
 **105 events · 73 confirmed · 32 TBA**. No duplicate IDs, names or repeated listings found. Shared venues include separate hockey series, races and markets. All records retain the required fields, HTTPS links and U.P. bounding box. Dated rows have ordered 2027 ISO dates. TBA rows have null start and end fields, with a typical month only.
 

@@ -65,13 +65,18 @@ window.UP_DAYLIGHT = (function () {
     return new Date(startOfUtcDay + targetUtcMin * 60000);
   }
 
-  function getSunTimes(lat, lon, now) {
+  function zoneForCounty(county) {
+    return /^(Gogebic|Iron|Dickinson|Menominee)( County)?$/i.test(county)
+      ? 'America/Menominee' : 'America/Detroit';
+  }
+
+  function getSunTimes(lat, lon, now, timeZone = 'America/Detroit') {
     const d = now || new Date();
-    // Anchor calendar day in America/Detroit local date so evening UTC still reports "today's" sunset
-    const localDay = new Date(
-      d.toLocaleString('en-US', { timeZone: 'America/Detroit' })
-    );
-    const anchor = new Date(Date.UTC(localDay.getFullYear(), localDay.getMonth(), localDay.getDate(), 12, 0, 0));
+    const parts = new Intl.DateTimeFormat('en-US', {
+      timeZone, year: 'numeric', month: 'numeric', day: 'numeric'
+    }).formatToParts(d);
+    const field = name => Number(parts.find(p => p.type === name).value);
+    const anchor = new Date(Date.UTC(field('year'), field('month') - 1, field('day'), 12));
 
     const sunrise = eventTime(anchor, lat, lon, 90.833, true);
     const sunset = eventTime(anchor, lat, lon, 90.833, false);
@@ -80,11 +85,19 @@ window.UP_DAYLIGHT = (function () {
     const goldenMorningEnd = eventTime(anchor, lat, lon, 84.0, true);
     const goldenEveningStart = eventTime(anchor, lat, lon, 84.0, false);
     const elevation = solarElevation(d, lat, lon);
+    const tomorrow = new Date(+anchor + 86400000);
+    const nextMorning = d < sunrise ? anchor : tomorrow;
+    const nextEvening = d < sunset ? anchor : tomorrow;
 
     return {
       elevation,
       isDark: elevation < -0.5,
       isTwilight: elevation >= -6 && elevation <= 0,
+      nextSunrise: eventTime(nextMorning, lat, lon, 90.833, true),
+      nextSunset: eventTime(nextEvening, lat, lon, 90.833, false),
+      nextDawn: eventTime(nextMorning, lat, lon, 96, true),
+      nextGoldenEnd: eventTime(nextMorning, lat, lon, 84, true),
+      nextGoldenStart: eventTime(nextEvening, lat, lon, 84, false),
       sunrise,
       sunset,
       civilDawn,
@@ -92,11 +105,6 @@ window.UP_DAYLIGHT = (function () {
       goldenMorningEnd,
       goldenEveningStart
     };
-  }
-
-  function getTimeZoneForLon(lon) {
-    // Fallback only: Gogebic County (~west of -89.6). Every place in UP_PLACES carries an explicit county-verified tz.
-    return lon < -89.6 ? 'America/Menominee' : 'America/Detroit';
   }
 
   function tzAbbr(tz) {
@@ -142,7 +150,7 @@ window.UP_DAYLIGHT = (function () {
     solarElevation,
     getSunTimes,
     formatTime,
-    getTimeZoneForLon,
+    zoneForCounty,
     tzAbbr,
     getTerminatorGeometry
   };

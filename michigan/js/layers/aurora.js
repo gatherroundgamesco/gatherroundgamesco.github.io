@@ -18,6 +18,16 @@ window.UP_LAYERS.aurora = (function () {
     visible: true
   };
 
+  function isFresh(reading = state, now = Date.now()) {
+    // SWPC Kp represents a three-hour UTC interval. OVATION changes more frequently.
+    const tag = String(reading.kpTime || '').replace(' ', 'T');
+    const kpAt = Date.parse(/Z$|[+-]\d\d:\d\d$/.test(tag) ? tag : tag + 'Z');
+    const recent = (t, limit) => Number.isFinite(t) && now >= t && now - t < limit;
+    return reading.status === 'ok' && reading.isDark &&
+      recent(reading.updatedAt, 3600000) && recent(reading.observationTime, 7200000) &&
+      (reading.kp == null || recent(kpAt, 14400000));
+  }
+
   function parseKp(json) {
     if (!Array.isArray(json) || json.length === 0) return null;
     // 2026+ format: array of objects { time_tag, Kp, ... }
@@ -90,11 +100,8 @@ window.UP_LAYERS.aurora = (function () {
         const ctx = canvas.getContext('2d');
         ctx.clearRect(0, 0, size.x, size.y);
 
-        const freshObs = Number.isFinite(state.observationTime)
-          ? Math.abs(Date.now() - state.observationTime) < 7200000
-          : !!(state.updatedAt && Date.now() - state.updatedAt < 3600000);
         const activeShimmer = !!(
-          state.status === 'ok' && freshObs &&
+          isFresh() &&
           state.visible &&
           state.isDark &&
           state.ovationPoints.length &&
@@ -102,7 +109,7 @@ window.UP_LAYERS.aurora = (function () {
         );
         canvas.classList.toggle('aurora-active', activeShimmer);
 
-        if (!state.visible || !state.isDark || !state.ovationPoints.length) return;
+        if (!state.visible || !isFresh() || !state.ovationPoints.length) return;
 
         // Draw blurred green-violet aurora band scaling brightness with real OVATION probabilities
         const kpBoost = state.kp != null ? Math.min(1.35, 0.55 + state.kp / 6) : 0.7;
@@ -178,8 +185,11 @@ window.UP_LAYERS.aurora = (function () {
       const kpParsed = parseKp(kpJson);
       const { points, upMax } = extractRegionPoints(ovJson);
 
-      state.kp = kpParsed ? kpParsed.kp : null;
-      state.kpTime = kpParsed ? kpParsed.time : null;
+      if (!kpParsed || !Array.isArray(ovJson?.coordinates) || !Number.isFinite(Date.parse(ovJson['Observation Time']))) {
+        throw new Error('Invalid SWPC observation');
+      }
+      state.kp = kpParsed.kp;
+      state.kpTime = kpParsed.time;
       state.observationTime = Date.parse(ovJson['Observation Time']);
       state.ovationPoints = points;
       state.upMaxProb = upMax;
@@ -214,6 +224,12 @@ window.UP_LAYERS.aurora = (function () {
     init,
     setVisible,
     refresh,
+    isFresh,
+    redraw: () => {
+      const ref = window.UP_CONFIG.refPoint;
+      state.isDark = window.UP_DAYLIGHT.getSunTimes(ref.lat, ref.lon).isDark;
+      canvasLayer?._draw();
+    },
     getState: () => state
   };
 })();

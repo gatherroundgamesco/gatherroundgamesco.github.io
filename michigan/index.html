@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self' upmap:; script-src 'self' upmap:; style-src 'self' upmap: 'unsafe-inline'; img-src 'self' upmap: data: blob: https://server.arcgisonline.com https://tilecache.rainviewer.com https://gibs.earthdata.nasa.gov; connect-src 'self' upmap: https://api.open-meteo.com https://api.rainviewer.com https://api.weather.gov https://waterservices.usgs.gov https://seagull-api.glos.org https://services.swpc.noaa.gov https://mapservices.weather.noaa.gov https://api-iwls.dfo-mpo.gc.ca; font-src 'self' upmap: data:; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' upmap:; script-src 'self' upmap:; style-src 'self' upmap:; img-src 'self' upmap: data: blob: https://server.arcgisonline.com https://tilecache.rainviewer.com https://gibs.earthdata.nasa.gov; connect-src 'self' upmap: https://api.open-meteo.com https://api.rainviewer.com https://api.weather.gov https://waterservices.usgs.gov https://seagull-api.glos.org https://services.swpc.noaa.gov https://mapservices.weather.noaa.gov https://api-iwls.dfo-mpo.gc.ca; font-src 'self' upmap: data:; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#070b14" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -32,7 +32,8 @@
           </div>
         </div>
         <div class="top-hud-actions">
-          <button id="fit-up-btn" class="whole-up-btn" type="button" aria-label="Fit whole Upper Peninsula on map">Whole U.P.</button>
+          <button class="whole-up-btn" id="share-btn" type="button">Share</button>
+          <button id="fit-up-btn"  class="whole-up-btn" type="button" aria-label="Fit whole Upper Peninsula on map">Whole U.P.</button>
           <span id="last-sync-pill" class="sync-pill" aria-live="polite">Syncing…</span>
           <button id="refresh-btn" class="icon-btn" type="button" aria-label="Refresh live data">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -162,7 +163,16 @@
       <div id="marine-status" class="marine-note-line" role="status" hidden></div>
 
       <div class="explore-subhead">Explore</div>
+      <div class="explore-group-note">Camera filters</div>
+      <div class="cam-filters" role="group" aria-label="Camera filters">
+        <button class="mini-btn" data-cam-filter="all" aria-pressed="true">All</button>
+        <button class="mini-btn" data-cam-filter="road" aria-pressed="false">Road</button>
+        <button class="mini-btn" data-cam-filter="bridge" aria-pressed="false">Bridge</button>
+        <button class="mini-btn" data-cam-filter="harbor" aria-pressed="false">Harbor</button>
+        <button class="mini-btn" data-cam-filter="ski" aria-pressed="false">Ski</button>
+      </div>
       <div class="explore-grid" id="explore-toggles">
+        <button class="explore-chip" type="button" data-layer="rinks" aria-pressed="true"><span class="exp-icon ic-rink"></span>Rinks</button>
         <button class="explore-chip" type="button" data-layer="cams" aria-pressed="false"><span class="exp-icon ic-cam"></span>Cams</button>
         <button class="explore-chip" type="button" data-layer="labels" aria-pressed="true"><span class="chip-dot dot-labels" aria-hidden="true"></span>Labels</button>
         <button class="explore-chip" type="button" data-nature="waterfalls" aria-pressed="true"><span class="exp-icon ic-wf"></span>Waterfalls</button>
@@ -204,7 +214,7 @@
 
     <!-- Bottom Sheet (Mobile/Portrait) / Side Panel (iPad Landscape & Desktop) -->
     <aside id="sheet" class="sheet" data-snap="peek" aria-label="Live conditions and places panel">
-      <button id="sheet-handle" class="sheet-handle" type="button" aria-label="Toggle panel height (peek, half, full)">
+      <button id="sheet-handle" class="sheet-handle" type="button" aria-label="Expand panel" aria-expanded="false" aria-controls="sheet-body">
         <span class="sheet-grabber" aria-hidden="true"></span>
       </button>
 
@@ -266,6 +276,11 @@
 
           <section id="panel-alerts" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-alerts" hidden>
             <div id="alerts-content" class="panel-stack"></div>
+            <section class="data-card" id="county-help" hidden>
+              <h3 class="card-title">Outages &amp; emergency contacts</h3>
+              <select id="county" aria-label="County"></select>
+              <div id="county-links"></div>
+            </section>
           </section>
 
           <section id="panel-events" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-events" hidden>
@@ -273,8 +288,9 @@
           </section>
 
           <section id="panel-places" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-places" hidden>
-            <input id="place-search-input" class="place-search-input" type="search" placeholder="Search places, cams, waterfalls, lakes…" aria-label="Search places, cameras and natural features" />
-            <div id="search-status" role="status" aria-atomic="true"></div>
+            <div class="search-row"><input id="place-search-input" class="place-search-input" type="search" placeholder="Search places, cams, waterfalls, lakes…" aria-label="Search places, cameras and natural features" />
+              <button id="clear-search" class="mini-btn">Clear</button></div>
+            <div id="search-status"  role="status" aria-atomic="true"></div>
             <button id="retry-search" class="mini-btn hidden" type="button">Retry full search</button>
             <div class="place-filters" role="group" aria-label="Filter places by category">
               <button class="filter-chip active" type="button" data-cat="all">All</button>
@@ -289,7 +305,7 @@
               <button class="filter-chip" type="button" data-cat="History">Mining &amp; History</button>
             </div>
             <div id="places-list" class="panel-stack"></div>
-            <button id="places-load-more" class="ghost-btn hidden" type="button" style="width:100%;margin-top:8px;">Show more</button>
+            <button id="places-load-more" class="ghost-btn hidden" type="button" data-format="more-places">Show more</button>
           </section>
         </div>
 
@@ -316,12 +332,22 @@
   </div>
 
   <!-- Scripts (deferred in dependency order, no build step) -->
+  <div id="toast" role="status" hidden></div>
+  <dialog id="calendar-fallback">
+    <h3>Calendar export</h3>
+    <p>If the download didn’t open, copy this text into a file ending in .ics and open it with Calendar.</p>
+    <textarea readonly aria-label="Calendar file contents"></textarea>
+    <button class="mini-btn" id="select-calendar">Select all</button>
+    <button class="mini-btn" id="close-calendar">Done</button>
+  </dialog>
   <script src="vendor/leaflet/leaflet.js"></script>
   <script src="js/config.js"></script>
   <script src="js/places.js"></script>
   <script src="js/daylight.js"></script>
   <script src="js/store.js"></script>
   <script src="js/icons.js"></script>
+  <script src="js/resources.js"></script>
+  <script src="js/share.js"></script>
   <script src="js/media.js"></script>
   <script src="js/nature.js"></script>
   <script src="js/layers/aurora.js"></script>
@@ -333,6 +359,7 @@
   <script src="js/layers/marine.js"></script>
   <script src="js/layers/daylightLayer.js"></script>
   <script src="js/layers/events.js"></script>
+  <script src="js/layers/rinks.js"></script>
   <script src="js/layers/windFlow.js"></script>
   <script src="js/tonight.js"></script>
   <script src="js/app.js"></script>

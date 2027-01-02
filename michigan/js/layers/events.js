@@ -88,6 +88,14 @@ window.UP_LAYERS.events = (function () {
     return 'fall';
   }
 
+  const clock = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/Detroit', hour: 'numeric', minute: '2-digit'
+  });
+
+  function sportBadge(ev) {
+    return ev.sport ? window.UP_ICONS.svg(ev.sport, 15) + (ev.sport === 'hockey' ? ' Hockey' : ' Basketball') : esc(ev.category);
+  }
+
   function formatEventDates(ev) {
     if (!ev.verified || !ev.start || !ev.end) {
       return ev.date_status || 'Date TBA';
@@ -97,7 +105,7 @@ window.UP_LAYERS.events = (function () {
     const sMon = MONTH_NAMES[sm - 1] || '';
     const eMon = MONTH_NAMES[em - 1] || '';
     if (ev.start === ev.end) {
-      return `${sMon} ${sd}, ${sy}`;
+      return `${sMon} ${sd}, ${sy}${ev.gameTime ? " · " + ev.gameTime : ""}`;
     }
     if (sy === ey && sm === em) {
       return `${sMon} ${sd}–${ed}, ${sy}`;
@@ -125,6 +133,10 @@ window.UP_LAYERS.events = (function () {
 
     const start = hasDates ? raw.start : null;
     const end = hasDates ? raw.end : null;
+    const sport = ['hockey', 'basketball'].includes(raw.sport) ? raw.sport : null;
+    const startMs = Date.parse(raw.start_at);
+    const endMs = Date.parse(raw.end_at);
+    const timed = sport && hasDates && !raw.time_tba && Number.isFinite(startMs) && endMs > startMs;
     const season = SEASONS.includes(String(raw.season || '').toLowerCase())
       ? String(raw.season).toLowerCase()
       : start
@@ -136,6 +148,11 @@ window.UP_LAYERS.events = (function () {
       name,
       category: String(raw.category || 'Festivals & Fairs').trim(),
       season,
+      sport,
+      time_tba: raw.time_tba === true,
+      startMs: timed ? startMs : null,
+      endMs: timed ? endMs : null,
+      gameTime: timed ? clock.format(startMs) + ' ET' : raw.time_tba ? 'Time TBA' : '',
       region: String(raw.region || 'central').toLowerCase(),
       start,
       end,
@@ -156,6 +173,7 @@ window.UP_LAYERS.events = (function () {
      ========================================================= */
   function getActiveEvents(opts) {
     const todayIso = getDetroitTodayIso();
+    const now = Date.now();
     const curSeason = seasonForIso(todayIso);
     const curSeasonIdx = Math.max(0, SEASONS.indexOf(curSeason));
     const applyFilters = !opts || opts.ignoreFilters !== true;
@@ -166,16 +184,19 @@ window.UP_LAYERS.events = (function () {
     const out = [];
     for (let i = 0; i < state.rawEvents.length; i++) {
       const ev = state.rawEvents[i];
+      if (ev.endMs && ev.endMs <= now) continue;
       // Past events auto-hide after their end date (Michigan local time)
       if (ev.verified && ev.end && ev.end < todayIso) continue;
 
       let status = 'tba';
       if (ev.verified && ev.start && ev.end) {
-        status = ev.start <= todayIso && ev.end >= todayIso ? 'now' : 'upcoming';
+        status = (ev.startMs > now || ev.time_tba) ? 'upcoming' :
+          ev.start <= todayIso && ev.end >= todayIso ? (ev.end >= addDaysIso(ev.start, 7) ? 'ongoing' : 'now') : 'upcoming';
       }
 
       if (applyFilters) {
-        if (state.categoryFilter !== 'all' && ev.category !== state.categoryFilter) continue;
+        if (state.categoryFilter === 'Hockey' ? ev.sport !== 'hockey' :
+            state.categoryFilter !== 'all' && ev.category !== state.categoryFilter) continue;
         if (state.timeFilter === 'week') {
           if (status === 'tba') continue;
           if (ev.start > weekEndIso || ev.end < todayIso) continue;
@@ -190,7 +211,7 @@ window.UP_LAYERS.events = (function () {
       out.push({ ...ev, _status: status });
     }
 
-    const rankStatus = { now: 0, upcoming: 1, tba: 2 };
+    const rankStatus = { now: 0, ongoing: 1, upcoming: 2, tba: 3 };
     const seasonDist = (s) => {
       const idx = SEASONS.indexOf(s);
       if (idx < 0) return 9;
@@ -200,7 +221,7 @@ window.UP_LAYERS.events = (function () {
     out.sort((a, b) => {
       const sr = rankStatus[a._status] - rankStatus[b._status];
       if (sr !== 0) return sr;
-      if (a._status === 'now') {
+      if (a._status === 'now' || a._status === 'ongoing') {
         if (a.end !== b.end) return a.end.localeCompare(b.end);
         if (a.start !== b.start) return a.start.localeCompare(b.start);
         return a.name.localeCompare(b.name);
@@ -208,6 +229,7 @@ window.UP_LAYERS.events = (function () {
       if (a._status === 'upcoming') {
         if (a.start !== b.start) return a.start.localeCompare(b.start);
         if (a.end !== b.end) return a.end.localeCompare(b.end);
+        if (a.startMs || b.startMs) return (a.startMs || Infinity) - (b.startMs || Infinity);
         return a.name.localeCompare(b.name);
       }
       // TBA events after dated events, ordered by seasonal proximity then name
@@ -247,14 +269,35 @@ window.UP_LAYERS.events = (function () {
     return chunks.join('\r\n');
   }
 
+  function calendarLocation(ev) {
+    return [ev.venue, ev.town ? `${ev.town}, MI` : 'Upper Peninsula, MI'].filter(Boolean).join(', ');
+  }
+
+  // CalendarEvent.swift consumes inclusive local dates and limits strings by UTF-8 bytes.
+  function nativeDraft(ev) {
+    const encoder = new TextEncoder();
+    const fits = (text, limit) => encoder.encode(text).length <= limit;
+    const validDay = day => ISO_DATE_RE.test(day) && Number.isFinite(Date.parse(day)) &&
+      new Date(day).toISOString().slice(0, 10) === day;
+    const title = ev.name;
+    const location = calendarLocation(ev);
+    const notes = [ev.gameTime, ev.description].filter(Boolean).join(' · ');
+    const url = safeHttps(ev.source_url);
+    if (!title?.trim() || !fits(title, 256) || !fits(location, 512) ||
+        !fits(notes, 8192) || !fits(url, 2048) ||
+        !validDay(ev.start) || !validDay(ev.end) || ev.end < ev.start) return null;
+    return { allDay: true, title, start: ev.start, end: ev.end, location, notes, url };
+  }
+
   function buildIcsString(ev) {
     if (!ev || !ev.verified || !ev.start || !ev.end) return '';
     const dtStart = ev.start.replace(/-/g, '');
     // RFC 5545 all-day DTEND is exclusive (+1 day)
     const dtEnd = addDaysIso(ev.end, 1).replace(/-/g, '');
     const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
-    const location = [ev.venue, ev.town ? `${ev.town}, MI` : 'Upper Peninsula, MI'].filter(Boolean).join(', ');
-    const descParts = [ev.description];
+    const location = calendarLocation(ev);
+    const utc = ms => new Date(ms).toISOString().replace(/[-:]/g, '').replace('.000Z', 'Z');
+    const descParts = [ev.time_tba ? 'Time TBA' : '', ev.description];
     if (ev.source_url) descParts.push(`Event source: ${ev.source_url}`);
     const uid = `${ev.id.replace(/[^a-zA-Z0-9._-]/g, '')}@uplivemap.local`;
 
@@ -266,8 +309,8 @@ window.UP_LAYERS.events = (function () {
       'BEGIN:VEVENT',
       `UID:${uid}`,
       `DTSTAMP:${stamp}`,
-      `DTSTART;VALUE=DATE:${dtStart}`,
-      `DTEND;VALUE=DATE:${dtEnd}`,
+      ev.startMs ? `DTSTART:${utc(ev.startMs)}` : `DTSTART;VALUE=DATE:${dtStart}`,
+      ev.endMs ? `DTEND:${utc(ev.endMs)}` : `DTEND;VALUE=DATE:${dtEnd}`,
       `SUMMARY:${escapeIcsText(ev.name)}`,
       `LOCATION:${escapeIcsText(location)}`,
       `DESCRIPTION:${escapeIcsText(descParts.filter(Boolean).join('\n'))}`
@@ -283,6 +326,18 @@ window.UP_LAYERS.events = (function () {
     const ics = buildIcsString(ev);
     if (!ics) return false;
     const filename = `${ev.id.replace(/[^a-z0-9_-]/gi, '-')}.ics`;
+    try {
+      const bridge = window.webkit?.messageHandlers?.addEvent;
+      const draft = bridge?.postMessage && nativeDraft(ev);
+      if (draft) {
+        bridge.postMessage(draft);
+        return true;
+      }
+    } catch { /* Continue with the browser download. */ }
+    const fallback = document.getElementById('calendar-fallback');
+    fallback.querySelector('textarea').value = ics;
+    if (fallback.showModal) fallback.showModal();
+    else fallback.setAttribute('open', '');
     try {
       const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
       const url = URL.createObjectURL(blob);
@@ -325,7 +380,7 @@ window.UP_LAYERS.events = (function () {
     const venueLine = [ev.venue, ev.town].filter(Boolean).join(' · ');
     const srcUrl = safeHttps(ev.source_url);
 
-    const statusBadge = isNow
+    const statusBadge = ev._status === 'ongoing' ? '<span class="event-pill event-pill-cat">Ongoing</span>' : isNow
       ? '<span class="event-pill event-pill-now">Happening now</span>'
       : isTba
       ? '<span class="event-pill event-pill-tba">Date TBA</span>'
@@ -340,9 +395,9 @@ window.UP_LAYERS.events = (function () {
     }
 
     return `
-      <div class="event-popup-body">
+      <div class="event-popup-body" data-event-id="${esc(ev.id)}">
         <div class="event-popup-badges">
-          <span class="event-pill event-pill-cat">${esc(ev.category)}</span>
+          <span class="event-pill event-pill-cat">${sportBadge(ev)}</span>
           ${statusBadge}
         </div>
         <div class="popup-title">${esc(ev.name)}</div>
@@ -379,27 +434,30 @@ window.UP_LAYERS.events = (function () {
 
   function openClusterPopup(cluster) {
     if (!map || !cluster || !cluster.events.length) return;
-    const rows = cluster.events
-      .slice(0, 12)
+    const groups = new Map();
+    for (const ev of cluster.events) {
+      const venue = ev.sport ? ev.venue : '';
+      if (!groups.has(venue)) groups.set(venue, []);
+      groups.get(venue).push(ev);
+    }
+    const rows = Array.from(groups, ([venue, games]) =>
+      (venue ? `<strong class="venue-heading">Next at ${esc(venue)}</strong>` : '') + games
       .map((ev) => {
         const dt = ev._status === 'now' ? 'Now · ' + formatEventDates(ev) : formatEventDates(ev);
         return `
           <button type="button" class="event-cluster-row" data-cluster-event="${esc(ev.id)}">
-            <span class="event-cluster-name">${esc(ev.name)}</span>
+            <span class="event-cluster-name">${ev.sport ? window.UP_ICONS.svg(ev.sport, 14) : ''} ${esc(ev.name)}</span>
             <span class="event-cluster-date">${esc(dt)}</span>
           </button>
         `;
       })
-      .join('');
-    const more = cluster.events.length > 12
-      ? `<div class="popup-sub" style="margin-top:6px;">+${cluster.events.length - 12} more — zoom in or view Events tab</div>`
-      : '';
+      .join('')).join('');
     const pop = L.popup({ maxWidth: 290, className: 'event-popup' })
       .setLatLng([cluster.lat, cluster.lon])
       .setContent(`
         <div class="popup-title">${cluster.events.length} U.P. events here</div>
         <div class="event-cluster-list">${rows}</div>
-        ${more}
+
       `)
       .openOn(map);
     const el = pop.getElement();
@@ -419,9 +477,11 @@ window.UP_LAYERS.events = (function () {
   /* =========================================================
      Self-Hosted Two-Pass Screen-Space Clustering
      ========================================================= */
+  let pendingMarkers = false;
   function scheduleRenderMarkers() {
     if (!map || !layerGroup) return;
-    if (document.body.classList.contains('map-moving')) return;
+    pendingMarkers = document.body.classList.contains('map-moving');
+    if (pendingMarkers) return;
     if (renderFrame) cancelAnimationFrame(renderFrame);
     renderFrame = requestAnimationFrame(() => {
       renderFrame = null;
@@ -510,10 +570,10 @@ window.UP_LAYERS.events = (function () {
       if (c.events.length === 1) {
         const ev = c.events[0];
         const size = hasNow ? 26 : 24;
-        const iconHtml = window.UP_ICONS ? window.UP_ICONS.svg('event', 13) : '★';
+        const iconHtml = window.UP_ICONS ? window.UP_ICONS.svg(ev.sport || 'event', 16) : '★';
         const icon = L.divIcon({
           className: 'event-icon-wrap',
-          html: `<div class="event-marker${hasNow ? ' is-now' : ''}" style="width:${size}px;height:${size}px;" title="${esc(ev.name)}" aria-label="${esc(ev.name)}">${iconHtml}</div>`,
+          html: `<div class="event-marker${hasNow ? ' is-now' : ''}" data-fit-icon title="${esc(ev.name)}" aria-label="${esc(ev.name)}">${iconHtml}</div>`,
           iconSize: [size, size],
           iconAnchor: [size / 2, size / 2]
         });
@@ -523,10 +583,10 @@ window.UP_LAYERS.events = (function () {
       } else {
         const count = c.events.length;
         const size = count >= 10 ? 34 : 30;
-        const iconHtml = window.UP_ICONS ? window.UP_ICONS.svg('event', 12) : '';
+        const iconHtml = window.UP_ICONS ? window.UP_ICONS.svg(c.events.every(e => e.sport === c.events[0].sport) && c.events[0].sport || 'event', 15) : '';
         const icon = L.divIcon({
           className: 'event-icon-wrap',
-          html: `<div class="event-cluster${hasNow ? ' is-now' : ''}" style="width:${size}px;height:${size}px;" title="${count} events" aria-label="${count} events">${iconHtml}<span class="event-cluster-badge">${count}</span></div>`,
+          html: `<div class="event-cluster${hasNow ? ' is-now' : ''}" data-fit-icon title="${count} events" aria-label="${count} events">${iconHtml}<span class="event-cluster-badge">${count}</span></div>`,
           iconSize: [size, size],
           iconAnchor: [size / 2, size / 2]
         });
@@ -583,7 +643,7 @@ window.UP_LAYERS.events = (function () {
       `
       : '';
 
-    const cats = ['all', ...state.categories];
+    const cats = ['all', 'Hockey', ...state.categories];
     const catChips = cats
       .map((c) => {
         const label = c === 'all' ? 'All categories' : c;
@@ -613,7 +673,7 @@ window.UP_LAYERS.events = (function () {
           const isNow = ev._status === 'now';
           const isTba = ev._status === 'tba';
           const dateLabel = formatEventDates(ev);
-          const badge = isNow
+          const badge = ev._status === 'ongoing' ? '<span class="event-pill event-pill-cat">Ongoing</span>' : isNow
             ? '<span class="event-pill event-pill-now">Happening now</span>'
             : isTba
             ? '<span class="event-pill event-pill-tba">TBA</span>'
@@ -623,7 +683,7 @@ window.UP_LAYERS.events = (function () {
           return `
             <article class="event-card${isNow ? ' is-now' : ''}${isTba ? ' is-tba' : ''}">
               <div class="event-card-top">
-                <span class="event-pill event-pill-cat">${esc(ev.category)}</span>
+                <span class="event-pill event-pill-cat">${sportBadge(ev)}</span>
                 ${badge}
                 <span class="event-card-date">${esc(dateLabel)}</span>
               </div>
@@ -643,76 +703,38 @@ window.UP_LAYERS.events = (function () {
         .join('');
     }
 
-    container.innerHTML = `
+    window.UP_STORE.patchPanel(container, `
       <div class="data-card events-header-card">
         <div class="card-head">
           <h3 class="card-title"><span class="exp-icon ic-event">${window.UP_ICONS ? window.UP_ICONS.svg('event', 14) : ''}</span>U.P. Events (2027)</h3>
           <span class="freshness-text">${esc(summaryParts.join(' · '))}</span>
         </div>
+        ${state.status === 'offline' ? '<div class="status-banner">Update failed · showing saved events</div>' : ''}
         ${layerNote}
         <div class="event-seg-bar" role="group" aria-label="Filter events by time range">${timeButtons}</div>
         ${seasonRow}
         <div class="event-cat-bar" role="group" aria-label="Filter events by category">${catChips}</div>
       </div>
       <div class="events-list-stack">${listHtml}</div>
-    `;
-
-    container.querySelectorAll('[data-event-time]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        state.timeFilter = btn.dataset.eventTime;
-        if (state.timeFilter === 'season' && !SEASONS.includes(state.seasonFilter)) {
-          state.seasonFilter = seasonForIso(getDetroitTodayIso());
-        }
-        renderEventsTab(container);
-        scheduleRenderMarkers();
-      });
+    `);
+    if (container.dataset.bound) return;
+    container.dataset.bound = '1';
+    container.addEventListener('click', e => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      const d = btn.dataset;
+      if (d.eventTime) state.timeFilter = d.eventTime;
+      else if (d.eventSeason) state.seasonFilter = d.eventSeason;
+      else if (d.eventCat) state.categoryFilter = d.eventCat;
+      else if (btn.id === 'events-turn-on-btn') return onFocusEventCb(null, { enableOnly: true });
+      else {
+        const ev = getActiveEvents().find(ev => ev.id === (d.focusEvent || d.listIcs));
+        if (ev) d.listIcs ? downloadEventIcs(ev) : onFocusEventCb(ev);
+        return;
+      }
+      renderEventsTab(container);
+      scheduleRenderMarkers();
     });
-
-    container.querySelectorAll('[data-event-season]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        state.seasonFilter = btn.dataset.eventSeason;
-        renderEventsTab(container);
-        scheduleRenderMarkers();
-      });
-    });
-
-    container.querySelectorAll('[data-event-cat]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        state.categoryFilter = btn.dataset.eventCat;
-        renderEventsTab(container);
-        scheduleRenderMarkers();
-      });
-    });
-
-    container.querySelectorAll('[data-focus-event]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const ev = filtered.find((x) => x.id === btn.dataset.focusEvent);
-        if (!ev) return;
-        if (typeof onFocusEventCb === 'function') {
-          onFocusEventCb(ev);
-        } else {
-          openEventPopup(ev);
-        }
-      });
-    });
-
-    container.querySelectorAll('[data-list-ics]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const ev = filtered.find((x) => x.id === btn.dataset.listIcs);
-        if (ev) downloadEventIcs(ev);
-      });
-    });
-
-    const turnOnBtn = container.querySelector('#events-turn-on-btn');
-    if (turnOnBtn) {
-      turnOnBtn.addEventListener('click', () => {
-        if (typeof onFocusEventCb === 'function') {
-          onFocusEventCb(null, { enableOnly: true });
-        } else {
-          setVisible(true);
-        }
-      });
-    }
   }
 
   /* =========================================================
@@ -722,10 +744,25 @@ window.UP_LAYERS.events = (function () {
     if (typeof onUpdateCb === 'function') onUpdateCb(state);
   }
 
+  let boundaryTimer;
+  let boundary = Infinity;
+  function scheduleBoundary() {
+    clearTimeout(boundaryTimer);
+    const now = Date.now();
+    boundary = Infinity;
+    for (const ev of state.rawEvents) {
+      if (ev.startMs > now) boundary = Math.min(boundary, ev.startMs);
+      if (ev.endMs > now) boundary = Math.min(boundary, ev.endMs);
+    }
+    // The daily rollover reschedules games farther away than one day.
+    if (boundary - now <= 86400000) boundaryTimer = setTimeout(checkDateRollover, boundary - now + 1);
+  }
+
   function checkDateRollover() {
     const today = getDetroitTodayIso();
-    if (lastTodayIso && today !== lastTodayIso) {
+    if (Date.now() >= boundary || (lastTodayIso && today !== lastTodayIso)) {
       lastTodayIso = today;
+      scheduleBoundary();
       if (document.querySelector('.leaflet-popup .event-popup-body, .leaflet-popup .event-cluster-list')) map.closePopup();
       scheduleRenderMarkers();
       notify();
@@ -734,25 +771,31 @@ window.UP_LAYERS.events = (function () {
     }
   }
 
+  let revision = 0;
   async function refresh() {
+    const request = ++revision;
     checkDateRollover();
-    if (state.rawEvents.length) {
-      scheduleRenderMarkers();
-      notify();
-      return state;
-    }
     try {
       const data = await window.UP_STORE.fetchJson('data/events.json', 8000);
+      if (request !== revision) return state;
       const list = Array.isArray(data && data.events) ? data.events.map(normalizeEvent).filter(Boolean) : [];
-      state.rawEvents = list;
+      if (!list.length && state.rawEvents.length) throw new Error('Empty events update');
+      const changed = JSON.stringify(state.rawEvents) !== JSON.stringify(list);
+      if (changed) {
+        layerGroup.clearLayers();
+        markerMap.clear();
+        state.rawEvents = list;
+        scheduleBoundary();
+      }
       const catSet = new Set(Array.isArray(data && data.categories) ? data.categories : []);
       list.forEach((e) => catSet.add(e.category));
       state.categories = Array.from(catSet);
-      state.seasonFilter = seasonForIso(getDetroitTodayIso());
+      if (state.categoryFilter !== 'Hockey' && !catSet.has(state.categoryFilter)) state.categoryFilter = 'all';
       state.updatedAt = Date.now();
       state.status = list.length ? 'ok' : 'unavailable';
     } catch {
-      state.status = 'unavailable';
+      if (request !== revision) return state;
+      state.status = state.rawEvents.length ? 'offline' : 'unavailable';
     }
     scheduleRenderMarkers();
     notify();
@@ -784,6 +827,7 @@ window.UP_LAYERS.events = (function () {
     if (state.visible) layerGroup.addTo(map);
 
     map.on('zoomend', scheduleRenderMarkers);
+    map.on('moveend', () => { if (pendingMarkers) scheduleRenderMarkers(); });
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') checkDateRollover();
     });

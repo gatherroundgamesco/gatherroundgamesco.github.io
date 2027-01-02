@@ -23,7 +23,7 @@ window.UP_TONIGHT = (function () {
   }
 
   function pick(context) {
-    const { aurora, alerts, buoys, daylight, places } = context;
+    const { aurora, alerts, buoys, places } = context;
     const now = new Date();
     const tip = getSeasonalTip(now);
 
@@ -39,15 +39,13 @@ window.UP_TONIGHT = (function () {
         title: severeAlert.event,
         desc: `${severeAlert.areaDesc}. ${severeAlert.headline || 'Check the Alerts tab for full details and timing.'}`,
         tip,
-        lat: window.UP_CONFIG.center[0],
-        lon: window.UP_CONFIG.center[1],
-        zoom: 7,
+        alert: severeAlert,
         placeId: null
       };
     }
 
     // 2. Aurora chance: dark AND Kp >= 5 OR OVATION >= 10% over the U.P.
-    if (aurora && aurora.isDark && ((aurora.kp != null && aurora.kp >= 5) || (aurora.upMaxProb >= 10))) {
+    if (aurora && window.UP_LAYERS.aurora.isFresh(aurora) && ((aurora.kp != null && aurora.kp >= 5) || (aurora.upMaxProb >= 10))) {
       const spot = places.find((p) => p.id === 'copper-harbor') || places[0];
       return {
         badge: 'Aurora Watch',
@@ -82,18 +80,20 @@ window.UP_TONIGHT = (function () {
       };
     }
 
-    // 4. Sunset or sunrise window at a scenic spot (within 2h before/after)
-    if (daylight) {
-      const nowMs = now.getTime();
-      const sunsetDiff = daylight.sunset ? (daylight.sunset.getTime() - nowMs) / 60000 : 9999;
-      const sunriseDiff = daylight.sunrise ? (daylight.sunrise.getTime() - nowMs) / 60000 : 9999;
-      if (Math.abs(sunsetDiff) <= 120) {
-        const spot = places.find((p) => p.id === 'presque-isle-park') || places[0];
+    // 4. Sunset or sunrise window at a scenic spot (within the next two hours)
+    const solar = p => window.UP_DAYLIGHT.getSunTimes(p.lat, p.lon, now, p.tz);
+    const sunsetSpot = places.find(p => p.id === 'presque-isle-park');
+    const sunriseSpot = places.find(p => p.id === 'sugarloaf-mountain');
+    if (sunsetSpot && sunriseSpot) {
+      const daylight = solar(sunsetSpot);
+      const morning = solar(sunriseSpot);
+      if (daylight.nextSunset - now <= 7200000) {
+        const spot = sunsetSpot;
         return {
           badge: 'Golden Hour',
           badgeClass: 'badge-sky',
-          title: `Sunset ${window.UP_DAYLIGHT.formatTime(daylight.sunset)} at Presque Isle`,
-          desc: `Golden hour opens around ${window.UP_DAYLIGHT.formatTime(daylight.goldenEveningStart)}. West-facing rock coves along Presque Isle catch the last Lake Superior glow.`,
+          title: `Sunset ${window.UP_DAYLIGHT.formatTime(daylight.nextSunset, spot.tz)} at Presque Isle`,
+          desc: `Golden hour opens around ${window.UP_DAYLIGHT.formatTime(daylight.nextGoldenStart, spot.tz)}. West-facing rock coves along Presque Isle catch the last Lake Superior glow.`,
           tip,
           lat: spot.lat,
           lon: spot.lon,
@@ -101,12 +101,12 @@ window.UP_TONIGHT = (function () {
           placeId: spot.id
         };
       }
-      if (Math.abs(sunriseDiff) <= 120) {
-        const spot = places.find((p) => p.id === 'sugarloaf-mountain') || places[0];
+      if (morning.nextSunrise - now <= 7200000) {
+        const spot = sunriseSpot;
         return {
           badge: 'Sunrise',
           badgeClass: 'badge-sky',
-          title: `Sunrise ${window.UP_DAYLIGHT.formatTime(daylight.sunrise)} over Sugarloaf`,
+          title: `Sunrise ${window.UP_DAYLIGHT.formatTime(morning.nextSunrise, spot.tz)} over Sugarloaf`,
           desc: `Dawn light breaks across Lake Superior near Marquette. The short summit climb rewards early risers with 360-degree views.`,
           tip,
           lat: spot.lat,

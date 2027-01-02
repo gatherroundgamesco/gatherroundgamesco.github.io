@@ -32,7 +32,7 @@ Then open `http://localhost:8000` in your browser.
   7. **Daylight** (on by default): computed in-page using NOAA solar equations (sunrise, sunset, golden hour, civil twilight, night shading, and glowing terminator line).
   8. **Labels** shows road and place labels by default.
   9. **Cams** opens the separate camera overlay, off by default.
-  10. **Events** displays the local [2027 calendar](data/events-sources.md). Dated events stay through their final day in Detroit. Only confirmed dates have calendar downloads.
+  10. **Events** displays the local [2027 calendar](data/events-sources.md). Use Sports for college games or Hockey for the ice hockey schedule. Timed games stay through their estimated end. Other dated events stay through their final day in Detroit. Only confirmed dates have calendar downloads. In Layers → Explore, Rinks shows local ice arenas and links to upcoming home games.
   11. **Lake flow** in Marine uses nearby weather and coastal wind estimates. The animation is illustrative and cannot predict water currents. It defaults off and requires wind data and normal motion settings.
 - **Water** shows NWS point forecasts, nearshore text, warning and beach status, Canadian Hydrographic Service IWLS readings and links to US gauges and vessel information. Layers groups USNIC ice, preserves, wrecks and lighthouses under Marine. Ice charts and historical positions are unsuitable for navigation or assessing ice safety.
 - **25 Curated U.P. Places**: waterfalls, lighthouses, overlooks, beaches, trails, mining history, and ghost towns — each with a blurb, fact chips (best season, best for, drive time from Ishpeming), daylight times, and an official link.

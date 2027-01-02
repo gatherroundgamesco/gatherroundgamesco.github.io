@@ -371,8 +371,8 @@ window.UP_LAYERS.weather = (function () {
     return `
       <div class="popup-title">${esc(s.name)} — ${Math.round(s.temp)}°F</div>
       <div class="popup-sub">${esc(s.condition)} · Feels ${Math.round(s.feelsLike)}°F</div>
-      <div class="popup-sub">Wind ${Math.round(s.wind)} mph · Cloud ${esc(s.cloud)}%</div>
-      ${nextHtml ? `<div class="popup-sub" style="margin-top:6px;border-top:1px solid rgba(148,163,184,.2);padding-top:4px;">${nextHtml}</div>` : ''}
+      <div class="popup-sub">Wind ${s.wind == null ? '—' : Math.round(s.wind) + ' mph'} · Cloud ${esc(s.cloud)}%</div>
+      ${nextHtml ? `<div class="popup-sub" data-format="forecast-block">${nextHtml}</div>` : ''}
     `;
   }
 
@@ -391,7 +391,7 @@ window.UP_LAYERS.weather = (function () {
       const pulseCls = pulsedSpots.has(s.id) ? ' live-pulse' : '';
       const icon = L.divIcon({
         className: 'weather-icon-wrap',
-        html: `<div style="display:none" class="weather-pin ${compact ? 'compact' : ''}${pulseCls}" data-spot-id="${esc(s.id)}" title="${esc(s.name)}: ${Math.round(s.temp)}°F">${esc(label)}</div>`,
+        html: `<div data-format="unplaced-pin" class="weather-pin ${compact ? 'compact' : ''}${pulseCls}" data-spot-id="${esc(s.id)}" title="${esc(s.name)}: ${Math.round(s.temp)}°F">${esc(label)}</div>`,
         iconSize: [0, 0],
         iconAnchor: [0, 0]
       });
@@ -462,6 +462,9 @@ window.UP_LAYERS.weather = (function () {
       const data = await res.json();
       const arr = Array.isArray(data) ? data : [data];
 
+      if (arr.length !== spotsCfg.length || arr.some(item => !Number.isFinite(item?.current?.temperature_2m))) {
+        throw new Error('Incomplete weather batch');
+      }
       state.spots = spotsCfg.map((cfg, idx) => {
         const entry = arr[idx] || {};
         const cur = entry.current || {};
@@ -472,7 +475,7 @@ window.UP_LAYERS.weather = (function () {
             next3.push({
               label: formatHour(hr.time[i]),
               temp: hr.temperature_2m ? hr.temperature_2m[i] : cur.temperature_2m,
-              precip: hr.precipitation_probability ? hr.precipitation_probability[i] : 0,
+              precip: hr.precipitation_probability ? hr.precipitation_probability[i] : null,
               cloud: hr.cloud_cover ? hr.cloud_cover[i] : cur.cloud_cover,
               code: hr.weather_code ? hr.weather_code[i] : cur.weather_code
             });
@@ -487,7 +490,7 @@ window.UP_LAYERS.weather = (function () {
           lon: cfg.lon,
           temp: cur.temperature_2m ?? 0,
           feelsLike: cur.apparent_temperature ?? cur.temperature_2m ?? 0,
-          wind: cur.wind_speed_10m ?? 0,
+          wind: cur.wind_speed_10m ?? null,
           windDir: cur.wind_speed_10m == null ? null : cur.wind_direction_10m,
           cloud: cur.cloud_cover ?? 0,
           code: cur.weather_code ?? 0,
@@ -537,6 +540,7 @@ window.UP_LAYERS.weather = (function () {
     setVisible,
     refresh,
     relayout,
+    wmoLabel,
     getState: () => state
   };
 })();

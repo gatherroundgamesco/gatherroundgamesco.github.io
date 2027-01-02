@@ -1,6 +1,8 @@
 /* UP Live Map — Custom Inline SVG Icons (Neon Line Style, Zero Emoji/CDNs) */
 window.UP_ICONS = (function () {
   const SVGS = {
+    hockey: '<path d="M20 2L11 19Q10 21 8 21H3V17H9L17 2Z"/><rect x="15" y="17" width="7" height="4" rx="1.5"/>',
+    basketball: '<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2v20M5 5q8 7 0 14M19 5q-8 7 0 14"/>',
     // Water falling over a rock ledge
     waterfall:
       '<path d="M3 6h9v12"/><path d="M12 6c2.5 0 4 1.8 4 4v8"/><path d="M12 9.5c1.5 0 2.5 1 2.5 2.5v6"/><path d="M9 19c1.5-1 3.5-1 5 0s3.5 1 5 0"/><path d="M3 10h6"/>',
@@ -77,6 +79,7 @@ window.UP_ICONS = (function () {
     if (t === 'drive' || t === 'scenic drive') return 'drive';
     if (t === 'history') return 'history';
     if (t === 'cam' || t === 'camera' || t === 'cams') return 'cam';
+    if (t === 'hockey' || t === 'basketball') return t;
     if (t === 'ice') return 'ice';
     if (t === 'preserve' || t === 'preserves') return 'preserve';
     if (t === 'wreck' || t === 'wrecks' || t === 'shipwreck') return 'wreck';

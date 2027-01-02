@@ -358,7 +358,7 @@ window.UP_LAYERS.marine = (function () {
           <div class="popup-title">Great Lakes Ice Analysis</div>
           <div class="popup-sub">${esc(ctLabel)}</div>
           ${dt ? `<div class="popup-sub">${iceState.status === 'offline' ? 'Saved · ' : ''}USNIC / NWS chart · ${esc(dt)}</div>` : '<div class="popup-sub">USNIC / NWS daily chart</div>'}
-          <div class="popup-sub" style="margin-top:5px;color:#fde68a;">Satellite/analysis product — not safe-ice guidance for walking or travel.</div>
+          <div class="popup-sub" data-format="ice-caution">Satellite/analysis product — not safe-ice guidance for walking or travel.</div>
           <div class="popup-links"><a class="popup-link" href="https://coastwatch.glerl.noaa.gov/statistics/great-lakes-ice-concentration/" target="_blank" rel="noopener noreferrer">GLERL ice stats ↗</a></div>
         `);
       }
@@ -502,7 +502,7 @@ window.UP_LAYERS.marine = (function () {
       const cls = p.verified ? 'nat-marker nat-wreck' : 'nat-marker nat-wreck nat-wreck-approx';
       const icon = L.divIcon({
         className: 'nat-icon-wrap',
-        html: `<div class="${cls}" style="width:20px;height:20px;" title="${esc(p.name || 'Shipwreck')}">${iconHtml}</div>`,
+        html: `<div class="${cls}" data-fit-icon title="${esc(p.name || 'Shipwreck')}">${iconHtml}</div>`,
         iconSize: [20, 20],
         iconAnchor: [10, 10]
       });
@@ -521,7 +521,7 @@ window.UP_LAYERS.marine = (function () {
         ${meta ? `<div class="popup-sub">${esc(meta)}</div>` : ''}
         ${locLine ? `<div class="popup-sub">${esc(locLine)}</div>` : ''}
         ${diveParts.length ? `<div class="popup-sub">${esc(diveParts.join(' · '))}</div>` : ''}
-        <div class="popup-sub" style="${p.verified ? '' : 'color:#fde68a;'}">${esc(verLine)}</div>
+        <div class="popup-sub" data-tone="${p.verified ? '' : 'warn'}">${esc(verLine)}</div>
       `);
       m.addTo(wrecksLayer);
       wreckMarkers.set(f, m);
@@ -634,6 +634,10 @@ window.UP_LAYERS.marine = (function () {
       tasks.push(loadIce(true));
     }
     await Promise.allSettled(tasks);
+    return [
+      ...(waterTabLoaded ? [lakeForecasts[selectedLake]?.status, waterLevelState.status] : []),
+      ...(toggleState.ice ? [iceState.status] : [])
+    ];
   }
 
   /* =========================================================
@@ -794,18 +798,18 @@ window.UP_LAYERS.marine = (function () {
         <div class="stat-grid">
           <div class="stat-box">
             <div class="stat-label">Waves (Fcst)</div>
-            <div class="stat-value" style="font-size:0.9rem;">${esc(waveText)}</div>
+            <div class="stat-value" data-format="solar-value">${esc(waveText)}</div>
             <div class="stat-sub">${g?.waveMax12Ft != null ? `12h high ${g.waveMax12Ft.toFixed(1)} ft` : 'NWS grid'}
               ${g?.wavePeriod ? `<br>Period ${Math.round(g.wavePeriod)}s` : ''}</div>
           </div>
           <div class="stat-box">
             <div class="stat-label">Wind (Fcst)</div>
-            <div class="stat-value" style="font-size:0.9rem;">${esc(windText)}</div>
+            <div class="stat-value" data-format="solar-value">${esc(windText)}</div>
             <div class="stat-sub">Model forecast</div>
           </div>
           <div class="stat-box">
             <div class="stat-label">Peak Gust</div>
-            <div class="stat-value" style="font-size:0.9rem;">${esc(gustText)}</div>
+            <div class="stat-value" data-format="solar-value">${esc(gustText)}</div>
             <div class="stat-sub">Next 12h</div>
           </div>
         </div>
@@ -830,18 +834,15 @@ window.UP_LAYERS.marine = (function () {
   }
 
   function bindLakeConditionsEvents(container) {
-    if (!container) return;
-    container.querySelector('.forecast-heading')?.addEventListener('click', (event) => {
-      toggleForecastCell(event.currentTarget);
-    });
-    container.querySelectorAll('[data-select-lake]').forEach((btn) => {
-      btn.addEventListener('click', () => selectLake(btn.dataset.selectLake));
-    });
-    container.querySelectorAll('.marine-inline-toggle[data-marine]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const name = btn.dataset.marine;
-        setMarineLayer(name, !toggleState[name]);
-      });
+    if (!container || container.dataset.marineBound) return;
+    container.dataset.marineBound = '1';
+    container.addEventListener('click', e => {
+      const heading = e.target.closest('.forecast-heading');
+      if (heading) toggleForecastCell(heading);
+      const lake = e.target.closest('[data-select-lake]');
+      if (lake) selectLake(lake.dataset.selectLake);
+      const name = e.target.closest('.marine-inline-toggle[data-marine]')?.dataset.marine;
+      if (name) setMarineLayer(name, !toggleState[name]);
     });
   }
 

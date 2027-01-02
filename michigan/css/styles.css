@@ -3606,3 +3606,89 @@ button.list-row:active {
 @media (max-width: 370px) {
   .event-seg-btn, .event-season-btn { white-space: normal; padding-inline: 1px; }
 }
+
+/* Component formatting moved out of HTML for strict CSP */
+[data-format="more-places"] { width:100%;margin-top:8px; }
+[data-format="popup-gap"] { margin-top:4px; }
+[data-format="cluster-action"] { display:flex;width:100%;justify-content:flex-start;margin-top:5px; }
+[data-format="solar-value"] { font-size:0.9rem; }
+[data-format="river-reading"] { font-size:0.88rem;font-weight:700; }
+[data-format="wave-reading"] { font-size:0.86rem;font-weight:700;color:#93c5fd; }
+[data-format="wind-reading"] { font-size:0.82rem;font-weight:700;color:#5eead4; }
+[data-format="drive-time"] { font-size:0.74rem;color:#2dd4bf; }
+[data-format="camera-kind"] { font-size:0.72rem;color:#f472b6; }
+[data-format="map-action"] { font-size:0.7rem;color:#a78bfa; }
+[data-format="section-gap"] { margin-top:8px; }
+[data-format="flush-links"] { margin-top:0; }
+[data-format="category-label"] { align-self:flex-start;display:inline-flex;align-items:center;gap:4px; }
+[data-format="popup-spacing"] { margin-top:6px; }
+[data-format="forecast-block"] { margin-top:6px;border-top:1px solid rgba(148,163,184,.2);padding-top:4px; }
+[data-format="unplaced-pin"] { display:none }
+[data-format="ice-caution"] { margin-top:5px;color:#fde68a; }
+.leaflet-marker-icon > [data-fit-icon] { width: 100%; height: 100%; }
+[data-tone="stale"] { opacity: .65; }
+[data-tone="warn"] { color: #fde68a; }
+#toast, #calendar-fallback {
+  color: #e6faf7; background: #101f30; border: 1px solid #2dd4bf;
+  padding: 14px; border-radius: 16px; box-shadow: 0 8px 28px #0008;
+}
+#toast { position: fixed; top: 23%; left: 50%; transform: translateX(-50%); z-index: 5000; font-size: .86rem; width: max-content; max-width: 88vw; }
+#calendar-fallback { width: min(92vw,380px); }
+#calendar-fallback::backdrop { background: #030712aa; }
+#calendar-fallback textarea, #toast input { display:block; width:100%; margin-block:10px; font-size:16px; }
+#calendar-fallback textarea { height: 10em; }
+.cam-filters, .search-row { display:flex; gap:5px; margin-bottom:10px; }
+.cam-filters { flex-wrap:wrap; }
+.cam-filters button { flex:auto; padding:6px; }
+.cam-filters [aria-pressed=true] { background:#123939; color:#5eead4; border-color:#2dd4bf; }
+#place-search-input { min-width:0; font-size:16px; margin:0; }
+#place-search-input::-webkit-search-cancel-button { display:none; }
+.compare-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:10px 0; }
+.compare-grid div { padding:11px; background:#142338; border-radius:12px; color:#c2d3e8; font-size:.8rem; line-height:1.6; }
+.compare-grid strong { color:#f1f5f9; }
+.compare-grid b { display:block; color:#5eead4; font-size:1.45rem; }
+.compare-grid div + div b { color:#93c5fd; }
+#county-help { margin-top:10px; }
+#county { width:100%; background:#142338; color:#f1f5f9; border:1px solid #395675; border-radius:10px; padding:9px; font-size:16px; margin:10px 0; }
+#county-links a { display:block; padding:9px 0; border-bottom:1px solid #233449; }
+#county-links, .access-note { font-size:.76rem; line-height:1.55; color:#a6b8d2; }
+#county-links a, .access-note a { color:#5eead4; font-weight:600; text-decoration:none; }
+.access-note { margin:5px 0; }
+.alert-card button:disabled { opacity:.55; }
+@media(max-width:680px) {
+  .top-hud-row .sync-pill { display:block; position:absolute; top:calc(100% + 5px); left:12px; font-size:10px; padding:4px 8px; pointer-events:none; }
+  .top-hud-row .brand-subtitle { display:none; }
+}
+@media(max-width:359px) {
+  .top-hud-row .brand-beacon { display:none; }
+  .top-hud-row .brand-title { font-size:12px; }
+  .top-hud-row .whole-up-btn { padding-inline:5px; }
+}
+.access-note span { white-space: nowrap; }
+
+/* College games and ice rinks */
+.rink-marker {
+  display: grid;
+  place-items: center;
+  background: #082239;
+  border: 2px solid #67e8f9;
+  color: #cffafe;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px #051321, 0 0 12px #22d3ee90;
+}
+.rink-marker::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  width: 2px;
+  height: 15px;
+  background: #67e8f9;
+  pointer-events: none;
+}
+.ic-rink, .rink-next strong, .venue-heading { color: #67e8f9; }
+.rink-next { width: 100%; gap: 4px; text-align: left; }
+.rink-kind::first-letter { text-transform: uppercase; }
+.event-pill svg { margin-right: 4px; }
+.event-cluster-list { max-height: min(38vh, 320px); overflow-y: auto; overscroll-behavior: contain; }
+.event-cluster-row { flex-shrink: 0; }
+.venue-heading { padding: 5px 0; }

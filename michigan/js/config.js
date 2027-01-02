@@ -1,5 +1,6 @@
 /* UP Live Map — Configuration, Stations, and Evergreen Seasonal Tips */
 window.UP_CONFIG = {
+  publicUrl: 'https://gatherroundgamesco.github.io/michigan/',
   // Whole U.P. bounds (Ironwood west through Sault Ste. Marie east, Menominee south to Keweenaw north)
   upBounds: [
     [45.18, -90.42],
