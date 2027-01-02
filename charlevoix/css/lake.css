@@ -138,3 +138,39 @@ aside{background:#091522}
 body:has(.leaflet-popup) #tonight{display:none}
 .leaflet-popup-content,.event-popup .leaflet-popup-content{max-height:min(50dvh,100dvh - 250px)}
 #tonight{max-width:calc(100vw - 20px)}
+
+#areas{position:absolute;z-index:2;left:16px;top:calc(var(--top) + 70px);display:flex;gap:7px;max-width:calc(100% - 24px)}
+#areas button{display:flex;align-items:center;gap:7px;white-space:nowrap;background:var(--glass);border:var(--edge);padding:9px 13px;border-radius:22px;font-size:13px;font-weight:600;box-shadow:0 4px 15px #0004;min-width:0}
+#areas svg,.town-menu summary{color:var(--mint)}
+#towns span{overflow:hidden;text-overflow:ellipsis}
+#areas #whole{flex-shrink:0}
+.panel #areas,body:has(.leaflet-popup) #areas{display:none}
+.town-menu{margin-bottom:12px;border:var(--edge);border-radius:14px;background:#112438}
+.town-menu summary{padding:10px 12px;list-style:none;font-weight:600}
+.town-menu svg{margin-right:6px}
+.town-menu .towns{padding:0 10px}
+.towns button{padding:9px 12px}
+.winter{display:block;width:fit-content;color:#8fdefd;background:#123048;padding:3px 8px;margin-top:6px;border-radius:9px;font-size:12px;font-weight:550}
+.limited{color:#ffbe92;background:#382a26}
+.snapshot{border:none;border-radius:10px;background:#050e19}
+[data-feature]{min-width:min(265px,100vw - 80px)}
+[data-feature] strong{display:block;padding-right:10px}
+.event-seg-bar{grid-template-columns:.55fr 1fr 1fr 1.3fr;border-radius:15px}
+.event-seg-btn{white-space:normal;border-radius:12px}
+.event-cat-bar{overflow:visible}
+#content>h3{color:#a9bdd1;font-size:12px;text-transform:uppercase;letter-spacing:1.5px;margin:6px 0}
+.switch+h3{padding-top:16px}
+.switch{padding:11px 5px}
+.regional{font-size:12px;padding-top:0}
+.r11 span,.r18 span{color:#fff;font-size:14px}
+
+@media(max-width:760px){
+  #areas{left:10px;top:calc(var(--top) + 130px)}
+  #areas button{padding:9px 11px}
+  .regional{font-size:11px}
+  body:has(.leaflet-popup) #tools{display:none}
+}
+@media(max-width:365px){
+  .event-seg-bar{grid-template-columns:1fr 1fr}
+  h1{font-size:14px}
+}

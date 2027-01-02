@@ -1,10 +1,11 @@
 window.UP_CONFIG = {
   publicUrl: 'https://gatherroundgamesco.github.io/charlevoix/',
-  cachePrefix: 'charlevoix:r1:',
+  cachePrefix: 'charlevoix:r2:',
   refPoint: {lat:45.265, lon:-85.130},
   center: [45.315, -85.110],
-  bounds: [[45.120, -85.420], [45.490, -84.820]],
-  maxBounds: [[45.080, -85.500], [45.530, -84.750]],
+  lakeBounds: [[45.120, -85.420], [45.490, -84.820]],
+  bounds: [[44.60, -85.85], [45.88, -84.40]],
+  maxBounds: [[44.42, -86.1], [46.05, -84.20]],
   towns: [
     ['Charlevoix',45.318,-85.258,'39,73'],
     ['Petoskey',45.373,-84.955,'49,76'],
@@ -16,6 +17,22 @@ window.UP_CONFIG = {
     ['Bay Shore',45.358,-85.097],
     ['Bay Harbor',45.365,-85.033],
     ['Eastport',45.1072,-85.3501],
-    ['Boyne Falls',45.164,-84.931]
+    ['Boyne Falls',45.164,-84.931],
+    ['Traverse City',44.764,-85.62],
+    ['Walloon Lake',45.265,-84.933],
+    ['Torch Lake',45.013,-85.32],
+    ['Bellaire',44.98,-85.21],
+    ['Central Lake',45.07,-85.265],
+    ['Elk Rapids',44.896,-85.417],
+    ['Gaylord',45.028,-84.675],
+    ['Mackinaw City',45.78,-84.727],
+    ['Cheboygan',45.647,-84.474],
+    ['Old Mission Peninsula',44.955,-85.49],
+    ['Suttons Bay',44.976,-85.65],
+    ['Interlochen',44.645,-85.767],
+    ['Kalkaska',44.735,-85.176],
+    ['Mancelona',44.903,-85.06],
+    ['Williamsburg',44.773,-85.405],
+    ['Leelanau Peninsula',45.02,-85.69]
   ]
 };

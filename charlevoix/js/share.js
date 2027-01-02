@@ -1,5 +1,5 @@
 function shareURL(hash, origin=location.href){
-  const base = /^https?:/.test(origin) ? origin.split('#')[0] : cfg.publicUrl;
+  const base = /^https:/.test(origin) ? origin.split('#')[0] : cfg.publicUrl;
   return base+hash;
 }
 async function shareView(){
@@ -7,7 +7,7 @@ async function shareView(){
   const params = new URLSearchParams({
     view:[lat.toFixed(6),lng.toFixed(6),map.getZoom()].join(','),
     layers:Object.keys(enabled).filter(k=>enabled[k]).join(','),
-    cams:filters.cams, places:filters.places
+    town, camKind:filters.cams, placeKind:filters.places
   });
   const state = events.getState();
   for(const k of eventFilters) params.set(k,state[k]);
@@ -35,21 +35,23 @@ async function shareView(){
   clearTimeout(shareView.timer);
   shareView.timer=setTimeout(()=>toast.hidden=true,toast.querySelector('input')?20000:3000);
 }
-const eventFilters = ['timeFilter','categoryFilter','seasonFilter'];
+const eventFilters = ['timeFilter','categoryFilter'];
 function restoreView(){
   const params = new URLSearchParams(location.hash.slice(1,2049));
   const [lat,lon,zoom] = (params.get('view')||'').split(',').map(Number);
   if(![lat,lon,zoom].every(Number.isFinite) || !L.latLngBounds(cfg.maxBounds).contains([lat,lon])) return;
   const state = events.getState();
-  const allowed = [['all','week','month','season'],['all',...state.categories],['winter','spring','summer','fall']];
+  const allowed = [['all','week','month','weekend'],['all',...state.categories]];
   eventFilters.forEach((k,i)=>{ if(allowed[i].includes(params.get(k))) state[k]=params.get(k); });
   for(const k of Object.keys(filters)){
-    if(items[k].some(row=>row.kind===params.get(k))) filters[k]=params.get(k);
+    const kind=params.get(k==='cams'?'camKind':'placeKind')||params.get(k);
+    if(items[k].some(row=>row.kind===kind)) filters[k]=kind;
   }
+  if(cfg.towns.some(t=>t[0]===params.get('town'))) chooseTown(params.get('town'),true);
   const selected = params.get('layers')?.split(',');
   if(selected) for(const k of Object.keys(enabled)) enabled[k]=selected.includes(k);
   map.setView([lat,lon],zoom,{animate:false});
-  const event = events.getActiveEvents({ignoreFilters:true}).find(e=>e.id===params.get('event'));
+  const event = events.getActiveEvents().find(e=>e.id===params.get('event'));
   if(event) events.openEventPopup(event);
   for(const k of Object.keys(filters)){
     const row = items[k].find(r=>r.id===params.get(k));

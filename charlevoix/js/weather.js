@@ -22,16 +22,44 @@ async function marine(){
   if(!part) return;
   return part.slice(part.search(/^LMZ/m)).replace(/^LMZ[^\n]+\n/,'').trim();
 }
+const stations = {
+  '04127800':'Jordan River · Upstream of East Jordan',
+  '04126970':'Boardman River · Brown Bridge Rd',
+  '04127200':'Boardman River · Beitner Rd',
+  '04127997':'Sturgeon River · Wolverine',
+  '04128990':'Pigeon River · Vanderbilt',
+  '04129950':'Mullett Lake outlet',
+  '04132052':'Cheboygan Pond',
+  '445512084415301':'Otsego Lake',
+  '450415085153501':'Intermediate Lake · Central Lake'
+};
+const readingTime = time=>new Date(time).toLocaleDateString('en-US',{
+  month:'short',day:'numeric',timeZone:'America/Detroit'
+})+' · '+et(time);
 async function gauge(){
-  const data = await fetchJson('https://waterservices.usgs.gov/nwis/iv/?format=json&sites=04127800&parameterCd=00060,00065&period=PT4H');
-  const rows = [];
+  const data = await fetchJson('https://waterservices.usgs.gov/nwis/iv/?format=json&sites='+Object.keys(stations).join(',')+'&period=PT4H');
+  const rows = new Map();
   for(const series of data.value.timeSeries){
-    const sample = series.values[0].value.at(-1);
-    const unit = {'00060':'ft³/s flow','00065':'ft gauge height'}[series.variable.variableCode[0].value];
-    if(unit && recent(sample?.dateTime) && sample.value && Number.isFinite(+sample.value) && +sample.value!==-999999)
-      rows.push(`${sample.value} ${unit} at ${et(sample.dateTime)}`);
+    const site = series.sourceInfo?.siteCode?.[0]?.value;
+    if(!Object.hasOwn(stations,site)) continue;
+    const sample = series.values[0]?.value?.at(-1);
+    const variable = series.variable;
+    const unit = {'00060':'ft³/s flow','00065':'ft gauge height'}[variable.variableCode[0].value]
+      || (/elevation|lake level/i.test(variable.variableDescription) && variable.unit?.unitCode==='ft' ? variable.variableDescription : '');
+    if(!unit || !recent(sample?.dateTime) || !String(sample.value??'').trim() ||
+       !Number.isFinite(+sample.value) || +sample.value===-999999 || +sample.value===+variable.noDataValue) continue;
+    const readings = rows.get(site)||[];
+    readings.push(`${sample.value} ${unit} · ${readingTime(sample.dateTime)}`);
+    rows.set(site,readings);
   }
-  return rows.join(' · ');
+  return rows;
+}
+async function waterLevel(){
+  const result = await fetchJson('https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?date=latest&station=9075080&product=water_level&datum=IGLD&units=english&time_zone=gmt&format=json');
+  const sample = result.data?.at(-1);
+  if(!sample?.v?.trim() || !Number.isFinite(+sample.v) || +sample.v<=0) return;
+  const time = sample.t.replace(' ','T')+'Z';
+  if(recent(time)) return sample.v+' ft IGLD · '+readingTime(time);
 }
 async function buoy(){
   const {table} = await fetchJson('https://seagull-erddap.glos.org/erddap/tabledap/obs_61_latest.json');
@@ -50,7 +78,7 @@ async function alerts(){
 async function refreshWeather(update){
   if(live.loading) return;
   live.loading = true;
-  const feeds = {alerts,marine,buoy,gauge,aurora:()=>UP_LAYERS.aurora.refresh()};
+  const feeds = {alerts,marine,buoy,gauge,waterLevel,aurora:()=>UP_LAYERS.aurora.refresh()};
   for(const [name,,,grid] of cities) feeds[name] = async()=>{
     const data = await nws('gridpoints/APX/'+grid+'/forecast');
     return data.properties.periods.filter(p=>Date.parse(p.endTime)>Date.now());
@@ -97,6 +125,12 @@ function weatherPanel(compare){
     <article><h3>Lake Michigan · LMZ342</h3><small>Charlevoix & Little Traverse Bay nearshore</small>
     <div class="bulletin">${esc(marineText || missing)}</div>
     <p>Lake Charlevoix has no separate marine zone or verified live lake level.</p></article>
-    <article><h3>Jordan River · USGS 04127800</h3>${esc(live.gauge||missing)}<small>Provisional · Upstream of East Jordan</small></article>
-    <article><h3>Little Traverse Bay · 45022</h3>${esc(live.buoy||missing)}<small>Seasonal buoy · GLOS</small></article>`;
+    <article><h3>Mackinaw City · NOAA 9075080</h3>${esc(live.waterLevel||missing)}<small>Water level at the Straits of Mackinac</small></article>
+    <article><h3>Rivers & lakes · USGS</h3><small>Provisional readings within four hours</small>
+    ${Object.entries(stations).map(([id,name])=>`<p><b>${name}</b><small>${esc(live.gauge?.get(id)?.join(' • ')||missing)}</small></p>`).join('')}</article>
+    <article><h3>Little Traverse Bay · 45022</h3>${esc(live.buoy||missing)}<small>Seasonal buoy · GLOS</small></article>
+    <article><h3>County homepages</h3><div class="popup-links">${Object.entries({
+      Charlevoix:'www.charlevoixcounty.org',Emmet:'www.emmetcounty.org',Antrim:'www.antrimcounty.org',
+      Otsego:'otsegocountymi.gov',Cheboygan:'www.cheboygancounty.net','Grand Traverse':'www.gtcountymi.gov'
+    }).map(([name,host])=>link('https://'+host+'/',name)).join('')}</div></article>`;
 }

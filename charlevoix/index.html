@@ -2,10 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' upmap:; style-src 'self' upmap:; img-src 'self' upmap: data: https://server.arcgisonline.com https://micamerasimages.net; connect-src 'self' upmap: https://api.weather.gov https://waterservices.usgs.gov https://services.swpc.noaa.gov https://seagull-erddap.glos.org; manifest-src 'self' upmap:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' upmap:; style-src 'self' upmap:; img-src 'self' upmap: data: https://server.arcgisonline.com https://micamerasimages.net https://www.mackinacbridge.org; frame-src https://www.youtube.com https://api.wetmet.net https://g1.ipcamlive.com https://v.angelcam.com; connect-src 'self' upmap: https://api.weather.gov https://waterservices.usgs.gov https://services.swpc.noaa.gov https://seagull-erddap.glos.org https://api.tidesandcurrents.noaa.gov; manifest-src 'self' upmap:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#091420">
-<meta name="description" content="Lake Charlevoix Live — explore northern Michigan beaches, cameras, events and marine weather from East Jordan to Harbor Springs.">
+<meta name="description" content="Lake Charlevoix Live — explore northern Michigan beaches, cameras, events and marine weather from Traverse City to Mackinaw City.">
 <meta property="og:title" content="Lake Charlevoix Live">
 <title>Lake Charlevoix Live</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -23,6 +23,10 @@
   <button id="refresh-btn" aria-label="Refresh live data" data-icon="refresh"></button>
 </header>
 <button id="tonight" data-open="weather"></button>
+<div id="areas">
+  <button id="towns" data-open="towns" data-icon="explore"><span>All towns</span> ▾</button>
+  <button id="whole" data-icon="fit">Whole area</button>
+</div>
 <div id="tools">
   <button data-icon="fit" id="fit" aria-label="Fit lake area"></button>
   <button id="plus" aria-label="Zoom in">+</button><button id="minus" aria-label="Zoom out">−</button>

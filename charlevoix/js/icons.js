@@ -1,6 +1,14 @@
 /* Lake Charlevoix Live — Custom Inline SVG Icons (Neon Line Style, Zero Emoji/CDNs) */
 window.UP_ICONS = (function () {
   const SVGS = {
+    sledding:'<path d="M3 10l14 6M7 12l-2 5m10-2-2 5M2 16l13 5q5 1 6-5"/><circle cx="10" cy="5" r="2"/>',
+    xc_ski:'<circle cx="15" cy="4" r="2"/><path d="M14 8l-6 5 5 2-1 4m-4-6-5 5m9-9 4 3 4-3m0 0-3 11M2 21h17l3-2"/>',
+    snowmobile_trail:'<path d="M3 12h8l4-4 6 7H3zM13 6l3 2m1 7 2 4m-5 0h7l1-1"/><rect x="3" y="15" width="9" height="5" rx="2"/>',
+    scenic_drive:'<path d="M2 12l5-8 5 7 4-5 6 6M4 21q12-3 7-5t3-3m0 8q8-3 3-5"/>',
+    elk_viewing:'<path d="M8 11Q2 9 3 3m1 4 3-3m1 7 1-5m7 5q6-2 5-8m-1 4-3-3m-1 7-1-5M7 10l3 10h4l3-10zM11 17h2"/>',
+    dark_sky:'<path d="M11 3a9 9 0 1 0 10 11A8 8 0 0 1 11 3zM18 3v6m-3-3h6"/>',
+    state_park:'<path d="M12 2L3 5v7q0 6 9 10 9-4 9-10V5zM12 6l-4 8h8zM12 14v3"/>',
+    preserve:'<path d="M4 18Q0 5 21 3q0 20-17 15zm-2 3L15 9"/>',
     hockey: '<path d="M20 2L11 19Q10 21 8 21H3V17H9L17 2Z"/><rect x="15" y="17" width="7" height="4" rx="1.5"/>',
     basketball: '<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2v20M5 5q8 7 0 14M19 5q-8 7 0 14"/>',
     // Water falling over a rock ledge
@@ -42,9 +50,6 @@ window.UP_ICONS = (function () {
     // Great Lakes ice crystal
     ice:
       '<path d="M12 2v20"/><path d="M2 12h20"/><path d="M5 5l14 14"/><path d="M19 5L5 19"/><path d="M10 4l2 2 2-2"/><path d="M10 20l2-2 2 2"/>',
-    // Underwater preserve / wave shield
-    preserve:
-      '<path d="M12 3l8 3.5v5.5c0 4.8-3.4 8-8 9-4.6-1-8-4.2-8-9V6.5L12 3z"/><path d="M7.5 13c1.3-1 2.7-1 4 0s2.7 1 5 0"/>',
     // Shipwreck / anchor
     wreck:
       '<circle cx="12" cy="5.5" r="2"/><path d="M12 7.5V20"/><path d="M8.5 10.5h7"/><path d="M5.5 15c0 3 2.9 5 6.5 5s6.5-2 6.5-5"/><path d="M4.5 16l1-1 1.5 1"/><path d="M19.5 16l-1-1-1.5 1"/>',
@@ -67,6 +72,7 @@ window.UP_ICONS = (function () {
 
   function resolveKey(type) {
     const t = String(type || '').toLowerCase();
+    if (Object.hasOwn(SVGS,t)) return t;
     if (t === 'overlook' || t === 'viewpoint' || t === 'arch' || t === 'rock' || t === 'sand' || t === 'cliff') return 'scenic';
     if (t === 'peak' || t === 'mountain') return 'peak';
     if (t === 'river' || t === 'rivers') return 'river';
